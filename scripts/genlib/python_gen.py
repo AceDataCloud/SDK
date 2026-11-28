@@ -187,7 +187,7 @@ def _method(svc: Service, ep, aliases: dict[str, str], consts: dict[str, str], *
     if ep.pollable:
         lines.append(f"    ) -> {handle}:")
     else:
-        lines.append("    ) -> dict[str, Any]:")
+        lines.append(f"    ) -> {ep.result_type or 'dict[str, Any]'}:")
     lines.extend(_docstring(doc))
     lines.append(_body(sorted(ep.body_params, key=lambda p: not p.required), consts=consts, method=ep.method, accepts_callback=ep.accepts_callback, fixed_action=ep.fixed_action))
 
@@ -223,6 +223,8 @@ def render(svc: Service) -> str:
     aliases, alias_lines = _aliases(svc)
     consts, const_lines = _default_consts(svc)
     out = [HEADER.format(title=title)]
+    if any(ep.result_type for ep in svc.endpoints):
+        out.append("from ..acemusic_assets import AcemusicAssetList, AcemusicAssetResult")
     out.append("")
     if const_lines:
         out.append("")

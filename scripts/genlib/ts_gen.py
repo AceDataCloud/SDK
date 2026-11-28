@@ -87,10 +87,11 @@ def _method(svc: Service, ep) -> str:
     required_any = any(p.required for p in ep.callable_params)
     arg = f"options: {options_name}" if required_any else f"options: {options_name} = {{}}"
     method = camel(ep.method) if ep.fixed_action is not None else ep.method
+    result_type = ep.result_type or "Record<string, unknown>"
     if ep.pollable:
         lines.append(f"  async {method}({arg}): Promise<TaskHandle> {{")
     else:
-        lines.append(f"  async {method}({arg}): Promise<Record<string, unknown>> {{")
+        lines.append(f"  async {method}({arg}): Promise<{result_type}> {{")
     lines.extend(_body(ep))
     header_entries = ", ".join(
         f"{json.dumps(p.name)}: options.{camel(p.name)}" for p in ep.header_params
@@ -120,7 +121,7 @@ def _method(svc: Service, ep) -> str:
         lines.append("    return handle;")
     else:
         lines.append(
-            f"    return (await this.transport.request('POST', {json.dumps(ep.path)}, {{ json: body{headers} }})) as Record<string, unknown>;"
+            f"    return (await this.transport.request('POST', {json.dumps(ep.path)}, {{ json: body{headers} }})) as {result_type};"
         )
     lines.append("  }")
     return "\n".join(lines)
@@ -130,6 +131,8 @@ def render(svc: Service) -> str:
     pollable = any(ep.pollable for ep in svc.endpoints)
     task_import = "import { TaskHandle } from '../../runtime/tasks';\n" if pollable else ""
     out = [HEADER.format(title=f"{svc.class_name} ({svc.alias})", task_import=task_import)]
+    if any(ep.result_type for ep in svc.endpoints):
+        out.append("import type { AcemusicAssetList, AcemusicAssetResult } from '../acemusic-assets';")
     out.append("")
     if pollable:
         out.append("function taskId(result: Record<string, unknown>): string {")

@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any, Literal  # noqa: F401
 
 from ..._runtime.tasks import AsyncTaskHandle, TaskHandle
+from ..acemusic_assets import AcemusicAssetList, AcemusicAssetResult
 
 
 def _task_id(result: Any) -> str:
@@ -132,7 +133,7 @@ class Acemusic:
         *,
         id: str,
         **extra: Any,
-    ) -> dict[str, Any]:
+    ) -> AcemusicAssetResult:
         """Read one owned reference asset by its platform asset ID for free."""
         body: dict[str, Any] = {}
         body["id"] = id
@@ -147,7 +148,7 @@ class Acemusic:
         page: int | None = None,
         page_size: int | None = None,
         **extra: Any,
-    ) -> dict[str, Any]:
+    ) -> AcemusicAssetList:
         """List owned reference assets with optional type filtering for free."""
         body: dict[str, Any] = {}
         if type is not None:
@@ -329,7 +330,7 @@ class AsyncAcemusic:
         *,
         id: str,
         **extra: Any,
-    ) -> dict[str, Any]:
+    ) -> AcemusicAssetResult:
         """Read one owned reference asset by its platform asset ID for free."""
         body: dict[str, Any] = {}
         body["id"] = id
@@ -344,7 +345,7 @@ class AsyncAcemusic:
         page: int | None = None,
         page_size: int | None = None,
         **extra: Any,
-    ) -> dict[str, Any]:
+    ) -> AcemusicAssetList:
         """List owned reference assets with optional type filtering for free."""
         body: dict[str, Any] = {}
         if type is not None:

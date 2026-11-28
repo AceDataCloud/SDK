@@ -346,6 +346,7 @@ class Endpoint:
         self.pollable = "async" in props or pollable
         self.fixed_action: str | None = None
         self.accepts_callback = True
+        self.result_type: str | None = None
 
     @property
     def body_params(self) -> list[Param]:
@@ -379,6 +380,7 @@ def acemusic_asset_operations(alias: str, path: str, spec: dict) -> list[Endpoin
         endpoint.accepts_callback = endpoint.pollable
         if not endpoint.pollable:
             endpoint.header_params = []
+            endpoint.result_type = "AcemusicAssetResult" if method == "get_asset" else "AcemusicAssetList"
         endpoint.summary = {
             "upload_asset": "Import one MIDI, image or video asset as a priced task where enabled.",
             "get_asset": "Read one owned reference asset by its platform asset ID for free.",

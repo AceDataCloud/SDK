@@ -168,10 +168,14 @@ def _method(svc: Service, ep, struct: str) -> str:
             f"\treturn newTaskHandle(taskIDFrom(result), {json.dumps(tasks)}, c.t, result), nil"
         )
     else:
+        result_type = f"*{ep.result_type}" if ep.result_type else "map[string]any"
         lines.append(
-            f"func (c *{receiver}) {method}(ctx context.Context, req {struct}) (map[string]any, error) {{"
+            f"func (c *{receiver}) {method}(ctx context.Context, req {struct}) ({result_type}, error) {{"
         )
-        lines.append("\treturn c.t.do(ctx, requestOpts{")
+        if ep.result_type:
+            lines.append(f"\treturn decodeAcemusicAssetResponse[{ep.result_type}](c.t.do(ctx, requestOpts{{")
+        else:
+            lines.append("\treturn c.t.do(ctx, requestOpts{")
         lines.append('\t\tMethod: "POST",')
         lines.append(f"\t\tPath:   {json.dumps(ep.path)},")
         lines.append("\t\tBody:   req.toBody(),")
@@ -183,7 +187,7 @@ def _method(svc: Service, ep, struct: str) -> str:
                 lines.append(f"\t\t	if req.{field} != \"\" {{ headers[{json.dumps(p.name)}] = req.{field} }}")
             lines.append("\t\t	return headers")
             lines.append("\t\t}(),")
-        lines.append("\t})")
+        lines.append("\t}))" if ep.result_type else "\t})")
     lines.append("}")
     return "\n".join(lines)
 

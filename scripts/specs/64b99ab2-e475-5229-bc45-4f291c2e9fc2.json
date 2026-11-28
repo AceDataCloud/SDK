@@ -62,7 +62,7 @@
                       "image",
                       "video"
                     ],
-                    "description": "Reference asset type. It must match the imported asset."
+                    "description": "Reference type. Imports accept standard MIDI, PNG/JPEG/WebP images, or MP4 video up to 60 seconds. Each type is enabled independently."
                   },
                   "url": {
                     "type": "string",
@@ -98,7 +98,8 @@
                   "page": {
                     "type": "integer",
                     "minimum": 1,
-                    "default": 1
+                    "default": 1,
+                    "maximum": 10001
                   },
                   "page_size": {
                     "type": "integer",
@@ -229,7 +230,8 @@
                       ]
                     }
                   }
-                ]
+                ],
+                "description": "A page offset cannot exceed 10000 entries. Import sources must fit within 32 MiB."
               },
               "example": {
                 "action": "retrieve",
@@ -439,6 +441,16 @@
           },
           "413": {
             "description": "The input exceeds the supported size limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Source bytes do not match a supported format for the requested asset type.",
             "content": {
               "application/json": {
                 "schema": {

@@ -8,6 +8,7 @@
 import { Transport } from '../../runtime/transport';
 import { TaskHandle } from '../../runtime/tasks';
 
+import type { AcemusicAssetList, AcemusicAssetResult } from '../acemusic-assets';
 
 function taskId(result: Record<string, unknown>): string {
   if (typeof result?.task_id === 'string') return result.task_id;
@@ -58,7 +59,7 @@ export interface AcemusicGenerateOptions {
 }
 
 export interface AcemusicUploadAssetOptions {
-  /** Reference asset type. It must match the imported asset. */
+  /** Reference type. Imports accept standard MIDI, PNG/JPEG/WebP images, or MP4 video up to 60 seconds. Each type is enabled independently. */
   type: "midi" | "image" | "video";
   /** A publicly downloadable HTTPS source URL. Local files can first be uploaded to the platform file service. */
   url: string;
@@ -84,7 +85,7 @@ export interface AcemusicGetAssetOptions {
 }
 
 export interface AcemusicListAssetsOptions {
-  /** Reference asset type. It must match the imported asset. */
+  /** Reference type. Imports accept standard MIDI, PNG/JPEG/WebP images, or MP4 video up to 60 seconds. Each type is enabled independently. */
   type?: "midi" | "image" | "video";
   page?: number;
   pageSize?: number;
@@ -179,7 +180,7 @@ export class Acemusic {
   }
 
   /** Read one owned reference asset by its platform asset ID for free. */
-  async getAsset(options: AcemusicGetAssetOptions): Promise<Record<string, unknown>> {
+  async getAsset(options: AcemusicGetAssetOptions): Promise<AcemusicAssetResult> {
     const body: Record<string, unknown> = {};
     body["id"] = options.id;
     for (const [key, value] of Object.entries(options)) {
@@ -188,11 +189,11 @@ export class Acemusic {
       }
     }
     body.action = "retrieve";
-    return (await this.transport.request('POST', "/acemusic/assets", { json: body })) as Record<string, unknown>;
+    return (await this.transport.request('POST', "/acemusic/assets", { json: body })) as AcemusicAssetResult;
   }
 
   /** List owned reference assets with optional type filtering for free. */
-  async listAssets(options: AcemusicListAssetsOptions = {}): Promise<Record<string, unknown>> {
+  async listAssets(options: AcemusicListAssetsOptions = {}): Promise<AcemusicAssetList> {
     const body: Record<string, unknown> = {};
     if (options.type !== undefined) body["type"] = options.type;
     if (options.page !== undefined) body["page"] = options.page;
@@ -203,7 +204,7 @@ export class Acemusic {
       }
     }
     body.action = "retrieve";
-    return (await this.transport.request('POST', "/acemusic/assets", { json: body })) as Record<string, unknown>;
+    return (await this.transport.request('POST', "/acemusic/assets", { json: body })) as AcemusicAssetList;
   }
 
   /** ACE Music Lyrics */

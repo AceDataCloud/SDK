@@ -133,7 +133,7 @@ func (c *Acemusic) Generate(ctx context.Context, req AcemusicGenerateRequest) (*
 
 // AcemusicUploadAssetRequest is the input to acemusic.UploadAsset.
 type AcemusicUploadAssetRequest struct {
-	// Reference asset type. It must match the imported asset.
+	// Reference type. Imports accept standard MIDI, PNG/JPEG/WebP images, or MP4 video up to 60 seconds. Each type i
 	Type string
 	// A publicly downloadable HTTPS source URL. Local files can first be uploaded to the platform file service.
 	URL string
@@ -213,17 +213,17 @@ func (r AcemusicGetAssetRequest) toBody() map[string]any {
 }
 
 // GetAsset Read one owned reference asset by its platform asset ID for free.
-func (c *Acemusic) GetAsset(ctx context.Context, req AcemusicGetAssetRequest) (map[string]any, error) {
-	return c.t.do(ctx, requestOpts{
+func (c *Acemusic) GetAsset(ctx context.Context, req AcemusicGetAssetRequest) (*AcemusicAssetResult, error) {
+	return decodeAcemusicAssetResponse[AcemusicAssetResult](c.t.do(ctx, requestOpts{
 		Method: "POST",
 		Path:   "/acemusic/assets",
 		Body:   req.toBody(),
-	})
+	}))
 }
 
 // AcemusicListAssetsRequest is the input to acemusic.ListAssets.
 type AcemusicListAssetsRequest struct {
-	// Reference asset type. It must match the imported asset.
+	// Reference type. Imports accept standard MIDI, PNG/JPEG/WebP images, or MP4 video up to 60 seconds. Each type i
 	Type string
 	// optional
 	Page int
@@ -254,12 +254,12 @@ func (r AcemusicListAssetsRequest) toBody() map[string]any {
 }
 
 // ListAssets List owned reference assets with optional type filtering for free.
-func (c *Acemusic) ListAssets(ctx context.Context, req AcemusicListAssetsRequest) (map[string]any, error) {
-	return c.t.do(ctx, requestOpts{
+func (c *Acemusic) ListAssets(ctx context.Context, req AcemusicListAssetsRequest) (*AcemusicAssetList, error) {
+	return decodeAcemusicAssetResponse[AcemusicAssetList](c.t.do(ctx, requestOpts{
 		Method: "POST",
 		Path:   "/acemusic/assets",
 		Body:   req.toBody(),
-	})
+	}))
 }
 
 // AcemusicLyricsRequest is the input to acemusic.Lyrics.

@@ -109,3 +109,31 @@ func TestAceMusicAssetRequests(t *testing.T) {
 		t.Fatalf("wrong reference: %v", gen)
 	}
 }
+
+func TestAceMusicAssetReadTypes(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			t.Fatal(err)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		if req["id"] == "asset" {
+			_, _ = w.Write([]byte(`{"success":true,"data":{"id":"asset","type":"midi","name":"Theme","status":"available"}}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"items":[{"id":"asset","type":"midi","name":"Theme","status":"available"}],"count":1}`))
+	}))
+	defer server.Close()
+	client, err := NewClient(WithAPIToken("token"), WithBaseURL(server.URL))
+	if err != nil {
+		t.Fatal(err)
+	}
+	one, err := client.Acemusic().GetAsset(context.Background(), AcemusicGetAssetRequest{ID: "asset"})
+	if err != nil || !one.Success || one.Data.ID != "asset" || one.Data.ExpiresAt != nil {
+		t.Fatalf("asset: %v, %v", one, err)
+	}
+	page, err := client.Acemusic().ListAssets(context.Background(), AcemusicListAssetsRequest{})
+	if err != nil || page.Count != 1 || len(page.Items) != 1 || page.Items[0].Type != "midi" {
+		t.Fatalf("page: %v, %v", page, err)
+	}
+}

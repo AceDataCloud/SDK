@@ -32,8 +32,8 @@ it('exposes typed ACE Music requests through the built package root', () => {
       const detail: AcemusicGetAssetOptions = {id: 'asset'};
       const list: AcemusicListAssetsOptions = {type: 'image', pageSize: 10};
       void provider.uploadAsset(asset);
-      void provider.getAsset(detail);
-      void provider.listAssets(list);
+      void provider.getAsset(detail).then(result => result.data.id.toUpperCase());
+      void provider.listAssets(list).then(result => result.items.map(item => item.type));
       void provider.generate({prompt: 'folk', assetType: 'midi', assetId: detail.id});
       const upload: AcemusicGenerateOptions = {
         action: 'upload', audioUrl: 'https://example.test/owned.mp3', audioId: 'owned-anchor',
