@@ -1,6 +1,12 @@
 {
   "appToken": {"defaultMessage":"Application token","description":"Label for the user's Ace Data Cloud application token."},
   "taskId": {"defaultMessage":"Existing ACE Music task ID","description":"Label for the ID used to look up an existing music job."},
+  "reference": {"defaultMessage":"Reference asset (optional)","description":"An existing MIDI, image, or video that guides this soundtrack."},
+  "noReference": {"defaultMessage":"Use prompt only","description":"Generate with ordinary idea mode."},
+  "loadAssets": {"defaultMessage":"Load my reference assets","description":"Button to retrieve a free page of owned assets."},
+  "moreAssets": {"defaultMessage":"Load more assets","description":"Button to retrieve the next page of assets."},
+  "assetCount": {"defaultMessage":"Available reference assets: {count}.","description":"Number of available assets loaded into the selector."},
+  "assetLookupFailed": {"defaultMessage":"Could not read reference assets. Check your token and asset API access.","description":"Read-only asset history lookup failed."},
   "sampleTitle": {"defaultMessage":"Studio chimes · free sample","description":"An original six-second example, available to anyone without signing in."},
   "addSample": {"defaultMessage":"Add sample to design","description":"Button that inserts the free sample into the current design."},
   "find": {"defaultMessage":"Find tracks","description":"Button to retrieve a task and list its available audio tracks."},

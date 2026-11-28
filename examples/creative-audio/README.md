@@ -13,3 +13,5 @@ In either panel, anyone can preview **Studio chimes** and add the six-second sam
 In **Import a media task**, choose the service that created the task, enter the matching application token and task ID, then select **Find media**. Suno imports audio, Nano Banana, GPT Image, Seedream and Flux import images, and Seedance, Kling, Veo and Hailuo import videos. Preview a result and select **Add to design** for that item. Use an existing task with HTTPS URL output accessible to the browser. The service selector clears the previous credentials. **ACE Music tracks and generation** retains the original music workflow.
 
 For the Adobe Express public listing, upload the 144 × 144 px add-on icon from `adobe/icons/ace-media.png`. Express resizes it for the panel header and minimized module.
+
+In the Canva and Adobe soundtrack form, select **Load my reference assets** to retrieve your enabled MIDI, image or video assets for free. Choose an available item and click Generate to submit a separate v1.1 idea-generation task, or keep **Use prompt only**.
