@@ -1,0 +1,8 @@
+[
+  {
+    "name": "id",
+    "label": "Platform asset ID",
+    "type": "text",
+    "required": true
+  }
+]

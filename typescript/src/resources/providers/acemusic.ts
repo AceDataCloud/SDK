@@ -31,7 +31,7 @@ export interface AcemusicGenerateOptions {
   style?: string;
   /** Required for custom generation; optional for cover and mashup. */
   title?: string;
-  /** HTTPS URL of an MP3 source file for upload. Use audio_id or mashup_audio_ids for already imported or generated tracks. */
+  /** Publicly downloadable HTTPS MP3 URL. Keep the link reachable until the task delivers the playback and download URL. Delivery supports external MP3 files up to 32 MiB and five public HTTPS redirects. For local, private or larger files, use the platform file upload API and provide its MP3 file_url (up to 64 MiB). Use audio_id or mashup_audio_ids for already imported or generated tracks. */
   audioUrl?: string;
   /** Optional display name for an upload. */
   name?: string;
@@ -41,6 +41,10 @@ export interface AcemusicGenerateOptions {
   mashupAudioIds?: string[];
   /** Audio reference strength for cover and mashup. Defaults to 60. */
   audioInfluence?: number;
+  /** The platform asset ID from a successful import owned by this caller. */
+  assetId?: string;
+  /** Reference asset type. It must match the imported asset. */
+  assetType?: "midi" | "image" | "video";
   idempotencyKey?: string;
   /** Submit asynchronously and poll. Defaults to true. */
   async?: boolean;
@@ -49,6 +53,41 @@ export interface AcemusicGenerateOptions {
   pollInterval?: number;
   maxWait?: number;
   callbackUrl?: string;
+  /** Any parameter added upstream before the SDK is regenerated. */
+  [key: string]: unknown;
+}
+
+export interface AcemusicUploadAssetOptions {
+  /** Reference asset type. It must match the imported asset. */
+  type: "midi" | "image" | "video";
+  /** A publicly downloadable HTTPS source URL. Local files can first be uploaded to the platform file service. */
+  url: string;
+  /** Optional asset display name. */
+  name?: string;
+  idempotencyKey?: string;
+  /** Submit asynchronously and poll. Defaults to true. */
+  async?: boolean;
+  /** Wait for completion before returning the handle. */
+  wait?: boolean;
+  pollInterval?: number;
+  maxWait?: number;
+  callbackUrl?: string;
+  /** Any parameter added upstream before the SDK is regenerated. */
+  [key: string]: unknown;
+}
+
+export interface AcemusicGetAssetOptions {
+  /** The platform asset ID from a successful import owned by this caller. */
+  id: string;
+  /** Any parameter added upstream before the SDK is regenerated. */
+  [key: string]: unknown;
+}
+
+export interface AcemusicListAssetsOptions {
+  /** Reference asset type. It must match the imported asset. */
+  type?: "midi" | "image" | "video";
+  page?: number;
+  pageSize?: number;
   /** Any parameter added upstream before the SDK is regenerated. */
   [key: string]: unknown;
 }
@@ -100,8 +139,10 @@ export class Acemusic {
     if (options.audioId !== undefined) body["audio_id"] = options.audioId;
     if (options.mashupAudioIds !== undefined) body["mashup_audio_ids"] = options.mashupAudioIds;
     if (options.audioInfluence !== undefined) body["audio_influence"] = options.audioInfluence;
+    if (options.assetId !== undefined) body["asset_id"] = options.assetId;
+    if (options.assetType !== undefined) body["asset_type"] = options.assetType;
     for (const [key, value] of Object.entries(options)) {
-      if (!["action", "async", "audioId", "audioInfluence", "audioUrl", "callbackUrl", "custom", "idempotencyKey", "lyric", "mashupAudioIds", "maxWait", "model", "name", "pollInterval", "prompt", "style", "title", "wait"].includes(key) && value !== undefined) {
+      if (!["action", "assetId", "assetType", "async", "audioId", "audioInfluence", "audioUrl", "callbackUrl", "custom", "idempotencyKey", "lyric", "mashupAudioIds", "maxWait", "model", "name", "pollInterval", "prompt", "style", "title", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
@@ -113,6 +154,56 @@ export class Acemusic {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });
     }
     return handle;
+  }
+
+  /** Import one MIDI, image or video asset as a priced task where enabled. */
+  async uploadAsset(options: AcemusicUploadAssetOptions): Promise<TaskHandle> {
+    const body: Record<string, unknown> = {};
+    body["type"] = options.type;
+    body["url"] = options.url;
+    if (options.name !== undefined) body["name"] = options.name;
+    for (const [key, value] of Object.entries(options)) {
+      if (!["async", "callbackUrl", "idempotencyKey", "maxWait", "name", "pollInterval", "type", "url", "wait"].includes(key) && value !== undefined) {
+        body[key] = value;
+      }
+    }
+    body.action = "upload";
+    if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
+    body.async = options.async ?? true;
+    const result = (await this.transport.request('POST', "/acemusic/assets", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    const handle = new TaskHandle(taskId(result), "/acemusic/tasks", this.transport, result);
+    if (options.wait) {
+      await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });
+    }
+    return handle;
+  }
+
+  /** Read one owned reference asset by its platform asset ID for free. */
+  async getAsset(options: AcemusicGetAssetOptions): Promise<Record<string, unknown>> {
+    const body: Record<string, unknown> = {};
+    body["id"] = options.id;
+    for (const [key, value] of Object.entries(options)) {
+      if (!["async", "callbackUrl", "id", "maxWait", "pollInterval", "wait"].includes(key) && value !== undefined) {
+        body[key] = value;
+      }
+    }
+    body.action = "retrieve";
+    return (await this.transport.request('POST', "/acemusic/assets", { json: body })) as Record<string, unknown>;
+  }
+
+  /** List owned reference assets with optional type filtering for free. */
+  async listAssets(options: AcemusicListAssetsOptions = {}): Promise<Record<string, unknown>> {
+    const body: Record<string, unknown> = {};
+    if (options.type !== undefined) body["type"] = options.type;
+    if (options.page !== undefined) body["page"] = options.page;
+    if (options.pageSize !== undefined) body["page_size"] = options.pageSize;
+    for (const [key, value] of Object.entries(options)) {
+      if (!["async", "callbackUrl", "maxWait", "page", "pageSize", "pollInterval", "type", "wait"].includes(key) && value !== undefined) {
+        body[key] = value;
+      }
+    }
+    body.action = "retrieve";
+    return (await this.transport.request('POST', "/acemusic/assets", { json: body })) as Record<string, unknown>;
   }
 
   /** ACE Music Lyrics */

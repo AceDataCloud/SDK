@@ -344,6 +344,8 @@ class Endpoint:
             for p in header_parameters
         ]
         self.pollable = "async" in props or pollable
+        self.fixed_action: str | None = None
+        self.accepts_callback = True
 
     @property
     def body_params(self) -> list[Param]:
@@ -353,6 +355,37 @@ class Endpoint:
     def callable_params(self) -> list[Param]:
         """Required first — a Python signature cannot put a defaulted arg before one."""
         return sorted(self.body_params + self.header_params, key=lambda p: not p.required)
+
+
+def acemusic_asset_operations(alias: str, path: str, spec: dict) -> list[Endpoint]:
+    """The asset endpoint mixes a paid task submission with two synchronous reads."""
+    endpoints = []
+    for method, action, required, optional in (
+        ("upload_asset", "upload", {"type", "url"}, {"name", "async", "callback_url"}),
+        ("get_asset", "retrieve", {"id"}, set()),
+        ("list_assets", "retrieve", set(), {"page", "page_size", "type"}),
+    ):
+        endpoint = Endpoint(alias, path, spec)
+        endpoint.method = method
+        endpoint.fixed_action = action
+        fields = required | optional
+        available = {param.name for param in endpoint.params}
+        if not fields <= available:
+            raise ValueError(f"{path}: {method} missing spec fields {sorted(fields - available)}")
+        endpoint.params = [p for p in endpoint.params if p.name in fields]
+        for param in endpoint.params:
+            param.required = param.name in required
+        endpoint.pollable = action == "upload"
+        endpoint.accepts_callback = endpoint.pollable
+        if not endpoint.pollable:
+            endpoint.header_params = []
+        endpoint.summary = {
+            "upload_asset": "Import one MIDI, image or video asset as a priced task where enabled.",
+            "get_asset": "Read one owned reference asset by its platform asset ID for free.",
+            "list_assets": "List owned reference assets with optional type filtering for free.",
+        }[method]
+        endpoints.append(endpoint)
+    return endpoints
 
 
 class Service:
@@ -365,11 +398,15 @@ class Service:
             spec_file = specs / f"{ep['id']}.json"
             if not spec_file.exists():
                 continue
+            spec = json.loads(spec_file.read_text())
+            if alias == "acemusic" and ep["path"] == "/acemusic/assets":
+                self.endpoints.extend(acemusic_asset_operations(alias, ep["path"], spec))
+                continue
             self.endpoints.append(
                 Endpoint(
                     alias,
                     ep["path"],
-                    json.loads(spec_file.read_text()),
+                    spec,
                     pollable=bool(ep.get("pollable")),
                 )
             )

@@ -36,7 +36,8 @@ def _options_interface(svc: Service, ep) -> tuple[str, str]:
         lines.append("  wait?: boolean;")
         lines.append("  pollInterval?: number;")
         lines.append("  maxWait?: number;")
-    lines.append("  callbackUrl?: string;")
+    if ep.accepts_callback:
+        lines.append("  callbackUrl?: string;")
     lines.append("  /** Any parameter added upstream before the SDK is regenerated. */")
     lines.append("  [key: string]: unknown;")
     lines.append("}")
@@ -70,7 +71,10 @@ def _body(ep, indent: str = "    ") -> list[str]:
             out.append(f'{indent}if ((body["{p.name}"] as string[]).length !== 1) {{')
             out.append(f'{indent}  throw new Error("{p.name} must contain exactly one item");')
             out.append(f"{indent}}}")
-    out.append(f"{indent}if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;")
+    if ep.fixed_action:
+        out.append(f'{indent}body.action = {json.dumps(ep.fixed_action)};')
+    if ep.accepts_callback:
+        out.append(f"{indent}if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;")
     return out
 
 
@@ -82,10 +86,11 @@ def _method(svc: Service, ep) -> str:
     lines = [f"  /** {doc} */"]
     required_any = any(p.required for p in ep.callable_params)
     arg = f"options: {options_name}" if required_any else f"options: {options_name} = {{}}"
+    method = camel(ep.method) if ep.fixed_action is not None else ep.method
     if ep.pollable:
-        lines.append(f"  async {ep.method}({arg}): Promise<TaskHandle> {{")
+        lines.append(f"  async {method}({arg}): Promise<TaskHandle> {{")
     else:
-        lines.append(f"  async {ep.method}({arg}): Promise<Record<string, unknown>> {{")
+        lines.append(f"  async {method}({arg}): Promise<Record<string, unknown>> {{")
     lines.extend(_body(ep))
     header_entries = ", ".join(
         f"{json.dumps(p.name)}: options.{camel(p.name)}" for p in ep.header_params

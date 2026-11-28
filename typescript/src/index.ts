@@ -20,6 +20,9 @@ export { TaskHandle, TaskHandleOptions } from './runtime/tasks';
 export { Acemusic } from './resources/providers/acemusic';
 export type {
   AcemusicGenerateOptions,
+  AcemusicGetAssetOptions,
+  AcemusicListAssetsOptions,
+  AcemusicUploadAssetOptions,
   AcemusicLyricsOptions,
   AcemusicTasksOptions,
 } from './resources/providers/acemusic';

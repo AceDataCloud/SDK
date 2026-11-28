@@ -5,3 +5,5 @@
 原生模块支持创意写歌、自定义歌词写歌、导入 MP3、翻唱、双轨融合、写歌词、按原 ID 查询、批量查询和分页历史。提交歌曲后保存 `task_id`，将其映射到 **Retrieve task (ACE Music)**。成功导入会交付一条参考音轨；完整的歌曲组可交付两条；部分失败仍返回已完成音轨。歌词可直接返回文本，也可能返回待处理任务号。
 
 生成、写词和导入参考音频各自计费。遇到网络中断先核对原任务号和历史，避免重复提交。[接口文档](https://github.com/AceDataCloud/ACEMusicAPI)
+
+素材类型开放后，使用 **Import a reference asset** 导入，再通过原任务 ID 取回 `asset_id` 和 `asset_type` 并传给 **Generate from a reference asset**。**Get a reference asset** 和 **List reference assets** 是免费读取。素材导入和歌曲生成分别计价。

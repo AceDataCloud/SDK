@@ -27,7 +27,7 @@ from ..._runtime.tasks import AsyncTaskHandle, TaskHandle
 '''
 
 
-def _signature(params: list[Param], aliases: dict[str, str], *, pollable: bool) -> str:
+def _signature(params: list[Param], aliases: dict[str, str], *, pollable: bool, accepts_callback: bool) -> str:
     lines = ["self", "*"]
     for p in params:
         name = py_param(p.name)
@@ -43,7 +43,8 @@ def _signature(params: list[Param], aliases: dict[str, str], *, pollable: bool) 
             "poll_interval: float = 3.0",
             "max_wait: float = 600.0",
         ]
-    lines.append("callback_url: str | None = None")
+    if accepts_callback:
+        lines.append("callback_url: str | None = None")
     lines.append("**extra: Any")
     return ",\n        ".join(lines)
 
@@ -81,7 +82,7 @@ def _default_consts(svc: Service) -> tuple[dict[str, str], list[str]]:
 
 
 def _body(params: list[Param], indent: str = "        ", consts: dict[str, str] | None = None,
-          method: str = "") -> str:
+          method: str = "", *, accepts_callback: bool, fixed_action: str | None) -> str:
     """Build the request body, applying only explicit schema defaults."""
     out: list[str] = [f"{indent}body: dict[str, Any] = {{}}"]
     for p in params:
@@ -112,8 +113,11 @@ def _body(params: list[Param], indent: str = "        ", consts: dict[str, str] 
         if p.type == "array" and p.schema.get("items", {}).get("type") == "string" and p.schema.get("minItems") == p.schema.get("maxItems") == 1:
             out.append(f'{indent}if len(body["{p.name}"]) != 1:')
             out.append(f'{indent}    raise ValueError("{p.name} must contain exactly one item")')
-    out.append(f"{indent}if callback_url is not None:")
-    out.append(f'{indent}    body["callback_url"] = callback_url')
+    if fixed_action:
+        out.append(f'{indent}body["action"] = {json.dumps(fixed_action)}')
+    if accepts_callback:
+        out.append(f"{indent}if callback_url is not None:")
+        out.append(f'{indent}    body["callback_url"] = callback_url')
     return "\n".join(out)
 
 
@@ -178,14 +182,14 @@ def _method(svc: Service, ep, aliases: dict[str, str], consts: dict[str, str], *
 
     lines = [
         f"    {prefix}def {ep.method}(",
-        f"        {_signature(params, aliases, pollable=ep.pollable)},",
+        f"        {_signature(params, aliases, pollable=ep.pollable, accepts_callback=ep.accepts_callback)},",
     ]
     if ep.pollable:
         lines.append(f"    ) -> {handle}:")
     else:
         lines.append("    ) -> dict[str, Any]:")
     lines.extend(_docstring(doc))
-    lines.append(_body(sorted(ep.body_params, key=lambda p: not p.required), consts=consts, method=ep.method))
+    lines.append(_body(sorted(ep.body_params, key=lambda p: not p.required), consts=consts, method=ep.method, accepts_callback=ep.accepts_callback, fixed_action=ep.fixed_action))
 
     header_entries = ", ".join(
         f'"{p.name}": {py_param(p.name)}' for p in ep.header_params

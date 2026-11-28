@@ -38,7 +38,7 @@ def _field_name(name: str) -> str:
 
 def _request_struct(svc: Service, ep) -> str:
     name = f"{svc.class_name}{pascal(ep.method)}Request"
-    lines = [f"// {name} is the input to {svc.attr}.{ep.method.title()}."]
+    lines = [f"// {name} is the input to {svc.attr}.{pascal(ep.method) if ep.fixed_action else ep.method.title()}."]
     lines.append(f"type {name} struct {{")
     for p in ep.callable_params:
         comment = p.description or ("required" if p.required else "optional")
@@ -47,8 +47,9 @@ def _request_struct(svc: Service, ep) -> str:
     if ep.pollable:
         lines.append("\t// Async submits without blocking; poll the returned handle. Defaults true.")
         lines.append("\tAsync *bool")
-    lines.append("\t// CallbackURL optionally receives the completion webhook.")
-    lines.append("\tCallbackURL string")
+    if ep.accepts_callback:
+        lines.append("\t// CallbackURL optionally receives the completion webhook.")
+        lines.append("\tCallbackURL string")
     lines.append("\t// Extra fields merged into the request body.")
     lines.append("\tExtra map[string]any")
     lines.append("}")
@@ -114,9 +115,12 @@ def _to_body(struct: str, svc: Service, ep) -> str:
         lines.append("\tif r.Async != nil {")
         lines.append('\t\tbody["async"] = *r.Async')
         lines.append("\t}")
-    lines.append('\tif r.CallbackURL != "" {')
-    lines.append('\t\tbody["callback_url"] = r.CallbackURL')
-    lines.append("\t}")
+    if ep.fixed_action:
+        lines.append(f'\tbody["action"] = {json.dumps(ep.fixed_action)}')
+    if ep.accepts_callback:
+        lines.append('\tif r.CallbackURL != "" {')
+        lines.append('\t\tbody["callback_url"] = r.CallbackURL')
+        lines.append("\t}")
     lines.append("\tfor k, v := range r.Extra {")
     lines.append("\t\tif _, exists := body[k]; !exists {")
     lines.append("\t\t\tbody[k] = v")

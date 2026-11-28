@@ -90,3 +90,22 @@ func TestAceMusicReferenceActionSerialization(t *testing.T) {
 		}
 	}
 }
+
+func TestAceMusicAssetRequests(t *testing.T) {
+	imp := (AcemusicUploadAssetRequest{Type: "midi", URL: "https://example.com/song.mid"}).toBody()
+	if imp["action"] != "upload" || imp["async"] != true || imp["type"] != "midi" {
+		t.Fatalf("wrong upload: %v", imp)
+	}
+	single := (AcemusicGetAssetRequest{ID: "asset"}).toBody()
+	if len(single) != 2 || single["action"] != "retrieve" || single["id"] != "asset" {
+		t.Fatalf("wrong detail: %v", single)
+	}
+	list := (AcemusicListAssetsRequest{Type: "image", Page: 2, PageSize: 10}).toBody()
+	if len(list) != 4 || list["action"] != "retrieve" || list["page_size"] != 10 {
+		t.Fatalf("wrong history: %v", list)
+	}
+	gen := (AcemusicGenerateRequest{AssetID: "asset", AssetType: "midi", Prompt: "theme"}).toBody()
+	if gen["asset_id"] != "asset" || gen["asset_type"] != "midi" || gen["action"] != "generate" {
+		t.Fatalf("wrong reference: %v", gen)
+	}
+}

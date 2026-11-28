@@ -14,7 +14,7 @@
       "post": {
         "operationId": "acemusic_audios",
         "summary": "ACE Music Audios",
-        "description": "Generate, cover or mash up one group of two song candidates, or import one MP3 audio reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate prices. Final failed or partial generation groups are free. Save the original task ID and query it instead of resubmitting.",
+        "description": "Generate, cover or mash up one group of two song candidates, or import one MP3 audio reference from an HTTPS URL. Complete two-track groups and successful one-track imports have separate prices. Final failed or partial generation groups are free. Save the original task ID and query it instead of resubmitting. Reference-enabled callers can guide an acemusic-v1.1 idea with one previously imported MIDI, image or video asset by sending asset_id and asset_type together.",
         "security": [
           {
             "bearerAuth": []
@@ -98,7 +98,7 @@
                     "pattern": "^https://",
                     "minLength": 1,
                     "maxLength": 20000,
-                    "description": "HTTPS URL of an MP3 source file for upload. Use audio_id or mashup_audio_ids for already imported or generated tracks."
+                    "description": "Publicly downloadable HTTPS MP3 URL. Keep the link reachable until the task delivers the playback and download URL. Delivery supports external MP3 files up to 32 MiB and five public HTTPS redirects. For local, private or larger files, use the platform file upload API and provide its MP3 file_url (up to 64 MiB). Use audio_id or mashup_audio_ids for already imported or generated tracks."
                   },
                   "name": {
                     "type": "string",
@@ -130,6 +130,20 @@
                     "maximum": 100,
                     "default": 60,
                     "description": "Audio reference strength for cover and mashup. Defaults to 60."
+                  },
+                  "asset_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "The platform asset ID from a successful import owned by this caller."
+                  },
+                  "asset_type": {
+                    "type": "string",
+                    "enum": [
+                      "midi",
+                      "image",
+                      "video"
+                    ],
+                    "description": "Reference asset type. It must match the imported asset."
                   }
                 },
                 "oneOf": [
@@ -190,6 +204,16 @@
                           "required": [
                             "audio_influence"
                           ]
+                        },
+                        {
+                          "required": [
+                            "asset_id"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "asset_type"
+                          ]
                         }
                       ]
                     }
@@ -243,6 +267,16 @@
                         {
                           "required": [
                             "audio_influence"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "asset_id"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "asset_type"
                           ]
                         }
                       ]
@@ -301,6 +335,16 @@
                           "required": [
                             "audio_influence"
                           ]
+                        },
+                        {
+                          "required": [
+                            "asset_id"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "asset_type"
+                          ]
                         }
                       ]
                     }
@@ -349,6 +393,16 @@
                         {
                           "required": [
                             "mashup_audio_ids"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "asset_id"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "asset_type"
                           ]
                         }
                       ]
@@ -399,6 +453,84 @@
                           "required": [
                             "audio_id"
                           ]
+                        },
+                        {
+                          "required": [
+                            "asset_id"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "asset_type"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "properties": {
+                      "action": {
+                        "enum": [
+                          "generate"
+                        ]
+                      },
+                      "custom": {
+                        "enum": [
+                          false
+                        ]
+                      },
+                      "model": {
+                        "enum": [
+                          "acemusic-v1.1"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "prompt",
+                      "asset_id",
+                      "asset_type"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "lyric"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "style"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "title"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "audio_url"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "name"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "audio_id"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "mashup_audio_ids"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "audio_influence"
+                          ]
                         }
                       ]
                     }
@@ -445,7 +577,7 @@
             }
           },
           "400": {
-            "description": "Invalid request, unsupported model/action or incompatible references.",
+            "description": "Invalid request, unsupported model or action, or incompatible references.",
             "content": {
               "application/json": {
                 "schema": {
@@ -544,6 +676,26 @@
                       "type": "string"
                     }
                   }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "This owned asset has expired. Import it again before submitting a new generation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The selected reference type is currently unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
                 }
               }
             }
@@ -745,6 +897,29 @@
                 "maximum": 100,
                 "default": 60,
                 "description": "Audio reference strength for cover and mashup. Defaults to 60."
+              },
+              "asset_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The platform asset ID from a successful import owned by this caller."
+              },
+              "asset_type": {
+                "type": "string",
+                "enum": [
+                  "midi",
+                  "image",
+                  "video"
+                ],
+                "description": "Reference asset type. It must match the imported asset."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "midi",
+                  "image",
+                  "video"
+                ],
+                "description": "Reference asset type. It must match the imported asset."
               }
             }
           },
@@ -755,9 +930,10 @@
             "type": "string",
             "enum": [
               "audios",
-              "lyrics"
+              "lyrics",
+              "assets"
             ],
-            "description": "Audio tasks include generate, upload, cover and mashup. Lyrics tasks use lyrics."
+            "description": "Operation that created the original task. Asset imports can be retrieved by their original task ID."
           },
           "trace_id": {
             "type": "string"
@@ -833,29 +1009,37 @@
             ]
           },
           "data": {
-            "type": "array",
-            "items": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/AceMusicTrack"
-                },
-                {
-                  "type": "object",
-                  "required": [
-                    "title",
-                    "text"
-                  ],
-                  "properties": {
-                    "title": {
-                      "type": "string"
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AceMusicTrack"
                     },
-                    "text": {
-                      "type": "string"
+                    {
+                      "type": "object",
+                      "required": [
+                        "title",
+                        "text"
+                      ],
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      }
                     }
-                  }
+                  ]
                 }
-              ]
-            }
+              },
+              {
+                "$ref": "#/components/schemas/AceMusicAsset"
+              }
+            ],
+            "description": "Tracks, generated lyrics, or the public object delivered by a successful asset import."
           },
           "error": {
             "type": "object",
@@ -867,6 +1051,52 @@
                 "type": "string"
               }
             }
+          }
+        }
+      },
+      "AceMusicAsset": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "name",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The platform asset ID from a successful import owned by this caller."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "midi",
+              "image",
+              "video"
+            ],
+            "description": "Reference asset type. It must match the imported asset."
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "expired"
+            ]
+          },
+          "expires_at": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Unix time in seconds when known."
+          },
+          "duration_seconds": {
+            "type": "number",
+            "exclusiveMinimum": true,
+            "minimum": 0,
+            "description": "Verified input video duration in seconds when available."
           }
         }
       }
