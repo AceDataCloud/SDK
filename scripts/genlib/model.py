@@ -343,6 +343,12 @@ class Endpoint:
             Param(p["name"], p.get("schema") or {}, bool(p.get("required")))
             for p in header_parameters
         ]
+        # ACE Music documents this retry option in its guides and omits it from
+        # the request forms. Preserve the SDK argument for paid submissions.
+        if path in {"/acemusic/audios", "/acemusic/assets"} and not any(
+            param.name.lower() == "idempotency-key" for param in self.header_params
+        ):
+            self.header_params.append(Param("Idempotency-Key", {"type": "string"}, False))
         self.pollable = "async" in props or pollable
         self.fixed_action: str | None = None
         self.accepts_callback = True

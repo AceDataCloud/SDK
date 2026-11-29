@@ -23,19 +23,6 @@
         "tags": [
           "ACE Music"
         ],
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "description": "Reuse the same key and payload to recover the original song task. A different payload with the same key returns HTTP 409."
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
