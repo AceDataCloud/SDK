@@ -74,7 +74,7 @@ client
 │
 ├── ── provider axis — one namespace per service, fully typed ──
 │   ├── kling       # every Kling parameter, validated
-│   ├── veo         # generate / upsample / extend / reshoot / objects
+│   ├── veo         # video generation and 1080p output
 │   ├── glm
 │   └── openai      # OpenAI-compatible completions & responses
 │

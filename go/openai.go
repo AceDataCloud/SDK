@@ -116,33 +116,59 @@ func (o *OpenAIResource) Images() *OpenAIImages { return &OpenAIImages{t: o.t} }
 
 // OpenAIImageRequest is the JSON input for OpenAI-compatible image endpoints.
 type OpenAIImageRequest struct {
-	Complexity      string           `json:"complexity,omitempty"`
-	Markup          any              `json:"markup,omitempty"`
-	OutputFormat    string           `json:"output_format,omitempty"`
-	FrameCount      int              `json:"frame_count,omitempty"`
-	FrameDurationMS int              `json:"frame_duration_ms,omitempty"`
-	Model           OpenAIImageModel `json:"model"`
-	Prompt          string           `json:"prompt"`
-	Image           any              `json:"image,omitempty"`
-	Extra           map[string]any   `json:"-"`
+	Model             OpenAIImageModel `json:"model"`
+	Prompt            string           `json:"prompt"`
+	Image             any              `json:"image,omitempty"`
+	Background        string           `json:"background,omitempty"`
+	Moderation        string           `json:"moderation,omitempty"`
+	N                 *int             `json:"n,omitempty"`
+	OutputCompression *int             `json:"output_compression,omitempty"`
+	OutputFormat      string           `json:"output_format,omitempty"`
+	PartialImages     *int             `json:"partial_images,omitempty"`
+	Size              string           `json:"size,omitempty"`
+	Quality           string           `json:"quality,omitempty"`
+	ResponseFormat    string           `json:"response_format,omitempty"`
+	Style             string           `json:"style,omitempty"`
+	CallbackURL       string           `json:"callback_url,omitempty"`
+	Async             *bool            `json:"async,omitempty"`
+	FrameCount        int              `json:"frame_count,omitempty"`
+	FrameDurationMS   int              `json:"frame_duration_ms,omitempty"`
+	Complexity        string           `json:"complexity,omitempty"`
+	Markup            any              `json:"markup,omitempty"`
+	InputFidelity     string           `json:"input_fidelity,omitempty"`
+	// Extra supplies additional request fields. Explicit values above take precedence.
+	Extra map[string]any `json:"-"`
 }
 
 func (r OpenAIImageRequest) toBody() map[string]any {
 	body := map[string]any{"model": r.Model, "prompt": r.Prompt}
-	if r.Complexity != "" {
-		body["complexity"] = r.Complexity
+	for key, value := range map[string]string{
+		"background": r.Background, "moderation": r.Moderation, "output_format": r.OutputFormat,
+		"size": r.Size, "quality": r.Quality, "response_format": r.ResponseFormat, "style": r.Style,
+		"callback_url": r.CallbackURL, "complexity": r.Complexity, "input_fidelity": r.InputFidelity,
+	} {
+		if value != "" {
+			body[key] = value
+		}
 	}
-	if r.Markup != nil {
-		body["markup"] = r.Markup
+	for key, value := range map[string]*int{
+		"n": r.N, "output_compression": r.OutputCompression, "partial_images": r.PartialImages,
+	} {
+		if value != nil {
+			body[key] = *value
+		}
 	}
-	if r.OutputFormat != "" {
-		body["output_format"] = r.OutputFormat
+	if r.Async != nil {
+		body["async"] = *r.Async
 	}
 	if r.FrameCount != 0 {
 		body["frame_count"] = r.FrameCount
 	}
 	if r.FrameDurationMS != 0 {
 		body["frame_duration_ms"] = r.FrameDurationMS
+	}
+	if r.Markup != nil {
+		body["markup"] = r.Markup
 	}
 	if r.Image != nil {
 		body["image"] = r.Image
@@ -165,7 +191,11 @@ func (i *OpenAIImages) Generate(ctx context.Context, req OpenAIImageRequest) (ma
 
 // Edit edits one or more input images.
 func (i *OpenAIImages) Edit(ctx context.Context, req OpenAIImageRequest) (map[string]any, error) {
-	return i.t.do(ctx, requestOpts{Method: "POST", Path: "/openai/images/edits", Body: req.toBody()})
+	body := req.toBody()
+	if req.Model == "" {
+		delete(body, "model")
+	}
+	return i.t.do(ctx, requestOpts{Method: "POST", Path: "/openai/images/edits", Body: body})
 }
 
 // OpenAIChat exposes “/v1/chat/completions“.

@@ -230,6 +230,33 @@ response, err := client.Chat().Messages().Create(ctx, acedatacloud.MessagesReque
 if err != nil { panic(err) }
 ```
 
+## Veo video and GPT Image
+
+The provider-specific `client.Veo()` supports text, image frames, ingredients,
+and `get1080p` using `/veo/videos`. `Generate` returns a `TaskHandle` for
+`/veo/tasks`. Use the same handle to retrieve an existing task or wait for it.
+
+```go
+handle, err := client.Veo().Generate(ctx, acedatacloud.VeoGenerateRequest{
+    Action:     acedatacloud.VeoActionImageToVideo,
+    Model:      acedatacloud.VeoModel31Fast,
+    Prompt:     "A slow camera move between the two frames",
+    Resolution: acedatacloud.VeoResolution1080p,
+    ImageURLs:  []string{firstFrameURL, lastFrameURL},
+})
+if err != nil { panic(err) }
+result, err := handle.Wait(ctx, 3*time.Second, 5*time.Minute)
+if err != nil { panic(err) }
+fmt.Println(result)
+```
+
+For GPT Image, use `client.OpenAI().Images().Generate` and `.Edit`. Set typed
+options such as `Quality`, `Size`, `InputFidelity` for edits, or `Async`.
+The methods return the API response map. When it contains a `task_id`, pass that
+same ID to `client.Tasks().Get(ctx, "openai", taskID)` or `client.Tasks().Wait`.
+These methods use JSON, including URLs for source images. The API also documents
+a separate multipart form for edits using local files.
+
 ## Images (task-based)
 
 ```go

@@ -1534,3 +1534,71 @@ func TestOpenAIImageMarkupAndComplexity(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestTypedGPTImageRequestsAndOriginalTask(t *testing.T) {
+	ctx := context.Background()
+	var paths []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		paths = append(paths, r.URL.Path)
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode request: %v", err)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/openai/images/generations":
+			want := map[string]any{
+				"model": "gpt-image-2", "prompt": "A vase", "quality": "high", "size": "1024x1024",
+				"background": "transparent", "moderation": "low", "response_format": "url", "output_compression": float64(0),
+				"partial_images": float64(0), "n": float64(1), "async": true, "callback_url": "https://example.test/callback",
+			}
+			if !reflect.DeepEqual(body, want) {
+				t.Errorf("generate body = %#v, want %#v", body, want)
+			}
+			fmt.Fprint(w, `{"task_id":"gpt-original-task"}`)
+		case "/openai/images/edits":
+			want := map[string]any{
+				"prompt": "Change the color", "image": []any{"https://example.test/vase.png"},
+				"input_fidelity": "high", "async": false,
+			}
+			if !reflect.DeepEqual(body, want) {
+				t.Errorf("edit body = %#v, want %#v", body, want)
+			}
+			fmt.Fprint(w, `{"data":[{"url":"https://example.test/edit.png"}]}`)
+		case "/openai/tasks":
+			if !reflect.DeepEqual(body, map[string]any{"action": "retrieve", "id": "gpt-original-task"}) {
+				t.Errorf("wrong task body: %#v", body)
+			}
+			fmt.Fprint(w, `{"status":"succeeded","response":{"data":[{"url":"https://example.test/vase.png"}]}}`)
+		default:
+			t.Errorf("unexpected route: %s", r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+	client, err := NewClient(WithAPIToken("fixture-token"), WithBaseURL(srv.URL), WithMaxRetries(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	on, off, one, zero := true, false, 1, 0
+	generated, err := client.OpenAI().Images().Generate(ctx, OpenAIImageRequest{
+		Model: OpenAIImageModelGPTImage2, Prompt: "A vase", Quality: "high", Size: "1024x1024", Background: "transparent", Moderation: "low",
+		ResponseFormat: "url", CallbackURL: "https://example.test/callback", OutputCompression: &zero, PartialImages: &zero,
+		N: &one, Async: &on, Extra: map[string]any{"quality": "medium"},
+	})
+	if err != nil || generated["task_id"] != "gpt-original-task" {
+		t.Fatalf("expected original task, got %#v %v", generated, err)
+	}
+	if _, err := client.Tasks().Get(ctx, "openai", generated["task_id"].(string)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.OpenAI().Images().Edit(ctx, OpenAIImageRequest{
+		Prompt: "Change the color", Image: []string{"https://example.test/vase.png"},
+		InputFidelity: "high", Async: &off,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(paths, []string{"/openai/images/generations", "/openai/tasks", "/openai/images/edits"}) {
+		t.Fatalf("unexpected paths: %v", paths)
+	}
+}
