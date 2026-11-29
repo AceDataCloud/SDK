@@ -12,6 +12,23 @@ CASES = [
     ("completions", "/v1/chat/completions", "gemini-4-argon"),
     ("completions", "/v1/chat/completions", "gpt-4o-image"),
     ("responses", "/v1/responses", "gpt-5-pro"),
+    *[
+        (protocol, path, model)
+        for protocol, path in [
+            ("completions", "/v1/chat/completions"),
+            ("responses", "/v1/responses"),
+            ("messages", "/v1/messages"),
+        ]
+        for model in [
+            "gemini-3.8-flash",
+            "gemini-4-argon",
+            "gemini-4-carbon",
+            "gemini-4-hydrogen",
+            "gemini-4-neon",
+            "gpt-6.2-astra",
+            "gpt-6.2-sol",
+        ]
+    ],
     ("messages", "/v1/messages", "claude-sonnet-5-5"),
     ("messages", "/v1/messages", "claude-opus-5-5"),
 ]

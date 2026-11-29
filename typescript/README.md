@@ -4,34 +4,15 @@ Official TypeScript/Node.js client for the [AceDataCloud API](https://platform.a
 
 Requires Node.js 18+ (uses native `fetch`).
 
-## Unified chat protocols
-
-```typescript
-import { AceDataCloud } from '@acedatacloud/sdk';
-
-const client = new AceDataCloud({ apiToken: 'YOUR_API_TOKEN', baseURL: 'https://api.acedata.cloud' });
-const completion = await client.chat.completions.create({
-  model: 'gemini-4-argon', messages: [{ role: 'user', content: 'Hello' }],
-});
-const response = await client.responses.create({ model: 'gpt-5-pro', input: 'Hello' });
-const message = await client.chat.messages.create({
-  model: 'claude-sonnet-5-5', messages: [{ role: 'user', content: 'Hello' }], maxTokens: 128,
-});
-```
-
-These methods use `/v1/chat/completions`, `/v1/responses`, and `/v1/messages`, respectively, with Bearer authentication. Choose the protocol listed for the model; a single API's model suggestions are not the entire catalog. Pass `stream: true` and iterate the returned async generator for streaming. Explicit model IDs are preserved without fallback. Existing `client.openai` methods keep their original routes. Calls use your application balance according to current pricing.
-
 ## Get your Ace Data Cloud API key
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
 2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+3. Click the copy button beside **API KEY**. Pass only the raw value to the SDK, without spaces, quotation marks or `Bearer `. Confirm the application balance can cover the request; any trial allowance is whatever your account displays. A `platform-...` account token cannot replace this generation key.
 
-![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+![Copy the General application API key](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
+See the [detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) for permissions, limits and expiration.
 
 Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
 
@@ -48,15 +29,43 @@ npm install @acedatacloud/sdk
 ```typescript
 import { AceDataCloud } from '@acedatacloud/sdk';
 
-const client = new AceDataCloud({ apiToken: 'your-token' });
-
-// OpenAI-compatible chat completions
+const client = new AceDataCloud({ apiToken: 'YOUR_API_TOKEN', baseURL: 'https://api.acedata.cloud' });
 const response = await client.openai.chat.completions.create({
-  model: 'gpt-4o',
+  model: 'gpt-5.5',
   messages: [{ role: 'user', content: 'Hello!' }],
 });
-console.log(response.choices[0].message.content);
+console.log(response);
 ```
+
+Recorded response excerpt from the public [Chat Completions guide](https://platform.acedata.cloud/documents/openai-chat-completions?lang=en); text and usage vary:
+
+```json
+{
+  "model": "gpt-5.5",
+  "choices": [{"index": 0, "message": {"role": "assistant", "content": "Hello! What can I help you with today?", "refusal": null, "annotations": []}, "finish_reason": "stop"}],
+  "usage": {"prompt_tokens": 7, "completion_tokens": 13, "total_tokens": 20}
+}
+```
+
+The reply is in `choices[0].message.content`.
+
+## Optional project keys
+
+For independently revocable credentials, use **Keys / Manage Keys → Create** and review allowed APIs, limits and expiration in the [key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
+
+## Unified chat protocols
+
+| Method | Protocol |
+| --- | --- |
+| `client.chat.completions.create(...)` | `/v1/chat/completions` |
+| `client.responses.create(...)` | `/v1/responses` |
+| `client.chat.messages.create(...)` | `/v1/messages` |
+
+These methods use Bearer authentication and preserve explicit model IDs without
+fallback. Choose a protocol published for your model; a single API's suggestions
+are not the entire catalog. Pass `stream: true` and iterate the returned async
+generator for streaming. Existing `client.openai` methods keep their original
+routes. Calls use your application balance according to current pricing.
 
 ## Streaming
 
@@ -129,6 +138,26 @@ without rewriting model IDs or enforcing a catalog.
 
 Check current account access and prices before calling. A model's advertised
 context size does not guarantee the platform's per-request limit.
+
+## Gemini and GPT-6.2 protocols
+
+The unified Chat Completions, Responses and Messages methods accept
+`gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`,
+`gemini-4-neon`, `gpt-6.2-astra` and `gpt-6.2-sol` without rewriting their IDs.
+Account access and current model prices still apply.
+
+For Gemini Responses, omit `store` or set `store: false`, omit
+`previous_response_id`, and keep conversation history in `input`. The client must
+execute function tools, retain the previous input and complete output items, and
+append `function_call_output` with the matching `call_id`. Read ordinary text from
+`output` message items' `output_text` blocks, or streaming text from
+`response.output_text.delta` events. See the
+[Responses guide](https://platform.acedata.cloud/documents/openai-responses?lang=en).
+
+For GPT-6.2, start with `reasoning_effort: 'low'` in Chat Completions or
+`reasoning: { effort: 'low' }` in Responses. Supported levels are `low`, `medium`,
+`high`, `xhigh` and `max`, not `none` or `minimal`. Inputs over 272,000 tokens use
+long-context pricing; the advertised context size does not override request limits.
 
 ## Native Claude Messages
 
@@ -214,6 +243,9 @@ const fluxTask = await client.images.generate({
 ```
 
 ### Nano Banana 2.1
+
+Use `aspectRatio: 'auto'` to let Nano Banana select the aspect ratio; explicit
+ratios remain supported.
 
 Select `model: 'nano-banana-2.1'` explicitly for generation or editing at
 1K, 2K, or 4K. Omitting `model` still uses `nano-banana`; there is no
@@ -415,11 +447,20 @@ Before a cover or extension, optionally call
 `await client.suno.availability({ audioId })`. Use the song's `audio_id` from a
 completed task, not its `task_id`. This is a synchronous API-token-authenticated
 check, currently without a Credits charge; it returns the response object
-directly, not a task handle to poll. `result.data.available` is only `true` on
-success: it is positive evidence on the current channel, not a guarantee that
-a subsequent operation will work. An inconclusive check returns an error,
-including `503 availability_unknown`; never convert an error into `false`.
+directly, not a task handle to poll. To check a persona instead, call
+`await client.suno.availability({ personaId })` with the original application and
+caller identity on a route supporting persona checks. Send exactly one ID.
+`data.available` may be `false` for a verified private cloned voice whose
+associated account is offline; check again later. `true` is positive evidence,
+not a guarantee of later generation success. An inconclusive check returns an
+error, including `503 availability_unknown`; never convert an error into `false`.
 Preserve the error code and trace ID.
+
+Suno requests are automatically retried, within `maxRetries`, only when the
+response contains the literal boolean `error.retryable: true`. False, omission,
+a network failure or a timeout does not permit automatic resubmission. Recover
+an uncertain submission by querying its original `task_id`, not creating a new
+song. See the [Suno guide](https://platform.acedata.cloud/documents/suno-audios?lang=en).
 
 Use `client.suno.generate({ custom: true, lyric, style, negativeTags })` for
 custom-mode music. `negativeTags` describes styles or genres to exclude; there

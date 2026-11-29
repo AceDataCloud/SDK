@@ -155,7 +155,7 @@ func (t *transport) do(ctx context.Context, r requestOpts) (map[string]any, erro
 				return nil, &TimeoutError{&APIError{Message: err.Error(), ErrCode: "timeout"}}
 			}
 			lastErr = &TransportError{&APIError{Message: err.Error()}}
-			if attempt < maxRetries {
+			if !strings.HasPrefix(r.Path, "/suno/") && attempt < maxRetries {
 				time.Sleep(backoff(attempt))
 				continue
 			}
@@ -188,7 +188,12 @@ func (t *transport) do(ctx context.Context, r requestOpts) (map[string]any, erro
 			if err := json.Unmarshal(respBody, &parsed); err != nil {
 				parsed = map[string]any{"error": map[string]any{"code": "unknown", "message": string(respBody)}}
 			}
-			if retryStatus[resp.StatusCode] && attempt < maxRetries {
+			retryable := retryStatus[resp.StatusCode]
+			if strings.HasPrefix(r.Path, "/suno/") {
+				errorData, _ := parsed["error"].(map[string]any)
+				retryable = !paymentAttempted && errorData["retryable"] == true
+			}
+			if retryable && attempt < maxRetries {
 				time.Sleep(backoff(attempt))
 				continue
 			}

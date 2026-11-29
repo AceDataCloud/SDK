@@ -17,6 +17,15 @@ func TestUnifiedProtocols(t *testing.T) {
 		{"messages", "/v1/messages", "claude-sonnet-5-5"},
 		{"messages", "/v1/messages", "claude-opus-5-5"},
 	}
+	for _, model := range []string{"gemini-3.8-flash", "gemini-4-argon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon", "gpt-6.2-astra", "gpt-6.2-sol"} {
+		for _, protocol := range []string{"completions", "responses", "messages"} {
+			path := "/v1/" + protocol
+			if protocol == "completions" {
+				path = "/v1/chat/completions"
+			}
+			cases = append(cases, struct{ protocol, path, model string }{protocol, path, model})
+		}
+	}
 	for _, tc := range cases {
 		for _, streaming := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/%s/stream=%v", tc.protocol, tc.model, streaming), func(t *testing.T) {

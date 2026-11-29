@@ -2,6 +2,32 @@ import { AceDataCloud } from '../src/client';
 import { Transport } from '../src/runtime/transport';
 import { TimeoutError } from '../src/runtime/errors';
 
+describe('Suno retry permission', () => {
+  afterEach(() => { jest.restoreAllMocks(); jest.useRealTimers(); });
+
+  it.each([undefined, false, true, 'true', 1])('requires literal true, not %p', async (retryable) => {
+    jest.useFakeTimers();
+    const body = { error: { code: 'api_error', message: 'Fixture', ...(retryable === undefined ? {} : { retryable }) } };
+    const fetchMock = jest.spyOn(global, 'fetch').mockImplementation(async () =>
+      new Response(JSON.stringify(body), { status: 503 }));
+    const transport = new Transport({ apiToken: 'test-token', maxRetries: 2 });
+    const result = expect(transport.request('POST', '/suno/audios', { json: { prompt: 'A song' } }))
+      .rejects.toMatchObject({ body });
+    await jest.runAllTimersAsync();
+    await result;
+    expect(fetchMock).toHaveBeenCalledTimes(retryable === true ? 3 : 1);
+    expect(new Set(fetchMock.mock.calls.map(([, opts]) => opts!.body)).size).toBe(1);
+  });
+
+  it.each([new Error('Connection lost'), Object.assign(new Error('Timeout'), { name: 'AbortError' })])(
+    'does not retry network failures (%s)', async (error) => {
+      const fetchMock = jest.spyOn(global, 'fetch').mockRejectedValue(error);
+      const transport = new Transport({ apiToken: 'test-token' });
+      await expect(transport.request('POST', '/suno/audios', { json: { prompt: 'A song' } })).rejects.toThrow();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+});
+
 describe('Transport API base URL', () => {
   afterEach(() => {
     jest.restoreAllMocks();

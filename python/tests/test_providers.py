@@ -82,7 +82,8 @@ async def test_async_generation_returns_an_async_handle():
 
 @pytest.mark.parametrize("action", ["generate", "edit"])
 @pytest.mark.parametrize("resolution", ["1K", "2K", "4K"])
-def test_nano_banana_21_serializes_public_contract(client, action, resolution):
+@pytest.mark.parametrize("aspect_ratio", ["1:1", "auto"])
+def test_nano_banana_21_serializes_public_contract(client, action, resolution, aspect_ratio):
     transport = Mock()
     transport.request.return_value = {}
     client.nano_banana._transport = transport
@@ -91,7 +92,7 @@ def test_nano_banana_21_serializes_public_contract(client, action, resolution):
         "model": "nano-banana-2.1",
         "prompt": "A vase",
         "resolution": resolution,
-        "aspect_ratio": "1:1",
+        "aspect_ratio": aspect_ratio,
     }
     if action == "edit":
         params["image_urls"] = ["https://example.com/vase.png"]
@@ -124,8 +125,9 @@ async def test_async_nano_banana_21_serializes_public_contract(action, resolutio
 
 
 def test_nano_banana_model_defaults_and_public_variants(client):
-    from acedatacloud.resources.providers.nano_banana import NanoBananaModel
+    from acedatacloud.resources.providers.nano_banana import NanoBananaAspectRatio, NanoBananaModel
 
+    assert "auto" in typing.get_args(NanoBananaAspectRatio)
     models = typing.get_args(NanoBananaModel)
     assert "nano-banana-2.1" in models
     assert "nano-banana-2.1:official" not in models

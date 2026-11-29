@@ -79,7 +79,10 @@ def _map_error(status_code: int, body: dict[str, Any]) -> APIError:
     )
 
 
-def _should_retry(status_code: int) -> bool:
+def _should_retry(status_code: int, path: str, body: dict[str, Any]) -> bool:
+    if path.startswith("/suno/"):
+        error = body.get("error")
+        return isinstance(error, dict) and error.get("retryable") is True
     return status_code in _RETRY_STATUS_CODES
 
 
@@ -184,13 +187,23 @@ class SyncTransport:
                     status_code=0,
                     code="timeout",
                 )
-                if not payment_attempted and may_retry and attempt < self._max_retries:
+                if (
+                    not payment_attempted
+                    and may_retry
+                    and not path.startswith("/suno/")
+                    and attempt < self._max_retries
+                ):
                     time.sleep(_backoff_delay(attempt))
                     attempt += 1
                     continue
                 raise timeout_error from exc
             except httpx.TransportError as exc:
-                if not payment_attempted and may_retry and attempt < self._max_retries:
+                if (
+                    not payment_attempted
+                    and may_retry
+                    and not path.startswith("/suno/")
+                    and attempt < self._max_retries
+                ):
                     time.sleep(_backoff_delay(attempt))
                     attempt += 1
                     continue
@@ -221,7 +234,7 @@ class SyncTransport:
                 if (
                     not payment_attempted
                     and may_retry
-                    and _should_retry(resp.status_code)
+                    and _should_retry(resp.status_code, path, body)
                     and attempt < self._max_retries
                 ):
                     time.sleep(_backoff_delay(attempt))
@@ -410,13 +423,23 @@ class AsyncTransport:
                     status_code=0,
                     code="timeout",
                 )
-                if not payment_attempted and may_retry and attempt < self._max_retries:
+                if (
+                    not payment_attempted
+                    and may_retry
+                    and not path.startswith("/suno/")
+                    and attempt < self._max_retries
+                ):
                     await asyncio.sleep(_backoff_delay(attempt))
                     attempt += 1
                     continue
                 raise timeout_error from exc
             except httpx.TransportError as exc:
-                if not payment_attempted and may_retry and attempt < self._max_retries:
+                if (
+                    not payment_attempted
+                    and may_retry
+                    and not path.startswith("/suno/")
+                    and attempt < self._max_retries
+                ):
                     await asyncio.sleep(_backoff_delay(attempt))
                     attempt += 1
                     continue
@@ -449,7 +472,7 @@ class AsyncTransport:
                 if (
                     not payment_attempted
                     and may_retry
-                    and _should_retry(resp.status_code)
+                    and _should_retry(resp.status_code, path, body)
                     and attempt < self._max_retries
                 ):
                     await asyncio.sleep(_backoff_delay(attempt))

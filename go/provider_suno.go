@@ -690,6 +690,8 @@ func (c *Suno) Mp3(ctx context.Context, req SunoMp3Request) (*TaskHandle, error)
 type SunoAvailabilityRequest struct {
 	// Suno audio ID from a completed task, not the task ID.
 	AudioID string
+	// Persona ID; use its original application, caller identity and a supported route. Supply exactly one ID.
+	PersonaID string
 	// CallbackURL optionally receives the completion webhook.
 	CallbackURL string
 	// Extra fields merged into the request body.
@@ -698,7 +700,12 @@ type SunoAvailabilityRequest struct {
 
 func (r SunoAvailabilityRequest) toBody() map[string]any {
 	body := map[string]any{}
-	body["audio_id"] = r.AudioID
+	if r.AudioID != "" {
+		body["audio_id"] = r.AudioID
+	}
+	if r.PersonaID != "" {
+		body["persona_id"] = r.PersonaID
+	}
 	if r.CallbackURL != "" {
 		body["callback_url"] = r.CallbackURL
 	}
@@ -710,7 +717,7 @@ func (r SunoAvailabilityRequest) toBody() map[string]any {
 	return body
 }
 
-// Availability Check Suno audio availability.
+// Availability Check Suno audio or persona availability.
 func (c *Suno) Availability(ctx context.Context, req SunoAvailabilityRequest) (map[string]any, error) {
 	return c.t.do(ctx, requestOpts{
 		Method: "POST",
