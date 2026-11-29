@@ -99,12 +99,88 @@ async def test_async_suno_upload_persona(async_client, persona_id):
     assert len(respx.calls) == 1
 
 
+@respx.mock
+@pytest.mark.parametrize("retryable", [None, False, True, "true", 1])
+@pytest.mark.parametrize("status", [400, 429, 503])
+def test_suno_retries_only_explicit_permission(monkeypatch, retryable, status):
+    monkeypatch.setattr("acedatacloud._runtime.transport._backoff_delay", lambda _: 0)
+    body = {"error": {"code": "api_error", "message": "Fixture"}}
+    if retryable is not None:
+        body["error"]["retryable"] = retryable
+    route = respx.post("https://api.acedata.cloud/suno/audios").respond(status, json=body)
+    with AceDataCloud(api_token="test-token", base_url="https://api.acedata.cloud", max_retries=2) as sdk:
+        with pytest.raises(APIError) as exc:
+            sdk.suno.generate(prompt="A song")
+    assert exc.value.body == body
+    assert len(route.calls) == (3 if retryable is True else 1)
+    assert all(call.request.content == route.calls[0].request.content for call in route.calls)
+
+
+@respx.mock
+@pytest.mark.asyncio
+@pytest.mark.parametrize("retryable", [None, False, True, "true", 1])
+async def test_async_suno_retries_only_explicit_permission(monkeypatch, retryable):
+    monkeypatch.setattr("acedatacloud._runtime.transport._backoff_delay", lambda _: 0)
+    body = {"error": {"code": "api_error", "message": "Fixture"}}
+    if retryable is not None:
+        body["error"]["retryable"] = retryable
+    route = respx.post("https://api.acedata.cloud/suno/audios").respond(503, json=body)
+    async with AsyncAceDataCloud(api_token="test-token", base_url="https://api.acedata.cloud", max_retries=2) as sdk:
+        with pytest.raises(APIError):
+            await sdk.suno.generate(prompt="A song")
+    assert len(route.calls) == (3 if retryable is True else 1)
+
+
+@respx.mock
+@pytest.mark.parametrize("error_type", [httpx.ReadTimeout, httpx.ConnectError])
+def test_suno_does_not_retry_lost_submissions(error_type):
+    from acedatacloud._runtime.errors import TimeoutError, TransportError
+
+    route = respx.post("https://api.acedata.cloud/suno/audios").mock(side_effect=error_type("Fixture"))
+    with AceDataCloud(api_token="test-token", base_url="https://api.acedata.cloud") as sdk:
+        with pytest.raises((TimeoutError, TransportError)):
+            sdk.suno.generate(prompt="A song")
+    assert len(route.calls) == 1
+
+
+@respx.mock
+@pytest.mark.asyncio
+@pytest.mark.parametrize("error_type", [httpx.ReadTimeout, httpx.ConnectError])
+async def test_async_suno_does_not_retry_lost_submissions(error_type):
+    from acedatacloud._runtime.errors import TimeoutError, TransportError
+
+    route = respx.post("https://api.acedata.cloud/suno/audios").mock(side_effect=error_type("Fixture"))
+    async with AsyncAceDataCloud(api_token="test-token", base_url="https://api.acedata.cloud") as sdk:
+        with pytest.raises((TimeoutError, TransportError)):
+            await sdk.suno.generate(prompt="A song")
+    assert len(route.calls) == 1
+
+
 SUNO_AVAILABILITY = {
     "success": True,
     "task_id": "11111111-1111-4111-8111-111111111111",
     "trace_id": "22222222-2222-4222-8222-222222222222",
     "data": {"id": "33333333-3333-4333-8333-333333333333", "available": True},
 }
+
+
+@respx.mock
+@pytest.mark.parametrize("available", [True, False])
+def test_suno_persona_availability(client, available):
+    body = {**SUNO_AVAILABILITY, "data": {**SUNO_AVAILABILITY["data"], "available": available}}
+    route = respx.post("https://api.acedata.cloud/suno/availability").respond(200, json=body)
+    assert client.suno.availability(persona_id=body["data"]["id"]) == body
+    assert json.loads(route.calls[0].request.content) == {"persona_id": body["data"]["id"]}
+
+
+@respx.mock
+@pytest.mark.asyncio
+async def test_async_suno_persona_availability(async_client):
+    body = {**SUNO_AVAILABILITY, "data": {**SUNO_AVAILABILITY["data"], "available": False}}
+    route = respx.post("https://api.acedata.cloud/suno/availability").respond(200, json=body)
+    async with async_client:
+        assert await async_client.suno.availability(persona_id=body["data"]["id"]) == body
+    assert json.loads(route.calls[0].request.content) == {"persona_id": body["data"]["id"]}
 
 
 @respx.mock

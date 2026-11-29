@@ -103,6 +103,10 @@
                               "type": "string",
                               "example": "The specified token is not matched with API.",
                               "description": "Suno Mp3 Response 400 Error Message"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },
@@ -134,6 +138,10 @@
                               "type": "string",
                               "example": "The API is not implemented.",
                               "description": "Suno Mp3 Response 400 Error Message 2"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },
@@ -165,6 +173,10 @@
                               "type": "string",
                               "example": "Your application has been disabled by Ace Data Cloud due to abnormal usage behavior, please contact our support to get more information.",
                               "description": "Suno Mp3 Response 400 Error Message 3"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },
@@ -196,6 +208,10 @@
                               "type": "string",
                               "example": "model is invalid.",
                               "description": "Suno Mp3 Response 400 Error Message 4"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },
@@ -227,6 +243,10 @@
                               "type": "string",
                               "example": "No token specified for the request.",
                               "description": "Suno Mp3 Response 400 Error Message 5"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },
@@ -269,6 +289,10 @@
                               "type": "string",
                               "example": "The specified token is invalid or wrong.",
                               "description": "Suno Mp3 Response 401 Error Message"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },
@@ -300,6 +324,10 @@
                               "type": "string",
                               "example": "token expired.",
                               "description": "Suno Mp3 Response 401 Error Message 2"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },
@@ -331,6 +359,10 @@
                               "type": "string",
                               "example": "token and api does not match.",
                               "description": "Suno Mp3 Response 401 Error Message 3"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },
@@ -373,6 +405,10 @@
                               "type": "string",
                               "example": "Your balance is not sufficient for current request, please buy more in Ace Data Cloud.",
                               "description": "Suno Mp3 Response 403 Error Message"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },
@@ -415,6 +451,10 @@
                               "type": "string",
                               "example": "API does not exist, please make sure url is correct.",
                               "description": "Suno Mp3 Response 404 Error Message"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },
@@ -457,6 +497,10 @@
                               "type": "string",
                               "example": "You have exceeded the rate limit.",
                               "description": "Suno Mp3 Response 429 Error Message"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },
@@ -499,6 +543,10 @@
                               "type": "string",
                               "example": "Internal server error.",
                               "description": "Suno Mp3 Response 500 Error Message"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },
@@ -541,6 +589,10 @@
                               "type": "string",
                               "example": "MP3 URL generation timed out.",
                               "description": "Suno Mp3 Response 500 Error Message"
+                            },
+                            "retryable": {
+                              "type": "boolean",
+                              "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
                             }
                           }
                         },

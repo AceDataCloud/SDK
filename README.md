@@ -6,17 +6,28 @@ Official SDK clients for the [AceDataCloud API](https://platform.acedata.cloud?u
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
 2. Find **General application**. If it has not been created, choose **Initialize General Application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+3. Click the copy button beside **API KEY**. Pass only the raw value to the SDK, without spaces, quotation marks or `Bearer `. Confirm the application balance can cover the request; any trial allowance is whatever your account displays. A `platform-...` account token cannot replace this generation key.
 
-![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+![Copy the General application API key](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
+See the [detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) for permissions, limits and expiration.
 
 Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
 
 Use this application key for API requests. SDK account-management methods require the separate credential described in their management documentation; do not interchange it with the API key. The optional x402 payment flow below is a separate way to pay for supported requests.
+
+## Quickstart
+
+Install a client, send a chat message and read its response:
+[Python](python/README.md#quick-start), [TypeScript](typescript/README.md#quick-start),
+or [Go](go/README.md#quick-start). Each example uses a General application key.
+
+## Optional project keys
+
+For independently revocable credentials, use **Keys / Manage Keys → Create** and
+review allowed APIs, limits and expiration in the
+[detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
+Task lookup permission does not grant permission to submit generation.
 
 ## For single-service integration maintainers
 
@@ -92,7 +103,7 @@ want "generate an image" and are happy with common parameters plus a
 
 - **Task-based generation**: Image/audio/video endpoints return a `TaskHandle` that polls until completion
 - **SSE streaming**: Chat and OpenAI-compat endpoints support streaming via Server-Sent Events
-- **Automatic retries**: Transient errors (5xx, network) are retried with exponential backoff + jitter
+- **Automatic retries**: Retry policies are service-specific. Suno requires literal `error.retryable: true` and never automatically resubmits after a network failure or timeout; ACE Music submissions are not automatically retried. Other transient errors use exponential backoff + jitter.
 - **Error hierarchy**: Typed errors for auth, rate-limit, balance, validation, moderation, etc.
 - **Dual base URLs**: calling plane (`x402.acedata.cloud`) and management plane (`platform.acedata.cloud`)
 - **Pluggable payment handler**: on `402 Payment Required`, the SDK invokes an optional handler to produce the retry headers — the integration point for on-chain (x402) payments
@@ -100,11 +111,9 @@ want "generate an image" and are happy with common parameters plus a
 ## Platform balances and usage retention
 
 Python and TypeScript expose application details through `client.platform.applications.get`.
-Use an Account Token, not a generation API key. For Proxy-type services, a paused
-balance sync or sync timeout returns the last saved `remaining_amount`; a positive
-balance does not establish current service availability. Check service status,
-`disabled`, and `expired_at`, and interpret the amount using `service.unit`, not
-as dollars. The balance endpoint, authentication, and field names are unchanged.
+Use an Account Token, not a generation API key. Legacy Proxy services are retired;
+historical balances do not establish service availability. The SDK does not expose
+proxy usage or service-proxy discovery helpers.
 See the [application details guide](https://platform.acedata.cloud/documents/platform-application-detail).
 
 Application list, detail, and create responses expose `allow_overdraft`, a

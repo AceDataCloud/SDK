@@ -201,6 +201,82 @@ func TestSunoAvailability(t *testing.T) {
 	}
 }
 
+func TestSunoRetryPermission(t *testing.T) {
+	for _, flag := range []any{nil, false, true, "true", float64(1)} {
+		t.Run(fmt.Sprintf("retryable=%v", flag), func(t *testing.T) {
+			calls := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				w.WriteHeader(http.StatusServiceUnavailable)
+				errorData := map[string]any{"code": "api_error", "message": "Fixture"}
+				if flag != nil {
+					errorData["retryable"] = flag
+				}
+				_ = json.NewEncoder(w).Encode(map[string]any{"error": errorData})
+			}))
+			defer srv.Close()
+			client, err := NewClient(WithAPIToken("test-token"), WithBaseURL(srv.URL), WithMaxRetries(1))
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = client.Suno().Generate(context.Background(), SunoGenerateRequest{Prompt: "A song"})
+			want := 1
+			if flag == true {
+				want = 2
+			}
+			if err == nil || calls != want {
+				t.Fatalf("calls=%d, want=%d, err=%v", calls, want, err)
+			}
+		})
+	}
+}
+
+func TestSunoDoesNotRetryLostSubmission(t *testing.T) {
+	calls := make(chan struct{}, 3)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls <- struct{}{}
+		conn, _, err := w.(http.Hijacker).Hijack()
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		_ = conn.Close()
+	}))
+	defer srv.Close()
+	client, err := NewClient(WithAPIToken("test-token"), WithBaseURL(srv.URL), WithMaxRetries(2))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = client.Suno().Generate(context.Background(), SunoGenerateRequest{Prompt: "A song"})
+	if err == nil || len(calls) != 1 {
+		t.Fatalf("calls=%d, err=%v", len(calls), err)
+	}
+}
+
+func TestSunoPersonaAvailability(t *testing.T) {
+	const id = "33333333-3333-4333-8333-333333333333"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		if !reflect.DeepEqual(body, map[string]any{"persona_id": id}) {
+			t.Errorf("unexpected body: %#v", body)
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "data": map[string]any{"id": id, "available": false}})
+	}))
+	defer srv.Close()
+	client, err := NewClient(WithAPIToken("test-token"), WithBaseURL(srv.URL))
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := client.Suno().Availability(context.Background(), SunoAvailabilityRequest{PersonaID: id})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result["data"].(map[string]any)["available"] != false {
+		t.Fatalf("lost false result: %#v", result)
+	}
+}
+
 func TestSunoReplacementSerializesLocalLyrics(t *testing.T) {
 	for _, mode := range []string{"", "full_song", "candidates"} {
 		t.Run("mode="+mode, func(t *testing.T) {
@@ -796,6 +872,13 @@ func TestNanoBanana21Requests(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestNanoBananaAutoAspectRatio(t *testing.T) {
+	body := (NanoBananaGenerateRequest{Action: "generate", Model: "nano-banana-2.1", Prompt: "A vase", AspectRatio: "auto"}).toBody()
+	if body["aspect_ratio"] != "auto" {
+		t.Fatalf("automatic aspect ratio changed: %+v", body)
 	}
 }
 

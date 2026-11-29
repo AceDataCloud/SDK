@@ -23,6 +23,7 @@ NanoBananaModel = Literal[
     "nano-banana-pro:official",
 ]
 NanoBananaAspectRatio = Literal[
+    "auto",
     "1:1",
     "3:2",
     "2:3",
