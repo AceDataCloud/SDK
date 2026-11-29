@@ -1,4 +1,4 @@
-"""Verify the standalone Make apps' request and result contracts offline."""
+"""Verify standalone Make app request and result contracts offline."""
 
 import json
 import unittest
@@ -105,3 +105,78 @@ class MakeSerpTests(unittest.TestCase):
         for key in ("organic", "images", "news", "maps", "places", "videos"):
             self.assertEqual(interface[key]["type"], "array")
             self.assertEqual(output[key], "{{ifempty(body." + key + ", emptyarray)}}")
+
+
+class MakeSeedreamWanTests(unittest.TestCase):
+    def test_seedream_and_wan_generation_use_distinct_reference_fields(self):
+        examples = [
+            (
+                "seedream",
+                "edit",
+                "/seedream/images",
+                {
+                    "image": "{{parameters.image}}",
+                    "size": "2K",
+                    "response_format": "url",
+                },
+            ),
+            (
+                "wan",
+                "generate",
+                "/wan/videos",
+                {"action": "text2video", "model": "wan2.6-t2v"},
+            ),
+            (
+                "wan",
+                "animate",
+                "/wan/videos",
+                {"action": "image2video", "image_url": "{{parameters.image_url}}"},
+            ),
+        ]
+        for app, module, url, expected in examples:
+            with self.subTest(app=app, module=module):
+                request = read(app, f"{module}-communication.json")
+                self.assertEqual((request["method"], request["url"]), ("POST", url))
+                self.assertIs(request["body"]["async"], True)
+                self.assertNotIn("repeat", request)
+                for field, value in expected.items():
+                    self.assertEqual(request["body"][field], value)
+
+    def test_seedream_and_wan_hide_nonterminal_media(self):
+        examples = [
+            (
+                "seedream",
+                "image_url",
+                {"data": [{"image_url": "https://example.com/image.jpg"}]},
+            ),
+            ("wan", "video_url", {"video_url": VIDEO, "state": "completed"}),
+        ]
+        for app, url_key, payload in examples:
+            with self.subTest(app=app):
+                request = read(app, "task-communication.json")
+                self.assertEqual(request["url"], f"/{app}/tasks")
+                self.assertEqual(
+                    request["body"],
+                    {"action": "retrieve", "id": "{{parameters.task_id}}"},
+                )
+                task = {
+                    "id": "same-task",
+                    "response": {"success": True, **payload},
+                }
+                pending = evaluate_task(request, task)
+                self.assertEqual((pending["status"], pending[url_key]), ("pending", ""))
+                completed = evaluate_task(request, {**task, "finished_at": 1})
+                self.assertEqual(completed["status"], "succeeded")
+                self.assertTrue(completed[url_key].startswith("https://example.com/"))
+                if app == "wan":
+                    preview = evaluate_task(
+                        request,
+                        {
+                            **task,
+                            "finished_at": 1,
+                            "response": {**task["response"], "state": "running"},
+                        },
+                    )
+                    self.assertEqual(
+                        (preview["status"], preview[url_key]), ("failed", "")
+                    )

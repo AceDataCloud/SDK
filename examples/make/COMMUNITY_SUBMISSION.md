@@ -45,6 +45,8 @@ These rules refine the more general [app naming guidance](https://developers.mak
 | [ACE Music](acemusic/PUBLICATION.md) | Generate songs or lyrics, import reference audio, and retrieve original task results with ACE Music through the Ace Data Cloud API. |
 | [Veo](veo/PUBLICATION.md) | Generate Veo videos from text or frame images through Ace Data Cloud, and retrieve completed media using the original task ID. |
 | [Google SERP](serp/PUBLICATION.md) | Get Google web, image, news, map, place, and video results one page at a time through the Ace Data Cloud API. |
+| [Seedream](seedream/PUBLICATION.md) | Generate or edit a Seedream image through Ace Data Cloud and retrieve the result using the original task ID. |
+| [Wan](wan/PUBLICATION.md) | Generate Wan videos from text or a first-frame image through Ace Data Cloud and retrieve the result using the original task ID. |
 
 ### Data-processing draft for owner verification
 

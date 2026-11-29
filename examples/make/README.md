@@ -18,6 +18,8 @@ Looking for music rather than chat? The independently deployable [Suno by Ace Da
 | [ACE Music](acemusic/README.md) | Generate songs from an idea or custom lyrics | Retrieve task (ACE Music) | [Pending](acemusic/PUBLICATION.md) |
 | [Veo](veo/README.md) | Generate a video from text or frame images | Get a Veo task | [Pending](veo/PUBLICATION.md) |
 | [Google SERP](serp/README.md) | Get one page of Google search results | — | [Pending](serp/PUBLICATION.md) |
+| [Seedream](seedream/README.md) | Generate or edit one 2K image | Get a Seedream task | [Pending](seedream/PUBLICATION.md) |
+| [Wan](wan/README.md) | Generate a video from text or a first frame | Get a Wan task | [Pending](wan/PUBLICATION.md) |
 
 Each child directory has its own manifest, complete deployment files, service-specific inputs, EN/ZH onboarding, and publication packet. These are independently deployable source projects, not publicly installed Make apps. Configure separate cloud app identities and never deploy one service's manifest into another service's origin.
 
