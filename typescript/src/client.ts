@@ -19,7 +19,9 @@ import { Kling } from './resources/kling';
 import { WebExtrator } from './resources/webextrator';
 import { Face } from './resources/face';
 import { ShortUrl } from './resources/shorturl';
-import { attachProviders } from './resources/providers';
+import {
+  attachProviders, type Happyhorse, type NanoBanana, type Seedance, type Seedream, type Suno, type Wan,
+} from './resources/providers';
 import type { Tripo } from './resources/providers/tripo';
 import type { Acemusic } from './resources/providers/acemusic';
 
@@ -59,6 +61,12 @@ export class AceDataCloud {
   readonly shorturl: ShortUrl;
   declare readonly tripo: Tripo;
   declare readonly acemusic: Acemusic;
+  declare readonly happyhorse: Happyhorse;
+  declare readonly nanobanana: NanoBanana;
+  declare readonly seedance: Seedance;
+  declare readonly seedream: Seedream;
+  declare readonly suno: Suno;
+  declare readonly wan: Wan;
 
   private transport: Transport;
 
