@@ -125,6 +125,54 @@
           "interface": "history-interface.json"
         },
         "actionCrud": "read"
+      },
+      "uploadAsset": {
+        "moduleType": "action",
+        "label": "Import a reference asset (ACE Music)",
+        "description": "Import one publicly accessible MIDI, image or video file. Separately priced where enabled.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "asset-upload-parameters.json",
+          "communication": "asset-upload-communication.json",
+          "interface": "asset-upload-interface.json"
+        },
+        "actionCrud": "create"
+      },
+      "generateFromAsset": {
+        "moduleType": "action",
+        "label": "Generate from a reference asset (ACE Music)",
+        "description": "Create a pair of songs from one available reference asset in v1.1 idea mode.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "generate-from-asset-parameters.json",
+          "communication": "generate-from-asset-communication.json",
+          "interface": "generate-from-asset-interface.json"
+        },
+        "actionCrud": "create"
+      },
+      "getAsset": {
+        "moduleType": "action",
+        "label": "Get a reference asset (ACE Music)",
+        "description": "Read metadata for one owned asset for free.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "asset-get-parameters.json",
+          "communication": "asset-get-communication.json",
+          "interface": "asset-get-interface.json"
+        },
+        "actionCrud": "read"
+      },
+      "listAssets": {
+        "moduleType": "action",
+        "label": "List reference assets (ACE Music)",
+        "description": "List owned assets by page for free.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "asset-list-parameters.json",
+          "communication": "asset-list-communication.json",
+          "interface": "asset-list-interface.json"
+        },
+        "actionCrud": "read"
       }
     },
     "rpc": {},

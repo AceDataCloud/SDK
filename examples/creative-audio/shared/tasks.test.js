@@ -25,3 +25,18 @@ test("generation uses an explicit request key and returns the original task ID",
   });
   assert.equal(id, "owned");
 });
+test("asset browsing is free and the selected ID and type reach the idea generator", async () => {
+  const {listAssets, generateTrack} = await import("./tasks.js");
+  const asset = {id:"asset", type:"midi", name:"Theme",status:"available"};
+  const result = await listAssets("token", 2, async (url, request) => {
+    assert.equal(url, "https://api.acedata.cloud/acemusic/assets");
+    assert.deepEqual(JSON.parse(request.body),{action:"retrieve",page:2,page_size:20});
+    return Response.json({items:[asset,{...asset,status:"expired"}],count:45});
+  });
+  assert.deepEqual(result, {items:[asset], more:true});
+  await generateTrack("token","folk","key", async (_url, request) => {
+    const body = JSON.parse(request.body);
+    assert.deepEqual([body.asset_id,body.asset_type],["asset","midi"]);
+    return Response.json({task_id:"song"});
+  },asset);
+});

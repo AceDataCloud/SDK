@@ -164,11 +164,12 @@ export class Transport {
   ): Promise<Record<string, unknown>> {
     const headers = { ...this.headers, ...(opts.headers ?? {}) };
     let base = opts.platform ? this.platformBaseURL : this.baseURL;
-    if (!opts.platform && base === 'https://x402.acedata.cloud' && path.startsWith('/tripo/') && headers.authorization) {
+    if (!opts.platform && base === 'https://x402.acedata.cloud' && (path.startsWith('/tripo/') || path.startsWith('/acemusic/')) && headers.authorization) {
       base = 'https://api.acedata.cloud';
     }
     const tripoSubmission = ['/tripo/generations', '/tripo/models', '/tripo/animations'].includes(path);
-    const mayRetry = !['/acemusic/audios', '/acemusic/lyrics'].includes(path) &&
+    const assetUpload = path === '/acemusic/assets' && opts.json?.action !== 'retrieve';
+    const mayRetry = !assetUpload && !['/acemusic/audios', '/acemusic/lyrics'].includes(path) &&
       (!tripoSubmission || Object.entries(headers).some(([key,value]) => key.toLowerCase() === 'idempotency-key' && value));
     let url = `${base}${path}`;
     if (opts.params) {

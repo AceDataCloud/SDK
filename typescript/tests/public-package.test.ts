@@ -24,9 +24,17 @@ it('exposes typed ACE Music requests through the built package root', () => {
       import {
         AceDataCloud, Acemusic,
         type AcemusicGenerateOptions, type AcemusicLyricsOptions, type AcemusicTasksOptions,
+        type AcemusicUploadAssetOptions, type AcemusicGetAssetOptions, type AcemusicListAssetsOptions,
       } from '@acedatacloud/sdk';
       const client = new AceDataCloud({ apiToken: 'offline' });
       const provider: Acemusic = client.acemusic;
+      const asset: AcemusicUploadAssetOptions = {type: 'midi', url: 'https://example.test/score.mid'};
+      const detail: AcemusicGetAssetOptions = {id: 'asset'};
+      const list: AcemusicListAssetsOptions = {type: 'image', pageSize: 10};
+      void provider.uploadAsset(asset);
+      void provider.getAsset(detail).then(result => result.data.id.toUpperCase());
+      void provider.listAssets(list).then(result => result.items.map(item => item.type));
+      void provider.generate({prompt: 'folk', assetType: 'midi', assetId: detail.id});
       const upload: AcemusicGenerateOptions = {
         action: 'upload', audioUrl: 'https://example.test/owned.mp3', audioId: 'owned-anchor',
       };

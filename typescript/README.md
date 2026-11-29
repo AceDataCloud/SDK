@@ -597,6 +597,8 @@ GPT Image 2.6 supports `complexity="low"|"medium"|"high"` (omitted: model defaul
 
 ## ACE Music
 
+For enabled MIDI, image and video references, use `client.acemusic.uploadAsset`, `getAsset` and `listAssets`. Import a public HTTPS URL with its type, save the original task ID and use the completed task’s `response.data.id` and `response.data.type` as `assetId` and `assetType` for a v1.1 idea generation. Import and generation are separately priced. Asset details and paginated history are free and synchronous.
+
 The ACE Music provider exposes idea/custom song generation and a separately priced
 lyrics assistant. Models are `acemusic-v1.1` (default) and `acemusic-v1`; generation
 uses `custom=false, prompt=...` or `custom=true, lyric=..., style=..., title=...`.

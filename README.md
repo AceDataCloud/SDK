@@ -265,6 +265,9 @@ A task targets two MP3 candidates. Preserve the original task ID for polling;
 partial failure is terminal and does not become full success because one audio URL
 exists. ACE Music generation/lyrics submissions are not automatically retried after
 network or server errors. Reconcile a lost submission before creating a replacement.
+For song generation and reference asset uploads, supply `idempotency_key` in Python,
+`idempotencyKey` in TypeScript, or `IdempotencyKey` in Go. Reuse the same key and
+request body to recover the original task after a lost response.
 Package publication and API deployment are release prerequisites.
 
 The ACE Music provider also has a typed `tasks`/`Tasks` method for retrieve,

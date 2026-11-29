@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any, Literal  # noqa: F401
 
 from ..._runtime.tasks import AsyncTaskHandle, TaskHandle
+from ..acemusic_assets import AcemusicAssetList, AcemusicAssetResult
 
 
 def _task_id(result: Any) -> str:
@@ -45,6 +46,8 @@ class Acemusic:
         audio_id: str | None = None,
         mashup_audio_ids: list[str] | None = None,
         audio_influence: float | None = None,
+        asset_id: str | None = None,
+        asset_type: Literal["midi", "image", "video"] | None = None,
         idempotency_key: str | None = None,
         async_: bool | None = None,
         wait: bool = False,
@@ -78,6 +81,10 @@ class Acemusic:
             body["mashup_audio_ids"] = mashup_audio_ids
         if audio_influence is not None:
             body["audio_influence"] = audio_influence
+        if asset_id is not None:
+            body["asset_id"] = asset_id
+        if asset_type is not None:
+            body["asset_type"] = asset_type
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
@@ -88,6 +95,71 @@ class Acemusic:
         if wait:
             handle.wait(poll_interval=poll_interval, max_wait=max_wait)
         return handle
+
+    def upload_asset(
+        self,
+        *,
+        type: Literal["midi", "image", "video"],
+        url: str,
+        name: str | None = None,
+        idempotency_key: str | None = None,
+        async_: bool | None = None,
+        wait: bool = False,
+        poll_interval: float = 3.0,
+        max_wait: float = 600.0,
+        callback_url: str | None = None,
+        **extra: Any,
+    ) -> TaskHandle:
+        """Import one MIDI, image or video asset as a priced task where enabled."""
+        body: dict[str, Any] = {}
+        body["type"] = type
+        body["url"] = url
+        if name is not None:
+            body["name"] = name
+        body.update(extra)
+        body["action"] = "upload"
+        if callback_url is not None:
+            body["callback_url"] = callback_url
+        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
+        body["async"] = True if async_ is None else async_
+        result = self._transport.request("POST", "/acemusic/assets", json=body, extra_headers=extra_headers)
+        handle = TaskHandle(_task_id(result), "/acemusic/tasks", self._transport, submitted=result)
+        if wait:
+            handle.wait(poll_interval=poll_interval, max_wait=max_wait)
+        return handle
+
+    def get_asset(
+        self,
+        *,
+        id: str,
+        **extra: Any,
+    ) -> AcemusicAssetResult:
+        """Read one owned reference asset by its platform asset ID for free."""
+        body: dict[str, Any] = {}
+        body["id"] = id
+        body.update(extra)
+        body["action"] = "retrieve"
+        return self._transport.request("POST", "/acemusic/assets", json=body)
+
+    def list_assets(
+        self,
+        *,
+        type: Literal["midi", "image", "video"] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        **extra: Any,
+    ) -> AcemusicAssetList:
+        """List owned reference assets with optional type filtering for free."""
+        body: dict[str, Any] = {}
+        if type is not None:
+            body["type"] = type
+        if page is not None:
+            body["page"] = page
+        if page_size is not None:
+            body["page_size"] = page_size
+        body.update(extra)
+        body["action"] = "retrieve"
+        return self._transport.request("POST", "/acemusic/assets", json=body)
 
     def lyrics(
         self,
@@ -171,6 +243,8 @@ class AsyncAcemusic:
         audio_id: str | None = None,
         mashup_audio_ids: list[str] | None = None,
         audio_influence: float | None = None,
+        asset_id: str | None = None,
+        asset_type: Literal["midi", "image", "video"] | None = None,
         idempotency_key: str | None = None,
         async_: bool | None = None,
         wait: bool = False,
@@ -204,6 +278,10 @@ class AsyncAcemusic:
             body["mashup_audio_ids"] = mashup_audio_ids
         if audio_influence is not None:
             body["audio_influence"] = audio_influence
+        if asset_id is not None:
+            body["asset_id"] = asset_id
+        if asset_type is not None:
+            body["asset_type"] = asset_type
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
@@ -214,6 +292,71 @@ class AsyncAcemusic:
         if wait:
             await handle.wait(poll_interval=poll_interval, max_wait=max_wait)
         return handle
+
+    async def upload_asset(
+        self,
+        *,
+        type: Literal["midi", "image", "video"],
+        url: str,
+        name: str | None = None,
+        idempotency_key: str | None = None,
+        async_: bool | None = None,
+        wait: bool = False,
+        poll_interval: float = 3.0,
+        max_wait: float = 600.0,
+        callback_url: str | None = None,
+        **extra: Any,
+    ) -> AsyncTaskHandle:
+        """Import one MIDI, image or video asset as a priced task where enabled."""
+        body: dict[str, Any] = {}
+        body["type"] = type
+        body["url"] = url
+        if name is not None:
+            body["name"] = name
+        body.update(extra)
+        body["action"] = "upload"
+        if callback_url is not None:
+            body["callback_url"] = callback_url
+        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
+        body["async"] = True if async_ is None else async_
+        result = await self._transport.request("POST", "/acemusic/assets", json=body, extra_headers=extra_headers)
+        handle = AsyncTaskHandle(_task_id(result), "/acemusic/tasks", self._transport, submitted=result)
+        if wait:
+            await handle.wait(poll_interval=poll_interval, max_wait=max_wait)
+        return handle
+
+    async def get_asset(
+        self,
+        *,
+        id: str,
+        **extra: Any,
+    ) -> AcemusicAssetResult:
+        """Read one owned reference asset by its platform asset ID for free."""
+        body: dict[str, Any] = {}
+        body["id"] = id
+        body.update(extra)
+        body["action"] = "retrieve"
+        return await self._transport.request("POST", "/acemusic/assets", json=body)
+
+    async def list_assets(
+        self,
+        *,
+        type: Literal["midi", "image", "video"] | None = None,
+        page: int | None = None,
+        page_size: int | None = None,
+        **extra: Any,
+    ) -> AcemusicAssetList:
+        """List owned reference assets with optional type filtering for free."""
+        body: dict[str, Any] = {}
+        if type is not None:
+            body["type"] = type
+        if page is not None:
+            body["page"] = page
+        if page_size is not None:
+            body["page_size"] = page_size
+        body.update(extra)
+        body["action"] = "retrieve"
+        return await self._transport.request("POST", "/acemusic/assets", json=body)
 
     async def lyrics(
         self,

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "id",
+    "label": "Asset ID",
+    "type": "text"
+  },
+  {
+    "name": "type",
+    "label": "Type",
+    "type": "text"
+  },
+  {
+    "name": "name",
+    "label": "Name",
+    "type": "text"
+  },
+  {
+    "name": "status",
+    "label": "Availability",
+    "type": "text"
+  },
+  {
+    "name": "expires_at",
+    "label": "Expiry time",
+    "type": "number"
+  },
+  {
+    "name": "duration_seconds",
+    "label": "Video duration (seconds)",
+    "type": "number"
+  }
+]

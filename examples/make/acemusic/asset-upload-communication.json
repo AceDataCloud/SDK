@@ -1,0 +1,32 @@
+{
+  "url": "/acemusic/assets",
+  "method": "POST",
+  "type": "json",
+  "body": {
+    "action": "upload",
+    "async": true,
+    "type": "{{parameters.type}}",
+    "url": "{{parameters.url}}"
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "response.body.request",
+      "response.body.items",
+      "request.body.url"
+    ]
+  },
+  "response": {
+    "valid": {
+      "condition": "{{!body.error && body.success !== false && body.task_id}}",
+      "message": "No ACE Music task ID. Check history before submitting again.",
+      "type": "RuntimeError"
+    },
+    "output": {
+      "task_id": "{{body.task_id}}",
+      "status": "pending",
+      "success": false,
+      "trace_id": "{{body.trace_id}}"
+    }
+  }
+}

@@ -426,6 +426,11 @@
     "name": "ACE Music Audios Generation API"
    },
    {
+    "id": "64b99ab2-e475-5229-bc45-4f291c2e9fc2",
+    "path": "/acemusic/assets",
+    "name": "ACE Music Assets API"
+   },
+   {
     "id": "b3637223-92ae-5e2f-8536-6df3ef16c509",
     "path": "/acemusic/lyrics",
     "name": "ACE Music Lyrics Generation API"

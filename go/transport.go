@@ -106,7 +106,7 @@ func (t *transport) do(ctx context.Context, r requestOpts) (map[string]any, erro
 	base := t.opts.baseURL
 	if r.Platform {
 		base = t.opts.platformURL
-	} else if base == defaultAPIBase && strings.HasPrefix(r.Path, "/tripo/") && t.headers["Authorization"] != "" {
+	} else if base == defaultAPIBase && (strings.HasPrefix(r.Path, "/tripo/") || strings.HasPrefix(r.Path, "/acemusic/")) && t.headers["Authorization"] != "" {
 		base = "https://api.acedata.cloud"
 	}
 	fullURL := base + r.Path
@@ -128,7 +128,9 @@ func (t *transport) do(ctx context.Context, r requestOpts) (map[string]any, erro
 
 	maxRetries := t.opts.maxRetries
 	tripoSubmission := r.Path == "/tripo/generations" || r.Path == "/tripo/models" || r.Path == "/tripo/animations"
-	if r.Path == "/acemusic/audios" || r.Path == "/acemusic/lyrics" || (tripoSubmission && r.ExtraHeaders["Idempotency-Key"] == "") {
+	body, _ := r.Body.(map[string]any)
+	assetUpload := r.Path == "/acemusic/assets" && body["action"] != "retrieve"
+	if assetUpload || r.Path == "/acemusic/audios" || r.Path == "/acemusic/lyrics" || (tripoSubmission && r.ExtraHeaders["Idempotency-Key"] == "") {
 		maxRetries = 0
 	}
 	var lastErr error
