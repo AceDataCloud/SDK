@@ -4,6 +4,25 @@ import { OpenAI } from '../src/resources/openai';
 import { NanoBanana, NanoBananaGenerateOptions } from '../src/resources/providers/nano-banana';
 import { TaskHandle } from '../src/runtime/tasks';
 
+describe('AI Chat conversation actions', () => {
+  it.each<Parameters<AiChat['create']>[0]>([
+    { model: 'gpt-5.5', question: 'Hello' },
+    { action: 'chat', model: 'gpt-5.5', question: 'Hello', stateful: true },
+    { action: 'retrieve', id: 'conversation-id' },
+    { action: 'retrieve_batch', ids: ['conversation-id'] },
+    { action: 'retrieve_batch', user_id: 'user-id' },
+    { action: 'retrieve_batch', application_id: 'application-id' },
+    { action: 'update', id: 'conversation-id', title: '', messages: [] },
+    { action: 'delete', id: 'conversation-id' },
+  ])('forwards only supplied fields for %j', async (options) => {
+    const response = {};
+    const request = jest.fn().mockResolvedValue(response);
+    expect(await new AiChat({ request } as any).create(options)).toBe(response);
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request.mock.calls[0]).toStrictEqual(['POST', '/aichat/conversations', { json: options }]);
+  });
+});
+
 const compatibleModels: AiChatModel[] = ['gpt-5.6-sol-fast', 'gpt-6.1-terra', 'gpt-6.2-astra', 'gpt-6.2-sol'];
 
 describe.each(compatibleModels)('Public compatible model %s', (model) => {

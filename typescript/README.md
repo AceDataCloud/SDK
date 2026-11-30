@@ -97,6 +97,34 @@ for await (const chunk of stream) {
 | `client.files` | File uploads |
 | `client.platform` | Applications, credentials, models management |
 
+## Saved AI Chat conversations
+
+`client.aichat.create(...)` calls `/aichat/conversations`. Omit `action` or use
+`action: 'chat'` to generate an answer; both `model` and `question` are required
+and the selected model's pricing applies. Save a conversation before managing it:
+
+```typescript
+const conversation = await client.aichat.create({ model: 'gpt-5.5', question: 'Hello!', stateful: true });
+console.log(conversation.answer);
+const saved = await client.aichat.create({ action: 'retrieve', id: conversation.id as string });
+console.log(saved.messages);
+```
+
+The case-sensitive actions `retrieve`, `retrieve_batch`, `update` and `delete`
+cost **0 Credits** and do not require `model` or `question`:
+
+| Action | Required selector | Result |
+| --- | --- | --- |
+| `retrieve` | `id` | Saved conversation, including `messages` |
+| `retrieve_batch` | `ids`, `user_id` or `application_id` | `items` and `count` |
+| `update` | `id`; supply `title`, `messages`, or both | `id`, `title` and `messages` |
+| `delete` | `id` | `id` and `deleted: true` |
+
+An update's `messages` replaces the entire history; deletion is irreversible.
+These v1 actions do not include v2's `share`/`unshare`. See the
+[AI Chat guide](https://platform.acedata.cloud/documents/aichat-conversations-integration?lang=en)
+and [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen).
+
 ## Chat usage and billing
 
 Accepted model requests through Chat Completions, Responses, and Messages are
