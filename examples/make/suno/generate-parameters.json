@@ -27,14 +27,6 @@
       {
         "label": "Suno v6 Wild",
         "value": "chirp-v6-wild"
-      },
-      {
-        "label": "Suno v5.5",
-        "value": "chirp-v5-5"
-      },
-      {
-        "label": "Suno v5",
-        "value": "chirp-v5"
       }
     ],
     "help": "Choose explicitly after checking current service access and price; no automatic model fallback."
