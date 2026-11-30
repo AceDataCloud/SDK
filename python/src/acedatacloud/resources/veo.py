@@ -58,6 +58,7 @@ class Veo:
         async_: bool | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
+        """Legacy Veo endpoint. For 1080p, use generate(action="get1080p")."""
         body: dict[str, Any] = {"video_id": video_id, "action": action, **kwargs}
         if callback_url is not None:
             body["callback_url"] = callback_url
@@ -75,6 +76,7 @@ class Veo:
         async_: bool | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
+        """Legacy Veo endpoint kept for existing integrations."""
         body: dict[str, Any] = {"video_id": video_id, "model": model, **kwargs}
         if prompt is not None:
             body["prompt"] = prompt
@@ -93,6 +95,7 @@ class Veo:
         async_: bool | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
+        """Legacy Veo endpoint kept for existing integrations."""
         body: dict[str, Any] = {"video_id": video_id, "motion_type": motion_type, **kwargs}
         if callback_url is not None:
             body["callback_url"] = callback_url
@@ -111,6 +114,7 @@ class Veo:
         async_: bool | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
+        """Legacy Veo endpoint kept for existing integrations."""
         body: dict[str, Any] = {"video_id": video_id, "action": action, **kwargs}
         if prompt is not None:
             body["prompt"] = prompt
@@ -174,6 +178,7 @@ class AsyncVeo:
         async_: bool | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
+        """Legacy Veo endpoint. For 1080p, use generate(action="get1080p")."""
         body: dict[str, Any] = {"video_id": video_id, "action": action, **kwargs}
         if callback_url is not None:
             body["callback_url"] = callback_url
@@ -191,6 +196,7 @@ class AsyncVeo:
         async_: bool | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
+        """Legacy Veo endpoint kept for existing integrations."""
         body: dict[str, Any] = {"video_id": video_id, "model": model, **kwargs}
         if prompt is not None:
             body["prompt"] = prompt
@@ -209,6 +215,7 @@ class AsyncVeo:
         async_: bool | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
+        """Legacy Veo endpoint kept for existing integrations."""
         body: dict[str, Any] = {"video_id": video_id, "motion_type": motion_type, **kwargs}
         if callback_url is not None:
             body["callback_url"] = callback_url
@@ -227,6 +234,7 @@ class AsyncVeo:
         async_: bool | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
+        """Legacy Veo endpoint kept for existing integrations."""
         body: dict[str, Any] = {"video_id": video_id, "action": action, **kwargs}
         if prompt is not None:
             body["prompt"] = prompt
