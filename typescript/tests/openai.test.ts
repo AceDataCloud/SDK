@@ -193,6 +193,15 @@ describe('Nano Banana 2.1', () => {
     }
   );
 
+  it('preserves automatic aspect ratio selection', async () => {
+    const request = jest.fn().mockResolvedValue({});
+    const options: NanoBananaGenerateOptions = {
+      action: 'generate', model: 'nano-banana-2.1', prompt: 'A vase', aspectRatio: 'auto',
+    };
+    await new NanoBanana({ request } as any).generate(options);
+    expect(request.mock.calls[0][2].json.aspect_ratio).toBe('auto');
+  });
+
   it('preserves backend defaults and only advertises published variants', async () => {
     type Model = NanoBananaGenerateOptions['model'];
     const official21IsSupported: 'nano-banana-2.1:official' extends Model ? true : false = false;

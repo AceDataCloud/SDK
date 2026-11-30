@@ -14,4 +14,6 @@ In **Import a media task**, choose the service that created the task, enter the 
 
 For the Adobe Express public listing, upload the 144 × 144 px add-on icon from `adobe/icons/ace-media.png`. Express resizes it for the panel header and minimized module.
 
+[GPT Image Import](adobe-gpt-image/README.md) is a separate Adobe source package. It fixes the picker to GPT Image, checks the stored model on the original task, and inserts finished images only. The shared Ace Media bundle remains available for users who choose among products.
+
 In the Canva and Adobe soundtrack form, select **Load my reference assets** to retrieve your enabled MIDI, image or video assets for free. Choose an available item and click Generate to submit a separate v1.1 idea-generation task, or keep **Use prompt only**.

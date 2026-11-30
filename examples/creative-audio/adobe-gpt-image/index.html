@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GPT Image Import</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main id="media">
+    <h1><img src="icons/gpt-image.png" width="24" height="24" alt=""> GPT Image Import</h1>
+    <form>
+      <label>Application token <input name="token" type="password" autocomplete="off" required></label>
+      <a href="https://platform.acedata.cloud/console/applications?utm_source=adobe-express&amp;utm_medium=referral&amp;utm_campaign=evergreen" target="_blank" rel="noopener noreferrer">Get an application token</a>
+      <label>Existing GPT Image task ID <input name="task" type="text" autocomplete="off" required></label>
+      <button type="submit">Find images</button>
+    </form>
+    <p role="status" aria-live="polite"></p>
+    <section></section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -429,13 +429,17 @@ class Suno:
     def availability(
         self,
         *,
-        audio_id: str,
+        audio_id: str | None = None,
+        persona_id: str | None = None,
         callback_url: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
-        """Check Suno audio availability."""
+        """Check Suno audio or persona availability."""
         body: dict[str, Any] = {}
-        body["audio_id"] = audio_id
+        if audio_id is not None:
+            body["audio_id"] = audio_id
+        if persona_id is not None:
+            body["persona_id"] = persona_id
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
@@ -818,13 +822,17 @@ class AsyncSuno:
     async def availability(
         self,
         *,
-        audio_id: str,
+        audio_id: str | None = None,
+        persona_id: str | None = None,
         callback_url: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
-        """Check Suno audio availability."""
+        """Check Suno audio or persona availability."""
         body: dict[str, Any] = {}
-        body["audio_id"] = audio_id
+        if audio_id is not None:
+            body["audio_id"] = audio_id
+        if persona_id is not None:
+            body["persona_id"] = persona_id
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url

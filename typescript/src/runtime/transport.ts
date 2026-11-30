@@ -228,7 +228,11 @@ export class Transport {
           } catch {
             body = { error: { code: 'unknown', message: text } };
           }
-          if (!paymentAttempted && mayRetry && RETRY_STATUS_CODES.has(resp.status) && attempt < this.maxRetries) {
+          const error = body.error;
+          const retryable = path.startsWith('/suno/')
+            ? error !== null && typeof error === 'object' && 'retryable' in error && error.retryable === true
+            : RETRY_STATUS_CODES.has(resp.status);
+          if (!paymentAttempted && mayRetry && retryable && attempt < this.maxRetries) {
             await sleep(backoffDelay(attempt) * 1000);
             attempt += 1;
             continue;
@@ -245,7 +249,7 @@ export class Transport {
         } else {
           lastError = err as Error;
         }
-        if (!paymentAttempted && mayRetry && attempt < this.maxRetries) {
+        if (!paymentAttempted && mayRetry && !path.startsWith('/suno/') && attempt < this.maxRetries) {
           await sleep(backoffDelay(attempt) * 1000);
           attempt += 1;
           continue;

@@ -7,3 +7,5 @@
 生成、写词和导入参考音频各自计费。遇到网络中断先核对原任务号和历史，避免重复提交。[接口文档](https://github.com/AceDataCloud/ACEMusicAPI)
 
 素材类型开放后，使用 **Import a reference asset** 导入，再通过原任务 ID 取回 `asset_id` 和 `asset_type` 并传给 **Generate from a reference asset**。**Get a reference asset** 和 **List reference assets** 是免费读取。素材导入和歌曲生成分别计价。
+
+如果应用密钥有 `/v1/models` 权限，可通过 **Make an API call** 运行 `GET /v1/models` 免费检查连接。私有场景测试和发布所需材料见[送审说明](PUBLICATION.md)。

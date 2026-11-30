@@ -14,3 +14,13 @@ A media task may contain private asset URLs. Limit access to the Windmill run hi
 The brief calls Google Search once and calls the selected model once if usable organic snippets are available. Each service charges its normal rate. The same saved resource can be selected for both inputs if it has access to both endpoints. Use a public model ID that supports [Chat Completions](../../python/README.md). The brief uses the returned snippets and does not fetch or verify the linked pages.
 
 The Google Search script makes one search request with automatic retries disabled. The response is suitable for a later flow step that needs the original search result. The source script only needs a search resource.
+
+## Independent media workflows
+
+| Product | Submit one generation | Check the original task |
+| --- | --- | --- |
+| Suno | [Submit Suno audio](suno/submit.py) | [Read a Suno task](suno/get_task.py) |
+| Veo | [Submit a Veo video](veo/submit.py) | [Read a Veo task](veo/get_task.py) |
+| Seedance | [Submit a Seedance video](seedance/submit.py) | [Read a Seedance task](seedance/get_task.py) |
+
+Run `python3 examples/windmill/build_media_flows.py /path/to/output` from the SDK repository. Import the JSON for the product you want as an OpenFlow in your workspace. Select the existing **Ace Data Cloud** resource with access to that product, enter a public model ID and a prompt, then confirm the generation and its price. Each flow submits once and passes the returned `task_id` to its own lookup step using the same resource. It checks status once. For a pending task, run the product's lookup script with that `task_id`.
