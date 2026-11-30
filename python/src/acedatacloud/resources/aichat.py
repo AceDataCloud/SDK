@@ -107,15 +107,42 @@ class AiChat:
     def create(
         self,
         *,
-        model: str,
-        question: str,
+        model: str | None = None,
+        question: str | None = None,
+        action: Literal["chat", "retrieve", "retrieve_batch", "update", "delete"] | None = None,
         id: str | None = None,
         preset: str | None = None,
         stateful: bool | None = None,
         references: list[str] | None = None,
+        ids: list[str] | None = None,
+        title: str | None = None,
+        messages: list[dict[str, Any]] | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
-        body: dict[str, Any] = {"model": model, "question": question, **kwargs}
+        if action in (None, "chat"):
+            if model is None or question is None:
+                raise ValueError("Chat requires model and question")
+        elif action in ("retrieve", "update", "delete"):
+            if id is None:
+                raise ValueError(f"{action} requires id")
+        elif action == "retrieve_batch":
+            if ids is None and "user_id" not in kwargs and "application_id" not in kwargs:
+                raise ValueError("retrieve_batch requires ids, user_id or application_id")
+        else:
+            raise ValueError(f"Unsupported conversation action: {action}")
+        body: dict[str, Any] = {**kwargs}
+        if model is not None:
+            body["model"] = model
+        if question is not None:
+            body["question"] = question
+        if action is not None:
+            body["action"] = action
+        if ids is not None:
+            body["ids"] = ids
+        if title is not None:
+            body["title"] = title
+        if messages is not None:
+            body["messages"] = messages
         if id is not None:
             body["id"] = id
         if preset is not None:
@@ -136,15 +163,42 @@ class AsyncAiChat:
     async def create(
         self,
         *,
-        model: str,
-        question: str,
+        model: str | None = None,
+        question: str | None = None,
+        action: Literal["chat", "retrieve", "retrieve_batch", "update", "delete"] | None = None,
         id: str | None = None,
         preset: str | None = None,
         stateful: bool | None = None,
         references: list[str] | None = None,
+        ids: list[str] | None = None,
+        title: str | None = None,
+        messages: list[dict[str, Any]] | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
-        body: dict[str, Any] = {"model": model, "question": question, **kwargs}
+        if action in (None, "chat"):
+            if model is None or question is None:
+                raise ValueError("Chat requires model and question")
+        elif action in ("retrieve", "update", "delete"):
+            if id is None:
+                raise ValueError(f"{action} requires id")
+        elif action == "retrieve_batch":
+            if ids is None and "user_id" not in kwargs and "application_id" not in kwargs:
+                raise ValueError("retrieve_batch requires ids, user_id or application_id")
+        else:
+            raise ValueError(f"Unsupported conversation action: {action}")
+        body: dict[str, Any] = {**kwargs}
+        if model is not None:
+            body["model"] = model
+        if question is not None:
+            body["question"] = question
+        if action is not None:
+            body["action"] = action
+        if ids is not None:
+            body["ids"] = ids
+        if title is not None:
+            body["title"] = title
+        if messages is not None:
+            body["messages"] = messages
         if id is not None:
             body["id"] = id
         if preset is not None:

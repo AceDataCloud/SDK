@@ -99,16 +99,29 @@ export class AiChat {
   constructor(private transport: Transport) {}
 
   async create(opts: {
-    model: AiChatModel;
-    question: string;
+    model?: AiChatModel;
+    question?: string;
     id?: string;
     preset?: string;
     stateful?: boolean;
     references?: string[];
+    ids?: string[];
+    title?: string;
+    messages?: Record<string, unknown>[];
     [key: string]: unknown;
-  }): Promise<Record<string, unknown>> {
+  } & (
+    | { action?: 'chat'; model: AiChatModel; question: string }
+    | { action: 'retrieve' | 'update' | 'delete'; id: string }
+    | ({ action: 'retrieve_batch' } & (
+      | { ids: string[] }
+      | { user_id: string }
+      | { application_id: string }
+    ))
+  )): Promise<Record<string, unknown>> {
     const { model, question, id, preset, stateful, references, ...rest } = opts;
-    const body: Record<string, unknown> = { model, question, ...rest };
+    const body: Record<string, unknown> = { ...rest };
+    if (model !== undefined) body.model = model;
+    if (question !== undefined) body.question = question;
     if (id !== undefined) body.id = id;
     if (preset !== undefined) body.preset = preset;
     if (stateful !== undefined) body.stateful = stateful;

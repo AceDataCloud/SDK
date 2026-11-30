@@ -31,6 +31,72 @@ def async_client():
     return AsyncAceDataCloud(api_token="test-token", base_url="https://api.acedata.cloud", max_retries=0)
 
 
+@pytest.fixture(
+    params=[
+        {"model": "gpt-5.5", "question": "Hello"},
+        {"action": "chat", "model": "gpt-5.5", "question": "Hello", "stateful": True},
+        {"action": "retrieve", "id": "conversation-id"},
+        {"action": "retrieve_batch", "ids": ["conversation-id"]},
+        {"action": "retrieve_batch", "user_id": "user-id"},
+        {"action": "retrieve_batch", "application_id": "application-id"},
+        {"action": "update", "id": "conversation-id", "title": "", "messages": []},
+        {"action": "delete", "id": "conversation-id"},
+    ]
+)
+def aichat_request(request):
+    return request.param
+
+
+def test_aichat_actions(client, aichat_request):
+    transport = Mock()
+    client.aichat._transport = transport
+    assert client.aichat.create(**aichat_request) is transport.request.return_value
+    transport.request.assert_called_once_with("POST", "/aichat/conversations", json=aichat_request)
+
+
+@pytest.mark.asyncio
+async def test_async_aichat_actions(async_client, aichat_request):
+    from unittest.mock import AsyncMock
+
+    transport = Mock(request=AsyncMock(return_value={}))
+    async_client.aichat._transport = transport
+    async with async_client:
+        result = await async_client.aichat.create(**aichat_request)
+    assert result is transport.request.return_value
+    transport.request.assert_awaited_once_with("POST", "/aichat/conversations", json=aichat_request)
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"model": "gpt-5.5"},
+        {"question": "Hello"},
+        {"action": "chat"},
+        {"action": "retrieve"},
+        {"action": "update"},
+        {"action": "delete"},
+        {"action": "retrieve_batch"},
+        {"action": "Retrieve", "id": "conversation-id"},
+        {"action": "share", "id": "conversation-id"},
+    ],
+)
+@pytest.mark.asyncio
+async def test_aichat_requires_action_inputs(body, asynchronous):
+    from unittest.mock import AsyncMock
+
+    from acedatacloud.resources.aichat import AiChat, AsyncAiChat
+
+    transport = Mock(request=AsyncMock() if asynchronous else Mock())
+    with pytest.raises(ValueError):
+        if asynchronous:
+            await AsyncAiChat(transport).create(**body)
+        else:
+            AiChat(transport).create(**body)
+    transport.request.assert_not_called()
+
+
 @pytest.mark.parametrize("operation", ["extract", "render"])
 @pytest.mark.parametrize("options", [{}, {"cookies": [], "bypass_cache": False, "cache_ttl_seconds": 0}])
 def test_webextrator_cache_options(client, operation, options):

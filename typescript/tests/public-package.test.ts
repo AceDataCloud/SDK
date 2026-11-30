@@ -26,6 +26,24 @@ it('exposes typed media provider requests through both package exports', () => {
         type AcemusicUploadAssetOptions, type AcemusicGetAssetOptions, type AcemusicListAssetsOptions,
       } from '@acedatacloud/sdk';
       const client = new AceDataCloud({ apiToken: 'offline' });
+      void client.aichat.create({ model: 'gpt-5.5', question: 'Hello' });
+      void client.aichat.create({ action: 'chat', model: 'gpt-5.5', question: 'Hello' });
+      void client.aichat.create({ action: 'retrieve', id: 'conversation-id' });
+      void client.aichat.create({ action: 'retrieve_batch', ids: ['conversation-id'] });
+      void client.aichat.create({ action: 'retrieve_batch', user_id: 'user-id' });
+      void client.aichat.create({ action: 'retrieve_batch', application_id: 'application-id' });
+      void client.aichat.create({ action: 'update', id: 'conversation-id', title: '', messages: [] });
+      void client.aichat.create({ action: 'delete', id: 'conversation-id' });
+      // @ts-expect-error Chat still requires model and question.
+      void client.aichat.create({});
+      // @ts-expect-error Explicit chat still requires question.
+      void client.aichat.create({ action: 'chat', model: 'gpt-5.5' });
+      // @ts-expect-error Single-conversation actions require id.
+      void client.aichat.create({ action: 'retrieve' });
+      // @ts-expect-error Batch retrieval requires a selector.
+      void client.aichat.create({ action: 'retrieve_batch' });
+      // @ts-expect-error Sharing is not a v1 conversation action.
+      void client.aichat.create({ action: 'share', id: 'conversation-id' });
       const provider: Acemusic = client.acemusic;
       const asset: AcemusicUploadAssetOptions = {type: 'midi', url: 'https://example.test/score.mid'};
       const detail: AcemusicGetAssetOptions = {id: 'asset'};
