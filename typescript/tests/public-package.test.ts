@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, resolve } from 'path';
 
-it('exposes typed ACE Music requests through the built package root', () => {
+it('exposes typed media provider requests through both package exports', () => {
   const root = resolve(__dirname, '..');
   const temporary = mkdtempSync(join(tmpdir(), 'acedatacloud-public-package-'));
   try {
@@ -19,8 +19,7 @@ it('exposes typed ACE Music requests through the built package root', () => {
     execFileSync('tar', [
       '-xzf', join(temporary, packed.filename), '-C', installed, '--strip-components=1',
     ]);
-    const consumer = join(temporary, 'consumer.ts');
-    writeFileSync(consumer, `
+    const consumerSource = `
       import {
         AceDataCloud, Acemusic,
         type AcemusicGenerateOptions, type AcemusicLyricsOptions, type AcemusicTasksOptions,
@@ -51,15 +50,26 @@ it('exposes typed ACE Music requests through the built package root', () => {
       void client.acemusic.generate(mashup);
       void provider.lyrics(lyrics);
       void provider.tasks(tasks);
+      void client.suno.generate({ prompt: 'fixture' });
+      void client.happyhorse.generate({ action: 'generate', prompt: 'fixture' });
+      void client.nanobanana.generate({ action: 'generate', prompt: 'fixture' });
+      void client.seedance.generate({ model: 'doubao-seedance-2-5-260628', content: [{ type: 'text', text: 'fixture' }] });
+      void client.seedream.generate({ model: 'doubao-seedream-5-0-pro-260628', prompt: 'fixture' });
+      void client.wan.generate({ model: 'wan2.6-t2v', prompt: 'fixture' });
+      // @ts-expect-error Nano Banana requires a prompt.
+      void client.nanobanana.generate({ action: 'generate' });
       // @ts-expect-error Reference action names remain a closed union.
       const invalid: AcemusicGenerateOptions = { action: 'unsupported' };
       void invalid;
-    `);
-    execFileSync(process.execPath, [
-      join(root, 'node_modules/typescript/bin/tsc'),
-      '--noEmit', '--strict', '--skipLibCheck', '--target', 'ES2020',
-      '--moduleResolution', 'node', '--module', 'commonjs', consumer,
-    ], { cwd: temporary, stdio: 'pipe' });
+    `;
+    for (const kind of ['cts', 'mts']) {
+      const consumer = join(temporary, `consumer.${kind}`);
+      writeFileSync(consumer, consumerSource);
+      execFileSync(process.execPath, [
+        join(root, 'node_modules/typescript/bin/tsc'),
+        '--noEmit', '--strict', '--skipLibCheck', '--target', 'ES2020', '--module', 'node16', consumer,
+      ], { cwd: temporary, stdio: 'pipe' });
+    }
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
