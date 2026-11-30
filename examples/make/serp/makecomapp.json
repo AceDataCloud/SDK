@@ -1,0 +1,51 @@
+{
+  "fileVersion": 1,
+  "generalCodeFiles": {
+    "base": "base.json",
+    "common": null,
+    "readme": null,
+    "groups": null
+  },
+  "components": {
+    "connection": {
+      "apiKey": {
+        "label": "Ace Data Cloud API token",
+        "connectionType": "basic",
+        "codeFiles": {
+          "params": "connection-parameters.json",
+          "communication": "connection-communication.json"
+        }
+      }
+    },
+    "module": {
+      "getSearchResults": {
+        "moduleType": "action",
+        "label": "Get Google search results",
+        "description": "Return one page of search results with mappable result arrays.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "search-parameters.json",
+          "communication": "search-communication.json",
+          "interface": "search-interface.json"
+        },
+        "actionCrud": "read"
+      },
+      "makeAnApiCall": {
+        "moduleType": "universal",
+        "label": "Make an API call",
+        "description": "Call the Ace Data Cloud API with the stored connection.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "universal-parameters.json",
+          "communication": "universal-communication.json",
+          "interface": "universal-interface.json"
+        }
+      }
+    },
+    "rpc": {},
+    "webhook": {},
+    "function": {},
+    "endpoint": {}
+  },
+  "origins": []
+}

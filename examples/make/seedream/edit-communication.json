@@ -1,0 +1,25 @@
+{
+  "url": "/seedream/images",
+  "method": "POST",
+  "type": "json",
+  "body": {
+    "size": "2K",
+    "response_format": "url",
+    "async": true,
+    "prompt": "{{parameters.prompt}}",
+    "model": "{{parameters.model}}",
+    "image": "{{parameters.image}}"
+  },
+  "response": {
+    "valid": {
+      "condition": "{{!body.error && body.success !== false && length(ifempty(body.task_id, '')) > 0}}",
+      "message": "No accepted Seedream task ID. Check request history before trying again.",
+      "type": "RuntimeError"
+    },
+    "output": {
+      "task_id": "{{body.task_id}}",
+      "status": "pending",
+      "trace_id": "{{body.trace_id}}"
+    }
+  }
+}

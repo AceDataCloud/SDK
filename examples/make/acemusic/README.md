@@ -7,3 +7,5 @@ The native modules support songs from an idea or custom lyrics, MP3 reference im
 Audio creation, reference imports and writing lyrics are separately priced. An uncertain submission should be reconciled in task history before retry. Task lookup is read-only. [API contract](https://github.com/AceDataCloud/ACEMusicAPI) · [中文使用说明](README.zh-CN.md)
 
 For enabled asset types, use **Import a reference asset** and poll the original task ID. The completed task supplies `asset_id` and `asset_type` for **Generate from a reference asset**. **Get a reference asset** and **List reference assets** are free reads. Import and generation are separately priced.
+
+Use **Make an API call** with `GET` and `/v1/models` to verify the API connection for free when the application key permits that endpoint. See the [submission packet](PUBLICATION.md) for private scenario and publication requirements.

@@ -17,19 +17,26 @@ class AceMusicMakeTests(unittest.TestCase):
         manifest = read("makecomapp.json")
         self.assertEqual(manifest["origins"], [])
         modules = manifest["components"]["module"]
-        self.assertEqual(len(modules), 13)
-        for module in modules.values():
+        self.assertEqual(len(modules), 14)
+        universal = modules["makeAnApiCall"]
+        self.assertEqual(universal["moduleType"], "universal")
+        for module_id, module in modules.items():
             files = module["codeFiles"]
             communication = read(files["communication"])
-            self.assertIn(
-                communication["url"],
-                [
-                    "/acemusic/audios",
-                    "/acemusic/tasks",
-                    "/acemusic/lyrics",
-                    "/acemusic/assets",
-                ],
-            )
+            if module_id == "makeAnApiCall":
+                self.assertEqual(
+                    communication["url"], "https://api.acedata.cloud{{parameters.url}}"
+                )
+            else:
+                self.assertIn(
+                    communication["url"],
+                    [
+                        "/acemusic/audios",
+                        "/acemusic/tasks",
+                        "/acemusic/lyrics",
+                        "/acemusic/assets",
+                    ],
+                )
             self.assertEqual(module["connection"], "apiKey")
             self.assertEqual(
                 set(communication["response"]["output"]),

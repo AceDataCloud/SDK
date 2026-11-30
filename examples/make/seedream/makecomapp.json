@@ -1,0 +1,75 @@
+{
+  "fileVersion": 1,
+  "generalCodeFiles": {
+    "base": "base.json",
+    "common": null,
+    "readme": null,
+    "groups": null
+  },
+  "components": {
+    "connection": {
+      "apiKey": {
+        "label": "Ace Data Cloud API token",
+        "connectionType": "basic",
+        "codeFiles": {
+          "params": "connection-parameters.json",
+          "communication": "connection-communication.json"
+        }
+      }
+    },
+    "module": {
+      "generateImage": {
+        "moduleType": "action",
+        "label": "Generate a Seedream image",
+        "description": "Submit one asynchronous Seedream text-to-image request.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "generate-parameters.json",
+          "communication": "generate-communication.json",
+          "interface": "generate-interface.json"
+        },
+        "actionCrud": "create"
+      },
+      "editImage": {
+        "moduleType": "action",
+        "label": "Edit a Seedream image",
+        "description": "Submit one asynchronous Seedream edit using a reference image.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "edit-parameters.json",
+          "communication": "edit-communication.json",
+          "interface": "edit-interface.json"
+        },
+        "actionCrud": "create"
+      },
+      "getTask": {
+        "moduleType": "action",
+        "label": "Get a Seedream task",
+        "description": "Check the original task ID and get the completed image.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "task-parameters.json",
+          "communication": "task-communication.json",
+          "interface": "task-interface.json"
+        },
+        "actionCrud": "read"
+      },
+      "makeAnApiCall": {
+        "moduleType": "universal",
+        "label": "Make an API call",
+        "description": "Call the Ace Data Cloud API with the stored connection.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "universal-parameters.json",
+          "communication": "universal-communication.json",
+          "interface": "universal-interface.json"
+        }
+      }
+    },
+    "rpc": {},
+    "webhook": {},
+    "function": {},
+    "endpoint": {}
+  },
+  "origins": []
+}

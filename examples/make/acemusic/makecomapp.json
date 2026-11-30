@@ -173,6 +173,17 @@
           "interface": "asset-list-interface.json"
         },
         "actionCrud": "read"
+      },
+      "makeAnApiCall": {
+        "moduleType": "universal",
+        "label": "Make an API call",
+        "description": "Call the Ace Data Cloud API with the stored connection.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "universal-parameters.json",
+          "communication": "universal-communication.json",
+          "interface": "universal-interface.json"
+        }
       }
     },
     "rpc": {},

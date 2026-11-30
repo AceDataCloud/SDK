@@ -1,0 +1,25 @@
+{
+  "baseUrl": "https://api.acedata.cloud",
+  "headers": {
+    "Authorization": "Bearer {{connection.apiKey}}"
+  },
+  "response": {
+    "error": {
+      "message": "[{{statusCode}}] Ace Data Cloud request failed. Check the selected search options and usage history before trying again.",
+      "type": "RuntimeError",
+      "401": {
+        "message": "[401] Invalid Ace Data Cloud API token. Reconnect with an application token.",
+        "type": "InvalidAccessTokenError"
+      },
+      "429": {
+        "message": "[429] Ace Data Cloud rate limit reached. Check the selected search options and usage history before trying again.",
+        "type": "RuntimeError"
+      }
+    }
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization"
+    ]
+  }
+}
