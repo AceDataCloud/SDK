@@ -159,6 +159,8 @@ class Param:
 
     def default(self) -> Any:
         """Return a valid schema default, never an illustrative example."""
+        if self.schema.get("x-sdk-server-default") is True:
+            return None
         enum = self.enum
         if "default" in self.schema and (not enum or self.schema["default"] in enum):
             return self.schema["default"]

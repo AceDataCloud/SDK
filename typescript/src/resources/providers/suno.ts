@@ -21,9 +21,9 @@ export interface SunoGenerateOptions {
   lyric?: string;
   /** Select a V6 song model for new integrations. The API defaults to chirp-v6. Existing IDs keep their original price. Remaster can omit the model. */
   model?: "chirp-v6" | "chirp-v6-wild" | "chirp-v6-mini" | "chirp-v5-5" | "chirp-v5" | "chirp-v4-5-plus" | "chirp-v4-5" | "chirp-v4" | "chirp-v3-5" | "chirp-v3-0";
-  /** Music style description, up to 1000 characters. */
+  /** Music style description, up to 1000 characters. Also accepted for add_stem. */
   style?: string;
-  /** Custom song title, up to 100 characters. */
+  /** Custom song title, up to 100 characters. Optional for add_stem; required for adjust_speed. */
   title?: string;
   /** Types of operations for generating music. `generate`: Generate audio based on prompts; `extend`: Continue generating based on existing audio; `concat`: Stitch existing audio clips into a complete track; `cover`: Copy the musical style of an existing track and reinterpret it; `upload_cover`: Style cover of uploaded audio; `upload_extend`: Extend and continue generating uploaded audio; `artist_consistency`: Sing new songs in the style of a specified artist (Persona); `artist_consistency_vox`: Sing new songs in the style of a specified artist using VOX mode; `stems`: Separate the song into vocal and accompaniment tracks; `all_stems`: Separate the song into all independent tracks (vocals, drums, bass, other instruments); `replace_section`: Replace segments within a specified time period; `underpainting`: Generate and add AI accompaniment to the uploaded vocal track; `overpainting`: Generate and add AI vocals to the uploaded accompaniment track; `samples`: Add AI samples to the uploaded audio within a specified time period; `remaster`: Remaster existing audio to enhance sound quality; `mashup`: Mix and stitch multiple songs into one track; `inspo`: Generate new music inspired by 1 to 4 reference audio segments. */
   action?: "generate" | "extend" | "upload_extend" | "upload_cover" | "concat" | "cover" | "artist_consistency" | "artist_consistency_vox" | "stems" | "all_stems" | "replace_section" | "underpainting" | "overpainting" | "remaster" | "mashup" | "samples" | "inspo";
@@ -67,7 +67,7 @@ export interface SunoGenerateOptions {
   underpaintingEnd?: number;
   /** Set the default start time for the AI voice of the uploaded audio to 0. */
   overpaintingStart?: number;
-  /** Remaster variation intensity. Defaults to normal. */
+  /** Remaster-only variation intensity: subtle, normal or high. Defaults to normal. */
   variationCategory?: string;
   /** When `action` is `replace_section`, specify the end time (in seconds) of the segment to be replaced. */
   replaceSectionEnd?: number;

@@ -35,6 +35,19 @@ def test_default_returns_schema_default():
     assert p.default() == "fast"
 
 
+def test_suno_model_default_is_left_to_the_server():
+    service = Service(
+        "suno",
+        {"endpoints": [{"id": "09a26295-5972-4392-9318-dcd9b218f90d", "path": "/suno/audios"}]},
+        Path(__file__).resolve().parents[2] / "scripts/specs",
+    )
+    model = next(param for param in service.endpoints[0].params if param.name == "model")
+    assert model.schema["default"] == "chirp-v6"
+    assert model.default() is None
+    assert model.enum[:3] == ["chirp-v6", "chirp-v6-wild", "chirp-v6-mini"]
+    assert model.enum[3:] == model.schema["x-deprecated-enum"]
+
+
 def test_default_rejects_default_not_in_enum():
     """A default that contradicts the enum is invalid."""
     p = Param("size", {"type": "string", "enum": ["1K", "4K"], "default": "adaptive"}, required=False)

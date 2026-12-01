@@ -419,6 +419,17 @@ not trigger reference-video billing. Do not combine `videoList` with
 
 ## Suno music processing
 
+For new songs and Studio projects, choose `chirp-v6`, `chirp-v6-wild` or
+`chirp-v6-mini`. If omitted for song generation, the server defaults to
+`chirp-v6`; the SDK leaves the field unset. Existing model IDs remain accepted
+at their original rates. Check [current Suno pricing](https://platform.acedata.cloud/services/suno?tab=pricing)
+and the [song guide](https://platform.acedata.cloud/documents/suno-audios-integration?lang=en).
+
+For `action: 'remaster'`, omit `model` and pass the source `audioId`.
+`variationCategory` accepts `subtle`, `normal` (server default), or `high`.
+Remaster results may omit `model`; read the actual result rather than assuming
+V6 was used. Keep the original task ID for queries after a timeout.
+
 ### Replace a section
 
 Use the completed song's `data[].id`, not the task ID. Listen to the source and
@@ -431,7 +442,7 @@ const localLyrics = 'Evening winds along the quiet lane\nCarry our story home ag
 const task = await client.suno.generate({
   action: 'replace_section',
   audioId: 'YOUR_COMPLETED_AUDIO_ID',
-  model: 'chirp-v5-5',
+  model: 'chirp-v6',
   lyric: localLyrics,
   prompt: localLyrics,
   replaceSectionStart: 30.0,

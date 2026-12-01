@@ -19,9 +19,9 @@ type SunoGenerateRequest struct {
 	Lyric string
 	// Select a V6 song model for new integrations. The API defaults to chirp-v6. Existing IDs keep their original pr
 	Model string
-	// Music style description, up to 1000 characters.
+	// Music style description, up to 1000 characters. Also accepted for add_stem.
 	Style string
-	// Custom song title, up to 100 characters.
+	// Custom song title, up to 100 characters. Optional for add_stem; required for adjust_speed.
 	Title string
 	// Types of operations for generating music. `generate`: Generate audio based on prompts; `extend`: Continue gene
 	Action string
@@ -65,7 +65,7 @@ type SunoGenerateRequest struct {
 	UnderpaintingEnd float64
 	// Set the default start time for the AI voice of the uploaded audio to 0.
 	OverpaintingStart float64
-	// Remaster variation intensity. Defaults to normal.
+	// Remaster-only variation intensity: subtle, normal or high. Defaults to normal.
 	VariationCategory string
 	// When `action` is `replace_section`, specify the end time (in seconds) of the segment to be replaced.
 	ReplaceSectionEnd float64

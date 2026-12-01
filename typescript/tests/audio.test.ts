@@ -116,6 +116,23 @@ describe('Audio resource', () => {
     });
   });
 
+  it.each([undefined, 'chirp-v6', 'chirp-v6-wild', 'chirp-v6-mini', 'chirp-v5-5', 'chirp-v3-0'] as const)(
+    'preserves omitted and explicit Suno models (%s)', async (model) => {
+      for (const action of ['generate', 'remaster'] as const) {
+        const request = jest.fn().mockResolvedValue({});
+        const input = action === 'generate' ? { prompt: 'A jazz song' } : { audioId: 'source-audio' };
+        await new Suno({ request } as any).generate({ action, model, ...input });
+        expect(request).toHaveBeenCalledWith('POST', '/suno/audios', {
+          json: {
+            action, async: true,
+            ...(action === 'generate' ? { prompt: 'A jazz song' } : { audio_id: 'source-audio' }),
+            ...(model === undefined ? {} : { model }),
+          },
+        });
+      }
+    }
+  );
+
   it.each([undefined, 'full_song', 'candidates'] as const)(
     'maps Suno replacement lyrics and result mode (%s)', async (replaceSectionResultMode) => {
       const request = jest.fn().mockResolvedValue({});
