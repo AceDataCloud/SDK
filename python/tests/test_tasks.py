@@ -2,7 +2,20 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from acedatacloud._runtime.tasks import AsyncTaskHandle, TaskHandle
+from acedatacloud._runtime.tasks import AsyncTaskHandle, TaskHandle, task_status
+
+
+@pytest.mark.parametrize(
+    ("kind", "status", "prompt"),
+    [
+        ("regeneration", "succeeded", "An echoed input prompt"),
+        ("h3_context_ir", "succeeded", "   "),
+        ("h3_context_ir", "failed", "An intermediate prompt"),
+    ],
+)
+def test_minimax_incomplete_prompt_is_not_success(kind, status, prompt):
+    payload = {"response": {"task": {"task_type": kind, "status": status, "content": {"prompt": prompt}}}}
+    assert task_status(payload) == "failed"
 
 
 def test_wait_accepts_success_data_without_status():

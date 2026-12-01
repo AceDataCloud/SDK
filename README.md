@@ -60,6 +60,27 @@ Use the protocol published for the selected model. For example, `claude-sonnet-5
 
 Native Messages examples for `claude-fable-5-2`: [Python](python/README.md#claude-fable-52), [TypeScript](typescript/README.md#claude-fable-52), and [Go](go/README.md#claude-fable-52). All three SDKs accept the exact model ID without a new client release.
 
+## MiniMax H3 prompt enhancement and regeneration
+
+For these Beta operations, use `https://api.acedata.cloud` as the client base
+URL and pass an application API token. Both operations return a task handle
+which queries `/minimax/tasks` using the returned task ID.
+
+| Language | Client base option | Enhance a prompt | Regenerate a video |
+| --- | --- | --- | --- |
+| Python | `base_url` | `client.minimax.prompt_enhancement(...)` | `client.minimax.regenerate(...)` |
+| TypeScript | `baseURL` | `client.minimax.prompt_enhancement(...)` | `client.minimax.regenerate(...)` |
+| Go | `WithBaseURL` | `client.Minimax().PromptEnhancement(...)` | `client.Minimax().Regenerate(...)` |
+
+Prompt enhancement uses `MiniMax-H3`, a `content` array and an integer duration
+of 4–15 seconds. Pure text needs an explicit ratio. Read the enhanced text in
+`response.task.content.prompt` from the handle. Regenerate uses `MiniMax-H3`
+and `2K`, with either your own completed 768P H3 task ID or the original input
+content and one `base_video` item. Read the regenerated video URL in
+`response.task.content.url`.
+
+[MiniMax H3 service and API definitions](https://platform.acedata.cloud/api/v1/services/minimax/?lang=en)
+
 ## Framework examples
 
 - [LangChain chat](examples/langchain/): use `langchain-openai` with the

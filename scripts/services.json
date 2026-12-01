@@ -34,6 +34,16 @@
     "id": "64f22fd9-0efd-445e-b0b1-135682fd66d7",
     "path": "/minimax/videos",
     "name": "MiniMax H3 Videos API"
+   },
+   {
+    "id": "8b5f8ebb-4137-5b1b-b58c-832414a8d0be",
+    "path": "/minimax/prompt-enhancement",
+    "name": "Minimax Prompt Enhancement"
+   },
+   {
+    "id": "dcccdf41-b57e-55fe-801e-de416167d729",
+    "path": "/minimax/regenerate",
+    "name": "Minimax Video Regeneration"
    }
   ],
   "tasks": "/minimax/tasks"

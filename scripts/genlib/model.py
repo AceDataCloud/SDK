@@ -108,7 +108,13 @@ def request_schema(spec: dict) -> dict:
                             properties[name] = {"anyOf": [previous, field]}
             return {**node, "properties": properties, "required": sorted(required | set(node.get("required", [])))}
         return node
-    return resolve(schema)
+    resolved = resolve(schema)
+    properties = dict(resolved.get("properties") or {})
+    for name, field in properties.items():
+        items = field.get("items")
+        if field.get("type") == "array" and isinstance(items, dict) and "$ref" in items:
+            properties[name] = {**field, "items": resolve(items)}
+    return {**resolved, "properties": properties} if properties else resolved
 
 
 def summary(spec: dict) -> str:
