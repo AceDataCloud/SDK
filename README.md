@@ -60,6 +60,25 @@ Use the protocol published for the selected model. For example, `claude-sonnet-5
 
 Native Messages examples for `claude-fable-5-2`: [Python](python/README.md#claude-fable-52), [TypeScript](typescript/README.md#claude-fable-52), and [Go](go/README.md#claude-fable-52). All three SDKs accept the exact model ID without a new client release.
 
+## Gemini native GenerateContent
+
+Use an application API token and set the client base URL to
+`https://api.acedata.cloud`. The methods use `/v1/models/{model}:generateContent`
+for JSON and `/v1/models/{model}:streamGenerateContent?alt=sse` for streaming.
+
+| Language | Client base option | JSON | SSE |
+| --- | --- | --- | --- |
+| Python | `base_url` | `client.gemini.generate_content(...)` | `client.gemini.stream_generate_content(...)` |
+| TypeScript | `baseURL` | `client.gemini.generateContent(...)` | `client.gemini.streamGenerateContent(...)` |
+| Go | `WithBaseURL` | `client.Gemini().GenerateContent(...)` | `client.Gemini().StreamGenerateContent(...)` |
+
+Pass the model ID and native `contents`. Additional fields use the Gemini JSON
+shape, including `systemInstruction`, `generationConfig`, `safetySettings`,
+`tools`, and `toolConfig`. The streaming methods yield native response objects,
+including usage frames whose `candidates` can be `null`.
+
+[Gemini API reference](https://docs.acedata.cloud/openapi/gemini.json)
+
 ## MiniMax H3 prompt enhancement and regeneration
 
 For these Beta operations, use `https://api.acedata.cloud` as the client base

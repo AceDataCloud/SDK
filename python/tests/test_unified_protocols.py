@@ -96,3 +96,73 @@ def test_existing_openai_entrypoints_keep_their_paths(protocol, path):
         target = client.openai.responses if protocol == "responses" else client.openai.chat.completions
         target.create(**options(protocol, "gpt-4.1"))
     assert_request(route, options(protocol, "gpt-4.1"), False)
+
+
+GEMINI_MODEL = "gemini-4-argon"
+GEMINI_BASE = "https://api.acedata.cloud"
+GEMINI_BODY = {
+    "contents": [
+        {
+            "role": "user",
+            "parts": [
+                {"text": "Describe this image."},
+                {
+                    "fileData": {
+                        "mimeType": "image/png",
+                        "fileUri": "https://example.test/image.png",
+                    }
+                },
+            ],
+        }
+    ],
+    "systemInstruction": {"parts": [{"text": "Keep it brief."}]},
+    "generationConfig": {"temperature": 0, "thinkingConfig": {"includeThoughts": False}},
+    "safetySettings": [],
+    "tools": [{"functionDeclarations": [{"name": "fixture_tool"}]}],
+    "toolConfig": {"functionCallingConfig": {"mode": "AUTO"}},
+}
+GEMINI_RESULT = {
+    "candidates": [{"content": {"role": "model", "parts": [{"text": "A paper boat."}]}, "finishReason": "STOP"}]
+}
+GEMINI_USAGE = {"candidates": None, "usageMetadata": {"promptTokenCount": 12, "candidatesTokenCount": 4}}
+
+
+def gemini_routes():
+    path = f"{GEMINI_BASE}/v1/models/{GEMINI_MODEL}"
+    direct = respx.post(path + ":generateContent").respond(200, json=GEMINI_RESULT)
+    stream = respx.post(path + ":streamGenerateContent?alt=sse").respond(
+        200,
+        text=f": keep-alive\n\ndata: {json.dumps(GEMINI_RESULT)}\n\ndata: {json.dumps(GEMINI_USAGE)}\n\n",
+        headers={"content-type": "text/event-stream"},
+    )
+    return direct, stream
+
+
+def assert_gemini_requests(direct, stream):
+    assert_request(direct, GEMINI_BODY, False)
+    assert_request(stream, GEMINI_BODY, False)
+    assert "x-goog-api-key" not in stream.calls[0].request.headers
+    assert stream.calls[0].request.headers["accept"] == "text/event-stream"
+
+
+@respx.mock
+def test_gemini_native_json_and_sse():
+    direct, stream = gemini_routes()
+    with AceDataCloud(api_token="test-token", base_url=GEMINI_BASE, max_retries=0) as client:
+        assert client.gemini.generate_content(model=GEMINI_MODEL, **GEMINI_BODY) == GEMINI_RESULT
+        assert list(client.gemini.stream_generate_content(model=GEMINI_MODEL, **GEMINI_BODY)) == [
+            GEMINI_RESULT,
+            GEMINI_USAGE,
+        ]
+    assert_gemini_requests(direct, stream)
+
+
+@respx.mock
+@pytest.mark.asyncio
+async def test_async_gemini_native_json_and_sse():
+    direct, stream = gemini_routes()
+    async with AsyncAceDataCloud(api_token="test-token", base_url=GEMINI_BASE, max_retries=0) as client:
+        assert await client.gemini.generate_content(model=GEMINI_MODEL, **GEMINI_BODY) == GEMINI_RESULT
+        frames = [frame async for frame in client.gemini.stream_generate_content(model=GEMINI_MODEL, **GEMINI_BODY)]
+        assert frames == [GEMINI_RESULT, GEMINI_USAGE]
+    assert_gemini_requests(direct, stream)
