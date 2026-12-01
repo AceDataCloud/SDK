@@ -69,6 +69,14 @@ export function artifactUrls(state: Record<string, unknown> | null): string[] {
   return [...new Set(found)];
 }
 
+function hasMinimaxPrompt(state: Record<string, unknown>): boolean {
+  const response = (state.response ?? state) as Record<string, unknown>;
+  const task = response.task as Record<string, unknown> | undefined;
+  if (task?.task_type !== 'h3_context_ir' || task.status !== 'succeeded') return false;
+  const content = task.content as Record<string, unknown> | undefined;
+  return typeof content?.prompt === 'string' && content.prompt.trim().length > 0;
+}
+
 /** Percent complete when the service reports it, else null. */
 export function taskProgress(state: Record<string, unknown> | null): number | null {
   if (!state) return null;
@@ -128,7 +136,7 @@ export function failureReason(state: Record<string, unknown> | null): string {
 export function taskStatus(state: Record<string, unknown>): 'succeeded' | 'failed' | '' {
   const groupState = String(state.state ?? state.status ?? '').toLowerCase();
   if (FAILED.has(groupState)) return 'failed';
-  if (DONE.has(groupState)) return artifactUrls(state).length > 0 ? 'succeeded' : 'failed';
+  if (DONE.has(groupState)) return artifactUrls(state).length > 0 || hasMinimaxPrompt(state) ? 'succeeded' : 'failed';
   if (groupState) return '';
   const response = (state.response ?? state) as Record<string, unknown> | null;
   if (!response || typeof response !== 'object') return '';
@@ -137,7 +145,7 @@ export function taskStatus(state: Record<string, unknown>): 'succeeded' | 'faile
   if (words.some((w) => FAILED.has(w))) return 'failed';
   if (words.some((w) => DONE.has(w))) {
     // A terminal word with no artifact means the job ended without output.
-    return artifactUrls(state).length > 0 ? 'succeeded' : 'failed';
+    return artifactUrls(state).length > 0 || hasMinimaxPrompt(state) ? 'succeeded' : 'failed';
   }
   if (words.length > 0) return '';
 
@@ -176,13 +184,15 @@ export class TaskHandle {
     transport: Transport,
     submitted?: Record<string, unknown>,
   ) {
-    this.id = taskId;
+    const task = submitted?.task as Record<string, unknown> | undefined;
+    this.id = taskId || (typeof task?.id === 'string' ? task.id : '');
     this.pollEndpoint = pollEndpoint;
     this.transport = transport;
     // A submission that already carried the artifact is a finished task. The
     // caller should not have to detect that and skip wait() themselves.
-    if (submitted && artifactUrls({ response: submitted }).length > 0) {
-      this._result = { response: submitted };
+    if (submitted) {
+      const state = { response: submitted };
+      if (artifactUrls(state).length > 0 || hasMinimaxPrompt(state)) this._result = state;
     }
   }
 

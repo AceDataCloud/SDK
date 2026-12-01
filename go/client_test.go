@@ -14,6 +14,22 @@ import (
 	"time"
 )
 
+func TestMinimaxPromptResultRequiresCompletedTextTask(t *testing.T) {
+	for _, tc := range []struct{ kind, status, prompt string }{
+		{"regeneration", "succeeded", "An echoed input prompt"},
+		{"h3_context_ir", "succeeded", " "},
+		{"h3_context_ir", "failed", "An intermediate prompt"},
+	} {
+		state := map[string]any{"response": map[string]any{"task": map[string]any{
+			"task_type": tc.kind, "status": tc.status,
+			"content": map[string]any{"prompt": tc.prompt},
+		}}}
+		if got := taskStatus(state); got != "failed" {
+			t.Errorf("task status = %s for %+v", got, tc)
+		}
+	}
+}
+
 func TestNewClient_RequiresTokenOrHandler(t *testing.T) {
 	t.Setenv("ACEDATACLOUD_API_TOKEN", "")
 	_, err := NewClient()
