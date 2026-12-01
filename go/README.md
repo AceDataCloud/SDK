@@ -89,6 +89,11 @@ application balance according to current pricing. The Go client mirrors the
 [Python](../python) and [TypeScript](../typescript) resource design, with functional
 options, task handles and a pluggable x402 payment handler.
 
+Use `client.AiChat().Create(ctx, AiChatRequest{Model: "gpt-4.1", Question: "Hello"})`
+for the JSON conversation API at `/aichat/conversations`. Pass the original
+conversation ID for a follow-up, or select `retrieve`, `retrieve_batch`,
+`update`, or `delete` through `AiChatRequest.Action`.
+
 ## WebExtrator
 
 `client.WebExtrator().Extract` returns structured content from a page. Use
