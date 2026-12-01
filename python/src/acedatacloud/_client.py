@@ -10,11 +10,13 @@ from acedatacloud._runtime.payment import (
 )
 from acedatacloud._runtime.transport import AsyncTransport, SyncTransport
 from acedatacloud.resources.aichat import AiChat, AsyncAiChat
+from acedatacloud.resources.aichat2 import AiChatV2, AsyncAiChatV2
 from acedatacloud.resources.audio import AsyncAudio, Audio
 from acedatacloud.resources.captcha import AsyncCaptcha, Captcha
 from acedatacloud.resources.chat import AsyncChat, Chat
 from acedatacloud.resources.face import AsyncFace, Face
 from acedatacloud.resources.files import AsyncFiles, Files
+from acedatacloud.resources.gemini import AsyncGemini, Gemini
 from acedatacloud.resources.glm import AsyncGlm, Glm
 from acedatacloud.resources.images import AsyncImages, Images
 from acedatacloud.resources.kling import AsyncKling, Kling
@@ -59,6 +61,7 @@ class AceDataCloud:
             payment_handler=payment_handler,
         )
         self.aichat = AiChat(self._transport)
+        self.aichat2 = AiChatV2(self._transport)
         self.chat = Chat(self._transport)
         self.responses = _Responses(self._transport, path="/v1/responses")
         self.captcha = Captcha(self._transport)
@@ -70,6 +73,7 @@ class AceDataCloud:
         self.files = Files(self._transport)
         self.platform = Platform(self._transport)
         self.openai = OpenAI(self._transport)
+        self.gemini = Gemini(self._transport)
         self.glm = Glm(self._transport)
         self.veo = Veo(self._transport)
         self.kling = Kling(self._transport)
@@ -115,6 +119,7 @@ class AsyncAceDataCloud:
             payment_handler=payment_handler,
         )
         self.aichat = AsyncAiChat(self._transport)
+        self.aichat2 = AsyncAiChatV2(self._transport)
         self.chat = AsyncChat(self._transport)
         self.responses = _AsyncResponses(self._transport, path="/v1/responses")
         self.captcha = AsyncCaptcha(self._transport)
@@ -126,6 +131,7 @@ class AsyncAceDataCloud:
         self.files = AsyncFiles(self._transport)
         self.platform = AsyncPlatform(self._transport)
         self.openai = AsyncOpenAI(self._transport)
+        self.gemini = AsyncGemini(self._transport)
         self.glm = AsyncGlm(self._transport)
         self.veo = AsyncVeo(self._transport)
         self.kling = AsyncKling(self._transport)

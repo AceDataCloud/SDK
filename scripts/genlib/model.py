@@ -108,7 +108,13 @@ def request_schema(spec: dict) -> dict:
                             properties[name] = {"anyOf": [previous, field]}
             return {**node, "properties": properties, "required": sorted(required | set(node.get("required", [])))}
         return node
-    return resolve(schema)
+    resolved = resolve(schema)
+    properties = dict(resolved.get("properties") or {})
+    for name, field in properties.items():
+        items = field.get("items")
+        if field.get("type") == "array" and isinstance(items, dict) and "$ref" in items:
+            properties[name] = {**field, "items": resolve(items)}
+    return {**resolved, "properties": properties} if properties else resolved
 
 
 def summary(spec: dict) -> str:
@@ -343,7 +349,21 @@ class Endpoint:
             Param(p["name"], p.get("schema") or {}, bool(p.get("required")))
             for p in header_parameters
         ]
+        # ACE Music documents this retry option in its guides and omits it from
+        # the request forms. Preserve the SDK argument for paid submissions.
+        if path in {"/acemusic/audios", "/acemusic/assets"} and not any(
+            param.name.lower() == "idempotency-key" for param in self.header_params
+        ):
+            self.header_params.append(Param("Idempotency-Key", {"type": "string"}, False))
         self.pollable = "async" in props or pollable
+        self.async_default: bool | None = True
+        self.fixed_action: str | None = None
+        self.accepts_callback = True
+        self.result_type: str | None = None
+
+    @property
+    def requires_idempotency_key(self) -> bool:
+        return any(p.required and p.name.lower() == "idempotency-key" for p in self.header_params)
 
     @property
     def body_params(self) -> list[Param]:
@@ -353,6 +373,101 @@ class Endpoint:
     def callable_params(self) -> list[Param]:
         """Required first — a Python signature cannot put a defaulted arg before one."""
         return sorted(self.body_params + self.header_params, key=lambda p: not p.required)
+
+
+def acemusic_asset_operations(alias: str, path: str, spec: dict) -> list[Endpoint]:
+    """The asset endpoint mixes a paid task submission with two synchronous reads."""
+    endpoints = []
+    for method, action, required, optional in (
+        ("upload_asset", "upload", {"type", "url"}, {"name", "async", "callback_url"}),
+        ("get_asset", "retrieve", {"id"}, set()),
+        ("list_assets", "retrieve", set(), {"page", "page_size", "type"}),
+    ):
+        endpoint = Endpoint(alias, path, spec)
+        endpoint.method = method
+        endpoint.fixed_action = action
+        fields = required | optional
+        available = {param.name for param in endpoint.params}
+        if not fields <= available:
+            raise ValueError(f"{path}: {method} missing spec fields {sorted(fields - available)}")
+        endpoint.params = [p for p in endpoint.params if p.name in fields]
+        for param in endpoint.params:
+            param.required = param.name in required
+        endpoint.pollable = action == "upload"
+        endpoint.accepts_callback = endpoint.pollable
+        if not endpoint.pollable:
+            endpoint.header_params = []
+            endpoint.result_type = "AcemusicAssetResult" if method == "get_asset" else "AcemusicAssetList"
+        endpoint.summary = {
+            "upload_asset": "Import one MIDI, image or video asset as a priced task where enabled.",
+            "get_asset": "Read one owned reference asset by its platform asset ID for free.",
+            "list_assets": "List owned reference assets with optional type filtering for free.",
+        }[method]
+        endpoints.append(endpoint)
+    return endpoints
+
+
+SUNO_BETA_METHODS = {
+    "/suno/custom-models": {
+        "create": "create_custom_model",
+        "generate": "generate_with_custom_model",
+        "retrieve": "get_custom_model",
+        "retrieve_batch": "list_custom_models",
+        "delete": "archive_custom_model",
+    },
+    "/suno/projects": {
+        "create": "create_project",
+        "retrieve": "get_project",
+        "save": "save_project",
+        "upload": "upload_project_audio",
+        "add_track": "add_project_track",
+        "generate_track": "generate_project_track",
+        "replace_section": "replace_project_section",
+        "commit_candidate": "commit_project_candidate",
+        "remove_track": "remove_project_track",
+        "render": "render_project",
+    },
+}
+
+
+def suno_beta_operations(alias: str, path: str, spec: dict) -> list[Endpoint]:
+    """Use each action schema and its result shape rather than merging their fields."""
+    methods = SUNO_BETA_METHODS[path]
+    endpoints = []
+    for variant in request_schema(spec)["oneOf"]:
+        schema = spec["components"]["schemas"][variant["$ref"].split("/")[-1]] if "$ref" in variant else variant
+        properties = schema["properties"]
+        action, = properties["action"]["enum"]
+        endpoint = Endpoint(alias, path, spec)
+        endpoint.method = methods[action]
+        endpoint.fixed_action = action
+        endpoint.summary = f"Suno Beta {action} operation on {path}."
+        required = set(schema["required"])
+        endpoint.params = []
+        for name, field in properties.items():
+            if name == "action":
+                continue
+            if name not in required and name not in CONTROL:
+                # The server applies defaults after checking the original request's
+                # idempotency fingerprint. Keep omitted fields identical in all SDKs.
+                field = {key: value for key, value in field.items() if key != "default"}
+                if field.get("type") in {"boolean", "integer", "number"}:
+                    field["x-go-optional-pointer"] = True
+            endpoint.params.append(Param(name, field, name in required))
+        endpoint.pollable = "async" in properties
+        endpoint.async_default = properties.get("async", {}).get("default")
+        endpoint.accepts_callback = "callback_url" in properties
+        if path == "/suno/projects":
+            key, = [p for p in endpoint.header_params if p.name.lower() == "idempotency-key"]
+            key.required = action != "retrieve"
+            key.description = "Caller-supplied key for this project operation. Reuse it with the original payload."
+        elif action == "create" and not any(p.name.lower() == "idempotency-key" for p in endpoint.header_params):
+            # Custom-model creation supports this header in the worker and native MCP.
+            endpoint.header_params.append(Param("Idempotency-Key", {"type": "string"}, False))
+        endpoints.append(endpoint)
+    if {op.fixed_action for op in endpoints} != set(methods):
+        raise ValueError(f"{path}: public action schemas differ from the SDK method list")
+    return endpoints
 
 
 class Service:
@@ -365,11 +480,18 @@ class Service:
             spec_file = specs / f"{ep['id']}.json"
             if not spec_file.exists():
                 continue
+            spec = json.loads(spec_file.read_text())
+            if alias == "acemusic" and ep["path"] == "/acemusic/assets":
+                self.endpoints.extend(acemusic_asset_operations(alias, ep["path"], spec))
+                continue
+            if alias == "suno" and ep["path"] in SUNO_BETA_METHODS:
+                self.endpoints.extend(suno_beta_operations(alias, ep["path"], spec))
+                continue
             self.endpoints.append(
                 Endpoint(
                     alias,
                     ep["path"],
-                    json.loads(spec_file.read_text()),
+                    spec,
                     pollable=bool(ep.get("pollable")),
                 )
             )

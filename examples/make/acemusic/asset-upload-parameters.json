@@ -1,0 +1,28 @@
+[
+  {
+    "name": "type",
+    "label": "Asset type",
+    "type": "select",
+    "required": true,
+    "options": [
+      {
+        "label": "MIDI",
+        "value": "midi"
+      },
+      {
+        "label": "Image",
+        "value": "image"
+      },
+      {
+        "label": "Video",
+        "value": "video"
+      }
+    ]
+  },
+  {
+    "name": "url",
+    "label": "Public HTTPS URL",
+    "type": "url",
+    "required": true
+  }
+]

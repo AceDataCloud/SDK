@@ -117,3 +117,44 @@ def test_explicit_generate_model_and_custom_values_remain_on_the_wire():
     client.acemusic.generate(model="acemusic-v1", custom=False, prompt="folk")
     body = transport.request.call_args.kwargs["json"]
     assert body["model"] == "acemusic-v1" and body["custom"] is False
+
+
+def test_asset_helpers_keep_free_reads_separate_from_paid_tasks():
+    client = AceDataCloud(api_token="token")
+    transport = Mock()
+    client.acemusic._transport = transport
+    transport.request.return_value = {"task_id": "job"}
+    handle = client.acemusic.upload_asset(type="midi", url="https://example.com/song.mid", idempotency_key="upload")
+    assert handle.id == "job"
+    transport.request.assert_called_with(
+        "POST",
+        "/acemusic/assets",
+        json={"action": "upload", "type": "midi", "url": "https://example.com/song.mid", "async": True},
+        extra_headers={"Idempotency-Key": "upload"},
+    )
+    transport.request.return_value = {"data": {"id": "asset", "type": "midi"}}
+    assert client.acemusic.get_asset(id="asset")["data"]["id"] == "asset"
+    transport.request.assert_called_with("POST", "/acemusic/assets", json={"action": "retrieve", "id": "asset"})
+    transport.request.return_value = {"items": [], "count": 0}
+    assert client.acemusic.list_assets(type="image", page=2, page_size=10) == {"items": [], "count": 0}
+    transport.request.assert_called_with(
+        "POST", "/acemusic/assets", json={"action": "retrieve", "type": "image", "page": 2, "page_size": 10}
+    )
+    transport.request.return_value = {"task_id": "song"}
+    client.acemusic.generate(prompt="theme", asset_id="asset", asset_type="midi")
+    assert transport.request.call_args.kwargs["json"] == {
+        "action": "generate",
+        "async": True,
+        "prompt": "theme",
+        "asset_id": "asset",
+        "asset_type": "midi",
+    }
+
+
+@respx.mock
+def test_timeout_never_resubmits_asset_upload():
+    route = respx.post("https://api.acedata.cloud/acemusic/assets").mock(side_effect=httpx.ReadTimeout("lost"))
+    client = AceDataCloud(api_token="token", base_url="https://api.acedata.cloud", max_retries=2)
+    with pytest.raises(TimeoutError):
+        client.acemusic.upload_asset(type="midi", url="https://example.com/song.mid")
+    assert route.call_count == 1

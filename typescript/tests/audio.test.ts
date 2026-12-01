@@ -57,6 +57,13 @@ describe('Audio resource', () => {
     data: { id: '33333333-3333-4333-8333-333333333333', available: true },
   };
 
+  it.each([true, false])('preserves persona availability=%s', async (available) => {
+    const body = { ...availability, data: { ...availability.data, available } };
+    const request = jest.fn().mockResolvedValue(body);
+    expect(await new Suno({ request } as any).availability({ personaId: body.data.id })).toEqual(body);
+    expect(request).toHaveBeenCalledWith('POST', '/suno/availability', { json: { persona_id: body.data.id } });
+  });
+
   it('returns Suno availability directly without polling', async () => {
     const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(
       new Response(JSON.stringify(availability), { status: 200 })

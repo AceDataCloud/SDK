@@ -1,0 +1,31 @@
+{
+  "url": "/acemusic/assets",
+  "method": "POST",
+  "type": "json",
+  "body": {
+    "action": "retrieve",
+    "id": "{{parameters.id}}"
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "response.body.request",
+      "response.body.items"
+    ]
+  },
+  "response": {
+    "valid": {
+      "condition": "{{body.success === true && body.data.id === parameters.id}}",
+      "message": "Asset lookup failed.",
+      "type": "RuntimeError"
+    },
+    "output": {
+      "id": "{{body.data.id}}",
+      "type": "{{body.data.type}}",
+      "name": "{{body.data.name}}",
+      "status": "{{body.data.status}}",
+      "expires_at": "{{body.data.expires_at}}",
+      "duration_seconds": "{{body.data.duration_seconds}}"
+    }
+  }
+}

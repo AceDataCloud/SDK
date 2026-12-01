@@ -38,6 +38,40 @@ export interface MinimaxGenerateOptions {
   [key: string]: unknown;
 }
 
+export interface MinimaxPromptEnhancementOptions {
+  model: "MiniMax-H3";
+  content: Array<Record<string, unknown>>;
+  duration: number;
+  ratio?: "adaptive" | "21:9" | "16:9" | "4:3" | "1:1" | "3:4" | "9:16";
+  /** Submit asynchronously and poll. Defaults to true. */
+  async?: boolean;
+  /** Wait for completion before returning the handle. */
+  wait?: boolean;
+  pollInterval?: number;
+  maxWait?: number;
+  callbackUrl?: string;
+  /** Any parameter added upstream before the SDK is regenerated. */
+  [key: string]: unknown;
+}
+
+export interface MinimaxRegenerateOptions {
+  model: "MiniMax-H3";
+  resolution: "2K";
+  /** Minimax Regeneration Source Task Id */
+  sourceTaskId?: string;
+  aigcWatermark?: boolean;
+  content?: Array<Record<string, unknown>>;
+  /** Submit asynchronously and poll. Defaults to true. */
+  async?: boolean;
+  /** Wait for completion before returning the handle. */
+  wait?: boolean;
+  pollInterval?: number;
+  maxWait?: number;
+  callbackUrl?: string;
+  /** Any parameter added upstream before the SDK is regenerated. */
+  [key: string]: unknown;
+}
+
 /** minimax client. */
 export class Minimax {
   constructor(private transport: Transport) {}
@@ -58,6 +92,51 @@ export class Minimax {
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
     body.async = options.async ?? true;
     const result = (await this.transport.request('POST', "/minimax/videos", { json: body })) as Record<string, unknown>;
+    const handle = new TaskHandle(taskId(result), "/minimax/tasks", this.transport, result);
+    if (options.wait) {
+      await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });
+    }
+    return handle;
+  }
+
+  /** Minimax Prompt Summary */
+  async prompt_enhancement(options: MinimaxPromptEnhancementOptions): Promise<TaskHandle> {
+    const body: Record<string, unknown> = {};
+    body["model"] = options.model;
+    body["content"] = options.content;
+    body["duration"] = options.duration;
+    if (options.ratio !== undefined) body["ratio"] = options.ratio;
+    for (const [key, value] of Object.entries(options)) {
+      if (!["async", "callbackUrl", "content", "duration", "maxWait", "model", "pollInterval", "ratio", "wait"].includes(key) && value !== undefined) {
+        body[key] = value;
+      }
+    }
+    if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
+    body.async = options.async ?? true;
+    const result = (await this.transport.request('POST', "/minimax/prompt-enhancement", { json: body })) as Record<string, unknown>;
+    const handle = new TaskHandle(taskId(result), "/minimax/tasks", this.transport, result);
+    if (options.wait) {
+      await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });
+    }
+    return handle;
+  }
+
+  /** Minimax Regeneration Summary */
+  async regenerate(options: MinimaxRegenerateOptions): Promise<TaskHandle> {
+    const body: Record<string, unknown> = {};
+    body["model"] = options.model;
+    body["resolution"] = options.resolution;
+    if (options.sourceTaskId !== undefined) body["source_task_id"] = options.sourceTaskId;
+    body["aigc_watermark"] = options.aigcWatermark ?? false;
+    if (options.content !== undefined) body["content"] = options.content;
+    for (const [key, value] of Object.entries(options)) {
+      if (!["aigcWatermark", "async", "callbackUrl", "content", "maxWait", "model", "pollInterval", "resolution", "sourceTaskId", "wait"].includes(key) && value !== undefined) {
+        body[key] = value;
+      }
+    }
+    if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
+    body.async = options.async ?? true;
+    const result = (await this.transport.request('POST', "/minimax/regenerate", { json: body })) as Record<string, unknown>;
     const handle = new TaskHandle(taskId(result), "/minimax/tasks", this.transport, result);
     if (options.wait) {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });

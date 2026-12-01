@@ -1,0 +1,35 @@
+[
+  {
+    "name": "prompt",
+    "label": "Description",
+    "type": "text",
+    "required": true,
+    "validate": {
+      "pattern": "\\S"
+    }
+  },
+  {
+    "name": "model",
+    "label": "Seedream model",
+    "type": "select",
+    "options": [
+      {
+        "label": "Seedream 5.0 Pro",
+        "value": "doubao-seedream-5-0-pro-260628"
+      },
+      {
+        "label": "Seedream 5.0 Lite",
+        "value": "doubao-seedream-5-0-lite-260128"
+      },
+      {
+        "label": "Seedream 4.0",
+        "value": "doubao-seedream-4-0-250828"
+      },
+      {
+        "label": "Seedream 4.5",
+        "value": "doubao-seedream-4-5-251128"
+      }
+    ],
+    "required": true
+  }
+]

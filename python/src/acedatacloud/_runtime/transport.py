@@ -79,7 +79,10 @@ def _map_error(status_code: int, body: dict[str, Any]) -> APIError:
     )
 
 
-def _should_retry(status_code: int) -> bool:
+def _should_retry(status_code: int, path: str, body: dict[str, Any]) -> bool:
+    if path.startswith("/suno/"):
+        error = body.get("error")
+        return isinstance(error, dict) and error.get("retryable") is True
     return status_code in _RETRY_STATUS_CODES
 
 
@@ -87,6 +90,20 @@ def _backoff_delay(attempt: int) -> float:
     base = min(2**attempt, 8)
     jitter = random.random() * 0.5  # noqa: S311
     return base + jitter
+
+
+_TRIPO_SUBMISSIONS = {"/tripo/generations", "/tripo/models", "/tripo/animations"}
+
+
+def _request_base(base: str, path: str, headers: dict[str, str]) -> str:
+    # Tripo and ACE Music accept application tokens on the API gateway.
+    if (
+        base == "https://x402.acedata.cloud"
+        and path.startswith(("/tripo/", "/acemusic/"))
+        and headers.get("authorization")
+    ):
+        return "https://api.acedata.cloud"
+    return base
 
 
 class SyncTransport:
@@ -134,14 +151,28 @@ class SyncTransport:
         path: str,
         *,
         json: dict[str, Any] | None = None,
+        files: list[tuple[str, tuple[str, bytes]]] | None = None,
+        data: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
         platform: bool = False,
         timeout: float | None = None,
         extra_headers: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         base = self._platform_base_url if platform else self._base_url
-        url = f"{base}{path}"
         headers = {**self._headers, **(extra_headers or {})}
+        payload: dict[str, Any] = {"json": json}
+        if files is not None:
+            headers = {key: value for key, value in headers.items() if key.lower() != "content-type"}
+            payload = {"files": files, "data": data}
+        url = f"{_request_base(base, path, headers) if not platform else base}{path}"
+        asset_upload = path == "/acemusic/assets" and (json or {}).get("action") != "retrieve"
+        may_retry = (
+            not asset_upload
+            and path not in {"/acemusic/audios", "/acemusic/lyrics"}
+            and (
+                path not in _TRIPO_SUBMISSIONS or any(k.lower() == "idempotency-key" and v for k, v in headers.items())
+            )
+        )
         extra_auth_headers: dict[str, str] = {}
         payment_attempted = False
 
@@ -151,7 +182,7 @@ class SyncTransport:
                 resp = self._client.request(
                     method,
                     url,
-                    json=json,
+                    **payload,
                     params=params,
                     headers={**headers, **extra_auth_headers},
                     timeout=timeout or self._timeout,
@@ -164,7 +195,8 @@ class SyncTransport:
                 )
                 if (
                     not payment_attempted
-                    and path not in {"/acemusic/audios", "/acemusic/lyrics"}
+                    and may_retry
+                    and not path.startswith("/suno/")
                     and attempt < self._max_retries
                 ):
                     time.sleep(_backoff_delay(attempt))
@@ -174,7 +206,8 @@ class SyncTransport:
             except httpx.TransportError as exc:
                 if (
                     not payment_attempted
-                    and path not in {"/acemusic/audios", "/acemusic/lyrics"}
+                    and may_retry
+                    and not path.startswith("/suno/")
                     and attempt < self._max_retries
                 ):
                     time.sleep(_backoff_delay(attempt))
@@ -206,8 +239,8 @@ class SyncTransport:
 
                 if (
                     not payment_attempted
-                    and path not in {"/acemusic/audios", "/acemusic/lyrics"}
-                    and _should_retry(resp.status_code)
+                    and may_retry
+                    and _should_retry(resp.status_code, path, body)
                     and attempt < self._max_retries
                 ):
                     time.sleep(_backoff_delay(attempt))
@@ -358,6 +391,8 @@ class AsyncTransport:
         path: str,
         *,
         json: dict[str, Any] | None = None,
+        files: list[tuple[str, tuple[str, bytes]]] | None = None,
+        data: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
         platform: bool = False,
         timeout: float | None = None,
@@ -366,8 +401,20 @@ class AsyncTransport:
         import asyncio
 
         base = self._platform_base_url if platform else self._base_url
-        url = f"{base}{path}"
         headers = {**self._headers, **(extra_headers or {})}
+        payload: dict[str, Any] = {"json": json}
+        if files is not None:
+            headers = {key: value for key, value in headers.items() if key.lower() != "content-type"}
+            payload = {"files": files, "data": data}
+        url = f"{_request_base(base, path, headers) if not platform else base}{path}"
+        asset_upload = path == "/acemusic/assets" and (json or {}).get("action") != "retrieve"
+        may_retry = (
+            not asset_upload
+            and path not in {"/acemusic/audios", "/acemusic/lyrics"}
+            and (
+                path not in _TRIPO_SUBMISSIONS or any(k.lower() == "idempotency-key" and v for k, v in headers.items())
+            )
+        )
         extra_auth_headers: dict[str, str] = {}
         payment_attempted = False
 
@@ -377,7 +424,7 @@ class AsyncTransport:
                 resp = await self._client.request(
                     method,
                     url,
-                    json=json,
+                    **payload,
                     params=params,
                     headers={**headers, **extra_auth_headers},
                     timeout=timeout or self._timeout,
@@ -390,7 +437,8 @@ class AsyncTransport:
                 )
                 if (
                     not payment_attempted
-                    and path not in {"/acemusic/audios", "/acemusic/lyrics"}
+                    and may_retry
+                    and not path.startswith("/suno/")
                     and attempt < self._max_retries
                 ):
                     await asyncio.sleep(_backoff_delay(attempt))
@@ -400,7 +448,8 @@ class AsyncTransport:
             except httpx.TransportError as exc:
                 if (
                     not payment_attempted
-                    and path not in {"/acemusic/audios", "/acemusic/lyrics"}
+                    and may_retry
+                    and not path.startswith("/suno/")
                     and attempt < self._max_retries
                 ):
                     await asyncio.sleep(_backoff_delay(attempt))
@@ -434,8 +483,8 @@ class AsyncTransport:
 
                 if (
                     not payment_attempted
-                    and path not in {"/acemusic/audios", "/acemusic/lyrics"}
-                    and _should_retry(resp.status_code)
+                    and may_retry
+                    and _should_retry(resp.status_code, path, body)
                     and attempt < self._max_retries
                 ):
                     await asyncio.sleep(_backoff_delay(attempt))

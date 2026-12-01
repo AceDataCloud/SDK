@@ -89,6 +89,7 @@ type requestOpts struct {
 	Method       string
 	Path         string
 	Body         any
+	RawBody      []byte
 	Query        url.Values
 	Platform     bool
 	ExtraHeaders map[string]string
@@ -101,19 +102,21 @@ func backoff(attempt int) time.Duration {
 	return time.Duration((base + jitter) * float64(time.Second))
 }
 
-// do executes a JSON request and parses a JSON map response.
+// do executes an API request and parses a JSON map response.
 func (t *transport) do(ctx context.Context, r requestOpts) (map[string]any, error) {
 	base := t.opts.baseURL
 	if r.Platform {
 		base = t.opts.platformURL
+	} else if base == defaultAPIBase && (strings.HasPrefix(r.Path, "/tripo/") || strings.HasPrefix(r.Path, "/acemusic/")) && t.headers["Authorization"] != "" {
+		base = "https://api.acedata.cloud"
 	}
 	fullURL := base + r.Path
 	if len(r.Query) > 0 {
 		fullURL += "?" + r.Query.Encode()
 	}
 
-	var bodyBytes []byte
-	if r.Body != nil {
+	bodyBytes := r.RawBody
+	if bodyBytes == nil && r.Body != nil {
 		var err error
 		bodyBytes, err = json.Marshal(r.Body)
 		if err != nil {
@@ -125,7 +128,10 @@ func (t *transport) do(ctx context.Context, r requestOpts) (map[string]any, erro
 	paymentAttempted := false
 
 	maxRetries := t.opts.maxRetries
-	if r.Path == "/acemusic/audios" || r.Path == "/acemusic/lyrics" {
+	tripoSubmission := r.Path == "/tripo/generations" || r.Path == "/tripo/models" || r.Path == "/tripo/animations"
+	body, _ := r.Body.(map[string]any)
+	assetUpload := r.Path == "/acemusic/assets" && body["action"] != "retrieve"
+	if assetUpload || r.Path == "/acemusic/audios" || r.Path == "/acemusic/lyrics" || (tripoSubmission && r.ExtraHeaders["Idempotency-Key"] == "") {
 		maxRetries = 0
 	}
 	var lastErr error
@@ -150,7 +156,7 @@ func (t *transport) do(ctx context.Context, r requestOpts) (map[string]any, erro
 				return nil, &TimeoutError{&APIError{Message: err.Error(), ErrCode: "timeout"}}
 			}
 			lastErr = &TransportError{&APIError{Message: err.Error()}}
-			if attempt < maxRetries {
+			if !strings.HasPrefix(r.Path, "/suno/") && attempt < maxRetries {
 				time.Sleep(backoff(attempt))
 				continue
 			}
@@ -183,7 +189,12 @@ func (t *transport) do(ctx context.Context, r requestOpts) (map[string]any, erro
 			if err := json.Unmarshal(respBody, &parsed); err != nil {
 				parsed = map[string]any{"error": map[string]any{"code": "unknown", "message": string(respBody)}}
 			}
-			if retryStatus[resp.StatusCode] && attempt < maxRetries {
+			retryable := retryStatus[resp.StatusCode]
+			if strings.HasPrefix(r.Path, "/suno/") {
+				errorData, _ := parsed["error"].(map[string]any)
+				retryable = !paymentAttempted && errorData["retryable"] == true
+			}
+			if retryable && attempt < maxRetries {
 				time.Sleep(backoff(attempt))
 				continue
 			}
@@ -325,4 +336,36 @@ func (t *transport) stream(ctx context.Context, path string, body any) (<-chan [
 	}()
 
 	return out, errCh
+}
+
+// streamJSON decodes SSE data and forwards transport, decoding, and cancellation errors.
+func (t *transport) streamJSON(ctx context.Context, path string, body any) (<-chan map[string]any, <-chan error) {
+	ctx, cancel := context.WithCancel(ctx)
+	raw, transportErrors := t.stream(ctx, path, body)
+	events := make(chan map[string]any)
+	errors := make(chan error, 1)
+	go func() {
+		defer close(events)
+		defer close(errors)
+		defer cancel()
+		for data := range raw {
+			var event map[string]any
+			if err := json.Unmarshal(data, &event); err != nil {
+				errors <- err
+				return
+			}
+			select {
+			case events <- event:
+			case <-ctx.Done():
+				errors <- ctx.Err()
+				return
+			}
+		}
+		if err := <-transportErrors; err != nil {
+			errors <- err
+		} else if err := ctx.Err(); err != nil {
+			errors <- err
+		}
+	}()
+	return events, errors
 }

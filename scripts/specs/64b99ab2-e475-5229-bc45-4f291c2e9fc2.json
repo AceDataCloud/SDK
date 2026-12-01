@@ -1,0 +1,541 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ACE Music Assets API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.acedata.cloud"
+    }
+  ],
+  "paths": {
+    "/acemusic/assets": {
+      "post": {
+        "operationId": "acemusic_assets",
+        "summary": "Import and retrieve ACE Music reference assets",
+        "description": "Import a MIDI, image or video reference from HTTPS for use in idea generation. Availability is enabled by asset type. Import is a paid operation when an available asset is delivered. Reading an asset by ID or listing owned assets is free and requires authentication.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "tags": [
+          "ACE Music"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "upload",
+                      "retrieve"
+                    ],
+                    "description": "Import a source or read owned asset metadata."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "midi",
+                      "image",
+                      "video"
+                    ],
+                    "description": "Reference type. Imports accept standard MIDI, PNG/JPEG/WebP images, or MP4 video up to 60 seconds. Each type is enabled independently."
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "minLength": 1,
+                    "maxLength": 20000,
+                    "pattern": "^https://",
+                    "description": "A publicly downloadable HTTPS source URL. Local files can first be uploaded to the platform file service."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000,
+                    "description": "Optional asset display name."
+                  },
+                  "async": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Return a persistent task ID; query /acemusic/tasks for the result."
+                  },
+                  "callback_url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Optional HTTPS callback for the final result. Implies asynchronous execution.",
+                    "maxLength": 20000,
+                    "minLength": 1
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "The platform asset ID from a successful import owned by this caller."
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 1,
+                    "maximum": 10001
+                  },
+                  "page_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 20
+                  }
+                },
+                "oneOf": [
+                  {
+                    "properties": {
+                      "action": {
+                        "enum": [
+                          "upload"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "url"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "id"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "page"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "page_size"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "properties": {
+                      "action": {
+                        "enum": [
+                          "retrieve"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "type"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "url"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "name"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "async"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "callback_url"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "page"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "page_size"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "properties": {
+                      "action": {
+                        "enum": [
+                          "retrieve"
+                        ]
+                      }
+                    },
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "url"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "name"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "async"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "callback_url"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "id"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "description": "A page offset cannot exceed 10000 entries. Import sources must fit within 32 MiB."
+              },
+              "example": {
+                "action": "retrieve",
+                "page": 1,
+                "page_size": 20
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synchronous upload delivery, an owned asset, or a paginated list of owned assets.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "success",
+                        "task_id",
+                        "status",
+                        "data"
+                      ],
+                      "properties": {
+                        "success": {
+                          "type": "boolean"
+                        },
+                        "task_id": {
+                          "type": "string"
+                        },
+                        "trace_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "succeeded",
+                            "failed"
+                          ]
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/AceMusicAsset"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "success",
+                        "data"
+                      ],
+                      "properties": {
+                        "success": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "data": {
+                          "$ref": "#/components/schemas/AceMusicAsset"
+                        }
+                      },
+                      "not": {
+                        "required": [
+                          "task_id"
+                        ]
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "items",
+                        "count"
+                      ],
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/AceMusicAsset"
+                          }
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid asset type, source, ID, pagination, or combination of request fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient balance for a paid operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Access denied or content rejected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The asset was not found or is not accessible to this caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Idempotency key reused with a different request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Service failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Durable task accepted. Save task_id and query the original task; this is not a completed result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "task_id"
+                  ],
+                  "properties": {
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "trace_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The selected reference type is currently unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The input exceeds the supported size limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Source bytes do not match a supported format for the requested asset type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "AceMusicAsset": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "name",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The platform asset ID from a successful import owned by this caller."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "midi",
+              "image",
+              "video"
+            ],
+            "description": "Reference asset type. It must match the imported asset."
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "expired"
+            ]
+          },
+          "expires_at": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Unix time in seconds when known."
+          },
+          "duration_seconds": {
+            "type": "number",
+            "exclusiveMinimum": true,
+            "minimum": 0,
+            "description": "Verified input video duration in seconds when available."
+          }
+        }
+      },
+      "AceMusicError": {
+        "type": "object",
+        "required": [
+          "success",
+          "error"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "trace_id": {
+            "type": "string"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -30,13 +30,15 @@ def _options_interface(svc: Service, ep) -> tuple[str, str]:
         doc = f"  /** {p.description} */\n" if p.description else ""
         lines.append(f"{doc}  {camel(p.name)}{optional}: {p.ts_type()};")
     if ep.pollable:
-        lines.append("  /** Submit asynchronously and poll. Defaults to true. */")
+        default_note = "The API default applies when omitted." if ep.async_default is None else f"Defaults to {json.dumps(ep.async_default)}."
+        lines.append(f"  /** Submit asynchronously and poll. {default_note} */")
         lines.append("  async?: boolean;")
         lines.append("  /** Wait for completion before returning the handle. */")
         lines.append("  wait?: boolean;")
         lines.append("  pollInterval?: number;")
         lines.append("  maxWait?: number;")
-    lines.append("  callbackUrl?: string;")
+    if ep.accepts_callback:
+        lines.append("  callbackUrl?: string;")
     lines.append("  /** Any parameter added upstream before the SDK is regenerated. */")
     lines.append("  [key: string]: unknown;")
     lines.append("}")
@@ -70,7 +72,10 @@ def _body(ep, indent: str = "    ") -> list[str]:
             out.append(f'{indent}if ((body["{p.name}"] as string[]).length !== 1) {{')
             out.append(f'{indent}  throw new Error("{p.name} must contain exactly one item");')
             out.append(f"{indent}}}")
-    out.append(f"{indent}if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;")
+    if ep.fixed_action:
+        out.append(f'{indent}body.action = {json.dumps(ep.fixed_action)};')
+    if ep.accepts_callback:
+        out.append(f"{indent}if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;")
     return out
 
 
@@ -82,10 +87,18 @@ def _method(svc: Service, ep) -> str:
     lines = [f"  /** {doc} */"]
     required_any = any(p.required for p in ep.callable_params)
     arg = f"options: {options_name}" if required_any else f"options: {options_name} = {{}}"
+    method = camel(ep.method) if ep.fixed_action is not None else ep.method
+    result_type = ep.result_type or "Record<string, unknown>"
     if ep.pollable:
-        lines.append(f"  async {ep.method}({arg}): Promise<TaskHandle> {{")
+        lines.append(f"  async {method}({arg}): Promise<TaskHandle> {{")
     else:
-        lines.append(f"  async {ep.method}({arg}): Promise<Record<string, unknown>> {{")
+        lines.append(f"  async {method}({arg}): Promise<{result_type}> {{")
+    if ep.requires_idempotency_key:
+        lines.extend([
+            "    if (typeof options?.idempotencyKey !== 'string' || !options.idempotencyKey.trim()) {",
+            '      throw new Error("Idempotency-Key must be supplied for this operation");',
+            "    }",
+        ])
     lines.extend(_body(ep))
     header_entries = ", ".join(
         f"{json.dumps(p.name)}: options.{camel(p.name)}" for p in ep.header_params
@@ -100,7 +113,10 @@ def _method(svc: Service, ep) -> str:
         headers = ""
 
     if ep.pollable:
-        lines.append("    body.async = options.async ?? true;")
+        if ep.async_default is None:
+            lines.append("    if (options.async !== undefined) body.async = options.async;")
+        else:
+            lines.append(f"    body.async = options.async ?? {json.dumps(ep.async_default)};")
         lines.append(
             f"    const result = (await this.transport.request('POST', {json.dumps(ep.path)}, {{ json: body{headers} }})) as Record<string, unknown>;"
         )
@@ -115,7 +131,7 @@ def _method(svc: Service, ep) -> str:
         lines.append("    return handle;")
     else:
         lines.append(
-            f"    return (await this.transport.request('POST', {json.dumps(ep.path)}, {{ json: body{headers} }})) as Record<string, unknown>;"
+            f"    return (await this.transport.request('POST', {json.dumps(ep.path)}, {{ json: body{headers} }})) as {result_type};"
         )
     lines.append("  }")
     return "\n".join(lines)
@@ -125,6 +141,8 @@ def render(svc: Service) -> str:
     pollable = any(ep.pollable for ep in svc.endpoints)
     task_import = "import { TaskHandle } from '../../runtime/tasks';\n" if pollable else ""
     out = [HEADER.format(title=f"{svc.class_name} ({svc.alias})", task_import=task_import)]
+    if any(ep.result_type for ep in svc.endpoints):
+        out.append("import type { AcemusicAssetList, AcemusicAssetResult } from '../acemusic-assets';")
     out.append("")
     if pollable:
         out.append("function taskId(result: Record<string, unknown>): string {")

@@ -42,5 +42,15 @@
     "spec": {
       "type": "text"
     }
+  },
+  {
+    "name": "asset_id",
+    "label": "Delivered asset ID",
+    "type": "text"
+  },
+  {
+    "name": "asset_type",
+    "label": "Delivered asset type",
+    "type": "text"
   }
 ]

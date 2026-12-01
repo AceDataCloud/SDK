@@ -1,0 +1,1148 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Suno Projects Title",
+    "version": "1.0.0",
+    "description": "Suno Projects Description"
+  },
+  "servers": [
+    {
+      "url": "https://api.acedata.cloud",
+      "description": "Suno Projects Server"
+    }
+  ],
+  "paths": {
+    "/suno/projects": {
+      "post": {
+        "operationId": "manageSunoProjects",
+        "summary": "Suno Projects Summary",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Suno Projects Idempotency Key"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateProjectRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RetrieveProjectRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SaveProjectRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/UploadProjectAudioRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AddTrackRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GenerateTrackRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReplaceSectionRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CommitCandidateRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RemoveTrackRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RenderProjectRequest"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "action"
+                }
+              },
+              "examples": {
+                "create": {
+                  "summary": "创建工程",
+                  "value": {
+                    "action": "create",
+                    "title": "Suno Projects Documentation Verification 2026-10-09"
+                  }
+                },
+                "retrieve": {
+                  "summary": "读取工程",
+                  "value": {
+                    "action": "retrieve",
+                    "id": "af0e104a-2a4c-40e0-9c70-7614566824a6"
+                  }
+                },
+                "save": {
+                  "summary": "首次保存",
+                  "value": {
+                    "action": "save",
+                    "id": "af0e104a-2a4c-40e0-9c70-7614566824a6",
+                    "title": "Suno Projects Documentation Verification 2026-10-09",
+                    "state": {
+                      "tracks": [],
+                      "timing": {
+                        "bps": 2
+                      }
+                    }
+                  }
+                },
+                "upload": {
+                  "summary": "上传素材",
+                  "value": {
+                    "action": "upload",
+                    "id": "af0e104a-2a4c-40e0-9c70-7614566824a6",
+                    "version_id": "8f0c62fb-304f-420e-9707-426e8b64b5e3",
+                    "audio_url": "https://cdn.acedata.cloud/suno_demo.mp3",
+                    "async": true
+                  }
+                },
+                "add_track": {
+                  "summary": "添加轨道",
+                  "value": {
+                    "action": "add_track",
+                    "id": "af0e104a-2a4c-40e0-9c70-7614566824a6",
+                    "version_id": "8f0c62fb-304f-420e-9707-426e8b64b5e3",
+                    "audio_id": "b21be571-bfe4-47c1-b59c-2abc55c6f9c3",
+                    "name": "Source demo",
+                    "start_beats": 0
+                  }
+                },
+                "render": {
+                  "summary": "导出混音",
+                  "value": {
+                    "action": "render",
+                    "id": "af0e104a-2a4c-40e0-9c70-7614566824a6",
+                    "version_id": "cb0a82c9-aa5b-48cc-9395-0528675fc18d",
+                    "title": "Suno Projects Docs Source Mix",
+                    "lyrics": "[Instrumental]",
+                    "async": true
+                  }
+                },
+                "generate_track": {
+                  "summary": "生成新音轨",
+                  "value": {
+                    "action": "generate_track",
+                    "id": "af0e104a-2a4c-40e0-9c70-7614566824a6",
+                    "version_id": "cb0a82c9-aa5b-48cc-9395-0528675fc18d",
+                    "source_audio_id": "b21be571-bfe4-47c1-b59c-2abc55c6f9c3",
+                    "render_audio_id": "41038732-4dc4-40bf-b00d-2728d99bc26e",
+                    "model": "chirp-v6",
+                    "start_seconds": 12,
+                    "end_seconds": 20,
+                    "stem_control_tags": "add Piano",
+                    "title": "Documentation Piano Take",
+                    "tags": "gentle piano, instrumental",
+                    "async": true
+                  }
+                },
+                "replace_section": {
+                  "summary": "替换区间",
+                  "value": {
+                    "action": "replace_section",
+                    "id": "af0e104a-2a4c-40e0-9c70-7614566824a6",
+                    "version_id": "1ff01ada-e26b-444e-a618-a91f76754360",
+                    "source_audio_id": "b21be571-bfe4-47c1-b59c-2abc55c6f9c3",
+                    "model": "chirp-v6",
+                    "title": "Documentation Verse Edit",
+                    "tags": "dreamy Chinese pop",
+                    "prompt": "[Verse 1]\n晨光洒在海边\n浪花笑得灿烂\n你和我在沙滩\n钟表停止转动\n冰淇淋在融化\n手牵手去散步\n[Chorus]\n风儿轻轻吹过\n心跳不停鼓\n夏天夏天\n时间停在这一天\n笑声回荡\n微蓝天空在身旁",
+                    "replacement_lyrics": "我们走在海边\n微风吹过晴天",
+                    "start_seconds": 12,
+                    "end_seconds": 20,
+                    "async": true
+                  }
+                },
+                "commit_candidate": {
+                  "summary": "提交候选",
+                  "value": {
+                    "action": "commit_candidate",
+                    "id": "af0e104a-2a4c-40e0-9c70-7614566824a6",
+                    "version_id": "cb0a82c9-aa5b-48cc-9395-0528675fc18d",
+                    "operation_id": "66a7356f-3b2a-4472-bdfd-f7b973380644",
+                    "candidate_id": "1a4788a8-6f04-47d7-9698-4199b585b9a8",
+                    "track_id": "bdec15b5-ce96-43fa-b681-26298e013b06",
+                    "async": true
+                  }
+                },
+                "remove_track": {
+                  "summary": "删除轨道",
+                  "value": {
+                    "action": "remove_track",
+                    "id": "af0e104a-2a4c-40e0-9c70-7614566824a6",
+                    "version_id": "1ff01ada-e26b-444e-a618-a91f76754360",
+                    "track_id": "bdec15b5-ce96-43fa-b681-26298e013b06"
+                  }
+                }
+              }
+            }
+          },
+          "description": "Suno Projects Examples Notice"
+        },
+        "responses": {
+          "200": {
+            "description": "Suno Projects Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ProjectResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AsyncTaskAccepted"
+                    }
+                  ]
+                },
+                "examples": {
+                  "create": {
+                    "summary": "创建工程",
+                    "value": {
+                      "success": true,
+                      "trace_id": "42408a82-988b-4127-ba68-9b89348a7c56",
+                      "data": {
+                        "id": "af0e104a-2a4c-40e0-9c70-7614566824a6",
+                        "title": "Suno Projects Documentation Verification 2026-10-09",
+                        "state": {
+                          "tracks": [],
+                          "timing": {
+                            "bps": 2
+                          }
+                        },
+                        "archived": false,
+                        "created_at": "2026-10-09T15:06:20.939Z",
+                        "updated_at": "2026-10-09T15:06:20.939Z"
+                      },
+                      "started_at": 1791558380.541,
+                      "finished_at": 1791558381.486,
+                      "elapsed": 0.945
+                    }
+                  },
+                  "save": {
+                    "summary": "首次保存",
+                    "value": {
+                      "success": true,
+                      "task_id": "ab172b47-4d89-404b-a10e-71f67c36ccba",
+                      "trace_id": "fc7b2e43-7a7a-4276-8671-27008a1153ea",
+                      "data": {
+                        "id": "af0e104a-2a4c-40e0-9c70-7614566824a6",
+                        "title": "Suno Projects Documentation Verification 2026-10-09",
+                        "version_id": "8f0c62fb-304f-420e-9707-426e8b64b5e3",
+                        "state": {
+                          "timing": {
+                            "bps": 2
+                          },
+                          "tracks": []
+                        },
+                        "archived": false,
+                        "created_at": "2026-10-09T15:06:20.939Z",
+                        "updated_at": "2026-10-09T15:07:29.623Z"
+                      },
+                      "started_at": 1791558449.419,
+                      "finished_at": 1791558450.123,
+                      "elapsed": 0.704
+                    }
+                  },
+                  "upload": {
+                    "summary": "上传素材：受理响应",
+                    "value": {
+                      "task_id": "3fe60d9c-cada-4aab-b1f4-8c0b28247243",
+                      "trace_id": "4a54cb56-befb-45da-8001-2a20cdb67d18"
+                    }
+                  },
+                  "add_track": {
+                    "summary": "添加轨道：受理响应",
+                    "value": {
+                      "task_id": "03f0f74f-c3ed-4d03-896b-74b2a366838b",
+                      "trace_id": "3442a5b2-7b16-4225-b8af-24eb872d0e07"
+                    }
+                  },
+                  "render": {
+                    "summary": "导出混音：受理响应",
+                    "value": {
+                      "task_id": "adc559fa-4a87-4a53-9336-28d4302a151b",
+                      "trace_id": "165fde93-f34b-4b0b-a7cd-0fba7d7ac154"
+                    }
+                  },
+                  "generate_track": {
+                    "summary": "生成新音轨：受理响应",
+                    "value": {
+                      "task_id": "66a7356f-3b2a-4472-bdfd-f7b973380644",
+                      "trace_id": "81a4cf70-d9f6-48b3-a889-b68e74d6307f"
+                    }
+                  },
+                  "replace_section": {
+                    "summary": "替换区间：受理响应",
+                    "value": {
+                      "task_id": "e742a2d5-35f1-4a43-b351-c6aa5a744c4c",
+                      "trace_id": "9f9c0bec-963d-417f-aaf2-0b7f89e0dcbc"
+                    }
+                  },
+                  "commit_candidate": {
+                    "summary": "提交候选：受理响应",
+                    "value": {
+                      "task_id": "3291bd86-d524-4720-9b6e-655efa600e3d",
+                      "trace_id": "1bfee6c0-e936-4147-8a75-a903173d13d6"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Suno Projects Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Suno Projects Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Suno Projects Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Suno Projects Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Suno Projects Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Suno Projects Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Suno Projects Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Suno Projects Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Suno Projects Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Suno Projects Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "CreateProjectRequest": {
+        "type": "object",
+        "required": [
+          "action",
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create"
+            ],
+            "description": "Suno Projects Param Action"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Suno Projects Param Create Title"
+          }
+        }
+      },
+      "RetrieveProjectRequest": {
+        "type": "object",
+        "required": [
+          "action",
+          "id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "retrieve"
+            ],
+            "description": "Suno Projects Param Action"
+          },
+          "id": {
+            "type": "string",
+            "description": "Suno Projects Param Id"
+          }
+        }
+      },
+      "SaveProjectRequest": {
+        "type": "object",
+        "required": [
+          "action",
+          "id",
+          "state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "save"
+            ],
+            "description": "Suno Projects Param Action"
+          },
+          "id": {
+            "type": "string",
+            "description": "Suno Projects Param Id"
+          },
+          "version_id": {
+            "type": "string",
+            "description": "Suno Projects Initial Save"
+          },
+          "title": {
+            "type": "string",
+            "description": "Suno Projects Param Save Title"
+          },
+          "state": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Suno Projects Param State"
+          }
+        }
+      },
+      "UploadProjectAudioRequest": {
+        "type": "object",
+        "required": [
+          "action",
+          "id",
+          "version_id",
+          "audio_url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "upload"
+            ],
+            "description": "Suno Projects Param Action"
+          },
+          "id": {
+            "type": "string",
+            "description": "Suno Projects Param Id"
+          },
+          "version_id": {
+            "type": "string",
+            "description": "Suno Projects Param Version Id"
+          },
+          "audio_url": {
+            "type": "string",
+            "pattern": "^https://",
+            "description": "Suno Projects Param Audio Url"
+          },
+          "async": {
+            "type": "boolean",
+            "default": true,
+            "description": "Suno Projects Param Async"
+          },
+          "callback_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Suno Projects Param Callback Url"
+          }
+        }
+      },
+      "AddTrackRequest": {
+        "type": "object",
+        "required": [
+          "action",
+          "id",
+          "version_id",
+          "audio_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add_track"
+            ],
+            "description": "Suno Projects Param Action"
+          },
+          "id": {
+            "type": "string",
+            "description": "Suno Projects Param Id"
+          },
+          "version_id": {
+            "type": "string",
+            "description": "Suno Projects Param Version Id"
+          },
+          "audio_id": {
+            "type": "string",
+            "description": "Suno Projects Param Audio Id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Suno Projects Param Track Name"
+          },
+          "start_beats": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Suno Projects Param Add Start Beats"
+          },
+          "end_beats": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Suno Projects Param Add End Beats"
+          },
+          "gain": {
+            "type": "number",
+            "description": "Suno Projects Param Gain",
+            "minimum": 0,
+            "default": 1
+          },
+          "title": {
+            "type": "string",
+            "description": "Suno Projects Param Add Title"
+          },
+          "color": {
+            "type": "string",
+            "description": "Suno Projects Param Color",
+            "example": "#7251F7"
+          },
+          "async": {
+            "type": "boolean",
+            "default": true,
+            "description": "Suno Projects Param Async"
+          },
+          "callback_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Suno Projects Param Callback Url"
+          }
+        }
+      },
+      "GenerateTrackRequest": {
+        "type": "object",
+        "required": [
+          "action",
+          "id",
+          "version_id",
+          "source_audio_id",
+          "render_audio_id",
+          "stem_control_tags",
+          "model",
+          "start_seconds",
+          "end_seconds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "generate_track"
+            ],
+            "description": "Suno Projects Param Action"
+          },
+          "id": {
+            "type": "string",
+            "description": "Suno Projects Param Id"
+          },
+          "version_id": {
+            "type": "string",
+            "description": "Suno Projects Param Version Id"
+          },
+          "source_audio_id": {
+            "type": "string",
+            "description": "Suno Projects Param Source Audio Id"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "chirp-v6",
+              "chirp-v6-wild",
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ],
+            "description": "Suno Projects Param Model",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "Suno Projects Param Candidate Title"
+          },
+          "tags": {
+            "type": "string",
+            "description": "Suno Projects Param Tags"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Suno Projects Param Generate Prompt"
+          },
+          "start_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Suno Projects Param Start Seconds"
+          },
+          "end_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "description": "Suno Projects Param End Seconds"
+          },
+          "async": {
+            "type": "boolean",
+            "default": true,
+            "description": "Suno Projects Param Async"
+          },
+          "callback_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Suno Projects Param Callback Url"
+          },
+          "render_audio_id": {
+            "type": "string",
+            "description": "Suno Projects Param Render Audio Id"
+          },
+          "stem_control_tags": {
+            "type": "string",
+            "description": "Suno Projects Param Stem Control Tags"
+          },
+          "negative_tags": {
+            "type": "string",
+            "description": "Suno Projects Param Negative Tags"
+          },
+          "instrumental": {
+            "type": "boolean",
+            "description": "Suno Projects Param Instrumental",
+            "default": true
+          },
+          "vocal_gender": {
+            "type": "string",
+            "description": "Suno Projects Param Vocal Gender",
+            "enum": [
+              "f",
+              "m",
+              "unspecified"
+            ],
+            "default": "unspecified"
+          }
+        }
+      },
+      "ReplaceSectionRequest": {
+        "type": "object",
+        "required": [
+          "action",
+          "id",
+          "version_id",
+          "source_audio_id",
+          "model",
+          "start_seconds",
+          "end_seconds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "replace_section"
+            ],
+            "description": "Suno Projects Param Action"
+          },
+          "id": {
+            "type": "string",
+            "description": "Suno Projects Param Id"
+          },
+          "version_id": {
+            "type": "string",
+            "description": "Suno Projects Param Version Id"
+          },
+          "source_audio_id": {
+            "type": "string",
+            "description": "Suno Projects Param Source Audio Id"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "chirp-v6",
+              "chirp-v6-wild",
+              "chirp-v6-mini",
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ],
+            "description": "Suno Projects Param Model",
+            "x-deprecated-enum": [
+              "chirp-v5-5",
+              "chirp-v5",
+              "chirp-v4-5-plus",
+              "chirp-v4-5",
+              "chirp-v4",
+              "chirp-v3-5",
+              "chirp-v3-0"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "Suno Projects Param Candidate Title"
+          },
+          "tags": {
+            "type": "string",
+            "description": "Suno Projects Param Tags"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Suno Projects Param Replace Prompt"
+          },
+          "start_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Suno Projects Param Start Seconds"
+          },
+          "end_seconds": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "description": "Suno Projects Param End Seconds"
+          },
+          "async": {
+            "type": "boolean",
+            "default": true,
+            "description": "Suno Projects Param Async"
+          },
+          "callback_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Suno Projects Param Callback Url"
+          },
+          "replacement_lyrics": {
+            "type": "string",
+            "description": "Suno Projects Param Replacement Lyrics"
+          },
+          "fixed": {
+            "type": "boolean",
+            "description": "Suno Projects Param Fixed"
+          },
+          "negative_tags": {
+            "type": "string",
+            "description": "Suno Projects Param Negative Tags"
+          }
+        }
+      },
+      "CommitCandidateRequest": {
+        "type": "object",
+        "required": [
+          "action",
+          "id",
+          "version_id",
+          "operation_id",
+          "candidate_id",
+          "track_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "commit_candidate"
+            ],
+            "description": "Suno Projects Param Action"
+          },
+          "id": {
+            "type": "string",
+            "description": "Suno Projects Param Id"
+          },
+          "version_id": {
+            "type": "string",
+            "description": "Suno Projects Param Version Id"
+          },
+          "operation_id": {
+            "type": "string",
+            "description": "Suno Projects Param Operation Id"
+          },
+          "candidate_id": {
+            "type": "string",
+            "description": "Suno Projects Param Candidate Id"
+          },
+          "track_id": {
+            "type": "string",
+            "description": "Suno Projects Candidate Placement"
+          },
+          "start_beats": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Suno Projects Param Commit Start Beats"
+          },
+          "end_beats": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Suno Projects Param Commit End Beats"
+          },
+          "async": {
+            "type": "boolean",
+            "default": true,
+            "description": "Suno Projects Param Async"
+          },
+          "callback_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Suno Projects Param Callback Url"
+          },
+          "name": {
+            "type": "string",
+            "description": "Suno Projects Param Clip Name"
+          },
+          "gain": {
+            "type": "number",
+            "description": "Suno Projects Param Gain",
+            "minimum": 0,
+            "default": 1
+          }
+        }
+      },
+      "RemoveTrackRequest": {
+        "type": "object",
+        "required": [
+          "action",
+          "id",
+          "version_id",
+          "track_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "remove_track"
+            ],
+            "description": "Suno Projects Param Action"
+          },
+          "id": {
+            "type": "string",
+            "description": "Suno Projects Param Id"
+          },
+          "version_id": {
+            "type": "string",
+            "description": "Suno Projects Param Version Id"
+          },
+          "track_id": {
+            "type": "string",
+            "description": "Suno Projects Param Remove Track Id"
+          }
+        }
+      },
+      "RenderProjectRequest": {
+        "type": "object",
+        "required": [
+          "action",
+          "id",
+          "version_id",
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "render"
+            ],
+            "description": "Suno Projects Param Action"
+          },
+          "id": {
+            "type": "string",
+            "description": "Suno Projects Param Id"
+          },
+          "version_id": {
+            "type": "string",
+            "description": "Suno Projects Param Version Id"
+          },
+          "title": {
+            "type": "string",
+            "description": "Suno Projects Param Render Title"
+          },
+          "lyrics": {
+            "type": "string",
+            "description": "Suno Projects Param Render Lyrics"
+          },
+          "tags": {
+            "type": "string",
+            "description": "Suno Projects Param Tags"
+          },
+          "start_beats": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Suno Projects Param Render Start Beats"
+          },
+          "end_beats": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Suno Projects Param Render End Beats"
+          },
+          "async": {
+            "type": "boolean",
+            "default": true,
+            "description": "Suno Projects Param Async"
+          },
+          "callback_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Suno Projects Param Callback Url"
+          }
+        }
+      },
+      "Project": {
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Suno Projects Response Public Id"
+          },
+          "title": {
+            "type": "string",
+            "description": "Suno Projects Response Project Title"
+          },
+          "version_id": {
+            "type": "string",
+            "description": "Suno Projects Response Project Version Id"
+          },
+          "state": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Suno Projects Response Project State"
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "Suno Projects Response Project Archived"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Suno Projects Response Project Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Suno Projects Response Project Updated At"
+          },
+          "committed_candidate_id": {
+            "type": "string",
+            "description": "Suno Projects Response Committed Candidate Id"
+          },
+          "removed_track_id": {
+            "type": "string",
+            "description": "Suno Projects Response Removed Track Id"
+          }
+        }
+      },
+      "ProjectResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "data"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Suno Projects Response Success"
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Suno Projects Response Trace Id"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Project",
+            "description": "Suno Projects Response Data"
+          },
+          "task_id": {
+            "type": "string",
+            "description": "Suno Projects Response Task Id"
+          },
+          "started_at": {
+            "type": "number",
+            "description": "Suno Projects Response Started At"
+          },
+          "finished_at": {
+            "type": "number",
+            "description": "Suno Projects Response Finished At"
+          },
+          "elapsed": {
+            "type": "number",
+            "description": "Suno Projects Response Elapsed"
+          }
+        }
+      },
+      "AsyncTaskAccepted": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "trace_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "Suno Projects Response Task Id"
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Suno Projects Response Trace Id"
+          },
+          "idempotent_replay": {
+            "type": "boolean",
+            "description": "Suno Projects Response Idempotent Replay"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "error"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Suno Projects Response Success"
+          },
+          "trace_id": {
+            "type": "string",
+            "description": "Suno Projects Response Trace Id"
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "additionalProperties": true,
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Suno Projects Response Error Code"
+              },
+              "message": {
+                "type": "string",
+                "description": "Suno Projects Response Error Message"
+              },
+              "retryable": {
+                "type": "boolean",
+                "description": "Suno Projects Response Error Retryable"
+              }
+            },
+            "description": "Suno Projects Response Error"
+          }
+        }
+      }
+    }
+  }
+}

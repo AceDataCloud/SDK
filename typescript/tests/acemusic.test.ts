@@ -14,6 +14,20 @@ describe('ACE Music', () => {
       headers:{'Idempotency-Key':'stable'},
     });
   });
+  it('returns a handle for imports and synchronous data for asset reads', async () => {
+    const request = jest.fn().mockResolvedValueOnce({task_id:'job'}).mockResolvedValueOnce({data:{id:'asset'}}).mockResolvedValueOnce({items:[],count:0}).mockResolvedValueOnce({task_id:'song'});
+    const provider = new Acemusic({request} as any);
+    expect((await provider.uploadAsset({type:'midi',url:'https://example.com/song.mid',idempotencyKey:'upload'})).id).toBe('job');
+    expect(await provider.getAsset({id:'asset'})).toEqual({data:{id:'asset'}});
+    expect(await provider.listAssets({type:'image',page:2,pageSize:10})).toEqual({items:[],count:0});
+    await provider.generate({assetId:'asset',assetType:'midi',prompt:'theme'});
+    expect(request.mock.calls.map((call) => call[2])).toEqual([
+      {json:{action:'upload',type:'midi',url:'https://example.com/song.mid',async:true},headers:{'Idempotency-Key':'upload'}},
+      {json:{action:'retrieve',id:'asset'}},
+      {json:{action:'retrieve',type:'image',page:2,page_size:10}},
+      {json:{action:'generate',asset_type:'midi',asset_id:'asset',prompt:'theme',async:true},headers:{}},
+    ]);
+  });
   it('keeps processing groups pending and treats partial failure as terminal', () => {
     const response={data:[{state:'succeeded',audio_url:'https://cdn.acedata.cloud/one.mp3'}]};
     expect(taskStatus({state:'processing',response})).toBe('');

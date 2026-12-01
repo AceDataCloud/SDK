@@ -1,0 +1,28 @@
+{
+  "url": "/acemusic/assets",
+  "method": "POST",
+  "type": "json",
+  "body": {
+    "action": "retrieve",
+    "page": "{{parameters.page}}",
+    "page_size": "{{parameters.page_size}}"
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "response.body.request",
+      "response.body.items"
+    ]
+  },
+  "response": {
+    "valid": {
+      "condition": "{{!body.error && body.count >= 0}}",
+      "message": "Unexpected ACE Music asset history.",
+      "type": "RuntimeError"
+    },
+    "output": {
+      "count": "{{body.count}}",
+      "items": "{{ifempty(body.items, emptyarray)}}"
+    }
+  }
+}

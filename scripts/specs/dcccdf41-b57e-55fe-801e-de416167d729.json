@@ -1,0 +1,373 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Minimax Video Regeneration",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.acedata.cloud"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/minimax/regenerate": {
+      "post": {
+        "summary": "Minimax Regeneration Summary",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/VideoRegenerationSourceTaskReq"
+                  },
+                  {
+                    "$ref": "#/components/schemas/VideoRegenerationBaseVideoReq"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Minimax Regeneration Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "task": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "type": "string",
+                          "enum": [
+                            "MiniMax-H3"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "queued",
+                            "running",
+                            "succeeded",
+                            "failed"
+                          ]
+                        },
+                        "content": {
+                          "type": "object",
+                          "properties": {
+                            "prompt": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "usage": {
+                          "type": "object",
+                          "properties": {
+                            "total_seconds": {
+                              "type": "number"
+                            },
+                            "input_seconds": {
+                              "type": "number"
+                            },
+                            "output_seconds": {
+                              "type": "number"
+                            },
+                            "input_image_count": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "integer"
+                        },
+                        "updated_at": {
+                          "type": "integer"
+                        },
+                        "task_type": {
+                          "type": "string"
+                        },
+                        "modality": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "minimax_regenerate"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "VideoRegenerationSourceTaskReq": {
+        "type": "object",
+        "required": [
+          "model",
+          "source_task_id",
+          "resolution"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "MiniMax-H3"
+            ]
+          },
+          "source_task_id": {
+            "type": "string",
+            "description": "Minimax Regeneration Source Task Id"
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "2K"
+            ]
+          },
+          "aigc_watermark": {
+            "type": "boolean",
+            "default": false
+          },
+          "async": {
+            "type": "boolean",
+            "default": false
+          },
+          "callback_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "additionalProperties": false
+      },
+      "VideoRegenerationBaseVideoReq": {
+        "type": "object",
+        "required": [
+          "model",
+          "content",
+          "resolution"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "MiniMax-H3"
+            ]
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RegenContentItem"
+            }
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "2K"
+            ]
+          },
+          "aigc_watermark": {
+            "type": "boolean",
+            "default": false
+          },
+          "async": {
+            "type": "boolean",
+            "default": false
+          },
+          "callback_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "additionalProperties": false
+      },
+      "VideoGenerationV2Resp": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        }
+      },
+      "RegenContentItem": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "image_url",
+              "video_url",
+              "audio_url"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "video_url": {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "audio_url": {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "base_video",
+              "first_frame",
+              "last_frame",
+              "reference_image",
+              "reference_video",
+              "reference_audio"
+            ]
+          }
+        }
+      },
+      "OaiError": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "error": {
+            "$ref": "#/components/schemas/OaiErrorDetail"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "OaiErrorDetail": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "http_code": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Err400": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OaiError"
+            }
+          }
+        }
+      },
+      "Err401": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OaiError"
+            }
+          }
+        }
+      },
+      "Err402": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OaiError"
+            }
+          }
+        }
+      },
+      "Err422": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OaiError"
+            }
+          }
+        }
+      },
+      "Err429": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OaiError"
+            }
+          }
+        }
+      },
+      "Err500": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OaiError"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

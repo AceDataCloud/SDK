@@ -1,0 +1,173 @@
+[
+  {
+    "name": "query",
+    "label": "Search terms",
+    "type": "text",
+    "required": true,
+    "validate": {
+      "min": 1,
+      "max": 2048,
+      "pattern": "\\S"
+    }
+  },
+  {
+    "name": "type",
+    "label": "Result type",
+    "type": "select",
+    "options": [
+      {
+        "label": "Web",
+        "value": "search"
+      },
+      {
+        "label": "Images",
+        "value": "images"
+      },
+      {
+        "label": "News",
+        "value": "news"
+      },
+      {
+        "label": "Maps",
+        "value": "maps"
+      },
+      {
+        "label": "Places",
+        "value": "places"
+      },
+      {
+        "label": "Videos",
+        "value": "videos"
+      }
+    ],
+    "required": true,
+    "default": "search"
+  },
+  {
+    "name": "country",
+    "label": "Country or region code",
+    "type": "text",
+    "validate": {
+      "max": 32
+    },
+    "help": "For example, US."
+  },
+  {
+    "name": "language",
+    "label": "Language code",
+    "type": "text",
+    "validate": {
+      "max": 32
+    },
+    "help": "For example, en."
+  },
+  {
+    "name": "range",
+    "label": "Time range",
+    "type": "select",
+    "options": [
+      {
+        "label": "Past hour",
+        "value": "h"
+      },
+      {
+        "label": "Past day",
+        "value": "d"
+      },
+      {
+        "label": "Past week",
+        "value": "w"
+      },
+      {
+        "label": "Past month",
+        "value": "m"
+      },
+      {
+        "label": "Past year",
+        "value": "y"
+      }
+    ]
+  },
+  {
+    "name": "image_size",
+    "label": "Image size",
+    "type": "select",
+    "options": [
+      {
+        "label": "large",
+        "value": "large"
+      },
+      {
+        "label": "medium",
+        "value": "medium"
+      },
+      {
+        "label": "icon",
+        "value": "icon"
+      },
+      {
+        "label": "2mp",
+        "value": "2mp"
+      },
+      {
+        "label": "4mp",
+        "value": "4mp"
+      },
+      {
+        "label": "6mp",
+        "value": "6mp"
+      },
+      {
+        "label": "8mp",
+        "value": "8mp"
+      },
+      {
+        "label": "10mp",
+        "value": "10mp"
+      },
+      {
+        "label": "12mp",
+        "value": "12mp"
+      },
+      {
+        "label": "15mp",
+        "value": "15mp"
+      },
+      {
+        "label": "20mp",
+        "value": "20mp"
+      },
+      {
+        "label": "40mp",
+        "value": "40mp"
+      },
+      {
+        "label": "70mp",
+        "value": "70mp"
+      }
+    ],
+    "help": "Applied only when the result type is Images."
+  },
+  {
+    "name": "number",
+    "label": "Results per page",
+    "type": "integer",
+    "required": true,
+    "default": 10,
+    "validate": {
+      "min": 1,
+      "max": 100
+    }
+  },
+  {
+    "name": "page",
+    "label": "Page number",
+    "type": "integer",
+    "required": true,
+    "default": 1,
+    "validate": {
+      "min": 1,
+      "max": 100
+    }
+  }
+]

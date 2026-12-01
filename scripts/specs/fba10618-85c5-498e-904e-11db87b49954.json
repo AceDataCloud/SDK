@@ -1,57 +1,102 @@
 {
   "openapi": "3.0.0",
   "info": {
-    "title": "Suno Audio Availability Check API",
+    "title": "Suno Audio and Persona Availability Check API",
     "version": "1.0.0",
-    "description": "Check for positive evidence that a Suno audio ID is usable on the current channel. Uncertain availability returns an error, not false."
+    "description": "Check one audio_id or persona_id synchronously. A verified private cloned voice may return available=false when its associated account is offline. Inconclusive availability returns an error, not false."
   },
-  "servers": [{"url": "https://api.acedata.cloud"}],
+  "servers": [
+    {
+      "url": "https://api.acedata.cloud"
+    }
+  ],
   "paths": {
     "/suno/availability": {
       "post": {
         "operationId": "checkSunoAudioAvailability",
-        "summary": "Check Suno audio availability.",
-        "security": [{"bearerAuth": []}],
+        "summary": "Check Suno audio or persona availability.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["audio_id"],
                 "additionalProperties": false,
                 "properties": {
                   "audio_id": {
                     "type": "string",
                     "format": "uuid",
                     "description": "Suno audio ID from a completed task, not the task ID."
+                  },
+                  "persona_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Persona ID; use its original application, caller identity and a supported route. Supply exactly one ID."
                   }
-                }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "audio_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "persona_id"
+                    ]
+                  }
+                ]
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Positive evidence found; data.available is always true and does not guarantee a subsequent operation will succeed.",
+            "description": "The check completed. True confirms availability for this check; false identifies a verified private cloned voice whose associated account is offline. Neither guarantees a later generation result.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["success", "task_id", "trace_id", "data"],
+                  "required": [
+                    "success",
+                    "task_id",
+                    "trace_id",
+                    "data"
+                  ],
                   "properties": {
-                    "success": {"type": "boolean", "enum": [true]},
-                    "task_id": {"type": "string", "format": "uuid"},
-                    "trace_id": {"type": "string", "format": "uuid"},
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "task_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "trace_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
                     "data": {
                       "type": "object",
-                      "required": ["id", "available"],
+                      "required": [
+                        "id",
+                        "available"
+                      ],
                       "properties": {
-                        "id": {"type": "string", "format": "uuid"},
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
                         "available": {
                           "type": "boolean",
-                          "description": "Positive evidence on the current channel; does not guarantee that extension, cover or other operations will succeed.",
-                          "enum": [true]
+                          "description": "True confirms current availability; false means a verified private cloned voice has an offline associated account. Neither guarantees a later generation result."
                         }
                       }
                     }
@@ -70,45 +115,102 @@
             }
           },
           "400": {
-            "description": "audio_id is missing or malformed.",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}
+            "description": "Supply exactly one valid audio_id or persona_id. Audio-only routes require audio_id. Async and callback options are not supported.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "401": {
             "description": "API token is missing or invalid.",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "429": {
             "description": "Too many requests.",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "500": {
             "description": "Audio availability could not be confirmed; do not interpret the error as false.",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "503": {
-            "description": "The current channel could not confirm audio availability, including inconclusive offline status; do not interpret the error as false.",
-            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}
+            "description": "Audio or persona availability is inconclusive, including unverified ownership, unsupported routes, timeouts or unknown public-singer status; do not interpret the error as false.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
     }
   },
   "components": {
-    "securitySchemes": {"bearerAuth": {"type": "http", "scheme": "bearer"}},
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
     "schemas": {
       "ErrorResponse": {
         "type": "object",
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "properties": {
-          "success": {"type": "boolean", "enum": [false]},
-          "trace_id": {"type": "string"},
-          "task_id": {"type": "string"},
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "trace_id": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          },
           "error": {
             "type": "object",
-            "required": ["code", "message"],
+            "required": [
+              "code",
+              "message"
+            ],
             "properties": {
-              "code": {"type": "string"},
-              "message": {"type": "string"}
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "retryable": {
+                "type": "boolean",
+                "description": "Only true permits retrying the same operation with the same parameters. If false or absent, do not automatically resubmit; retrieve the original task when the outcome is uncertain."
+              }
             }
           }
         }

@@ -72,6 +72,16 @@ def artifact_urls(state: dict[str, Any]) -> list[str]:
     return ordered
 
 
+def _has_minimax_prompt(state: dict[str, Any]) -> bool:
+    response = state.get("response", state)
+    task = response.get("task") if isinstance(response, dict) else None
+    if not isinstance(task, dict) or task.get("task_type") != "h3_context_ir" or task.get("status") != "succeeded":
+        return False
+    content = task.get("content")
+    prompt = content.get("prompt") if isinstance(content, dict) else None
+    return isinstance(prompt, str) and bool(prompt.strip())
+
+
 def task_status(state: dict[str, Any]) -> str:
     """Reduce a poll response to ``succeeded`` | ``failed`` | ``""`` (running).
 
@@ -84,7 +94,7 @@ def task_status(state: dict[str, Any]) -> str:
     if group_state in _FAILED:
         return "failed"
     if group_state in _DONE:
-        return "succeeded" if artifact_urls(state) else "failed"
+        return "succeeded" if artifact_urls(state) or _has_minimax_prompt(state) else "failed"
     if group_state:
         return ""
     response = state.get("response")
@@ -101,7 +111,7 @@ def task_status(state: dict[str, Any]) -> str:
         return "failed"
     if any(w in _DONE for w in words):
         # A terminal word with no artifact means the job ended without output.
-        return "succeeded" if artifact_urls(state) else "failed"
+        return "succeeded" if artifact_urls(state) or _has_minimax_prompt(state) else "failed"
     if words:
         # A non-terminal word (queued, processing, …) means keep waiting.
         return ""
@@ -203,8 +213,13 @@ class _HandleBase:
         self._result: dict[str, Any] | None = None
         # A submission that already carried the artifact is a finished task. The
         # caller should not have to detect that and skip .wait() themselves.
-        if submitted is not None and artifact_urls({"response": submitted}):
-            self._result = {"response": submitted}
+        if submitted is not None:
+            task = submitted.get("task") if isinstance(submitted, dict) else None
+            if not self.id and isinstance(task, dict) and isinstance(task.get("id"), str):
+                self.id = task["id"]
+            state = {"response": submitted}
+            if artifact_urls(state) or _has_minimax_prompt(state):
+                self._result = state
 
     @property
     def done(self) -> bool:

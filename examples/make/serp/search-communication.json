@@ -1,0 +1,28 @@
+{
+  "url": "/serp/google",
+  "method": "POST",
+  "type": "json",
+  "body": {
+    "{{...}}": "{{omit(pick(parameters, \"query\", \"type\", \"country\", \"language\", \"range\", \"image_size\", \"number\", \"page\"), if(ifempty(parameters.country, \"\") === \"\", \"country\", \"\"), if(ifempty(parameters.language, \"\") === \"\", \"language\", \"\"), if(ifempty(parameters.range, \"\") === \"\", \"range\", \"\"), if(parameters.type !== \"images\" || ifempty(parameters.image_size, \"\") === \"\", \"image_size\", \"\"))}}"
+  },
+  "response": {
+    "valid": {
+      "condition": "{{statusCode === 200 && body && !body.error && body.success !== false}}",
+      "message": "Ace Data Cloud did not return a Google search result page.",
+      "type": "RuntimeError"
+    },
+    "output": {
+      "organic": "{{ifempty(body.organic, emptyarray)}}",
+      "images": "{{ifempty(body.images, emptyarray)}}",
+      "news": "{{ifempty(body.news, emptyarray)}}",
+      "videos": "{{ifempty(body.videos, emptyarray)}}",
+      "places": "{{ifempty(body.places, emptyarray)}}",
+      "maps": "{{ifempty(body.maps, emptyarray)}}",
+      "people_also_ask": "{{ifempty(body.people_also_ask, emptyarray)}}",
+      "related_searches": "{{ifempty(body.related_searches, emptyarray)}}",
+      "answer_box": "{{body.answer_box}}",
+      "knowledge_graph": "{{body.knowledge_graph}}",
+      "cost": "{{body.cost}}"
+    }
+  }
+}

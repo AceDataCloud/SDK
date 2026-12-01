@@ -38,17 +38,19 @@ def _field_name(name: str) -> str:
 
 def _request_struct(svc: Service, ep) -> str:
     name = f"{svc.class_name}{pascal(ep.method)}Request"
-    lines = [f"// {name} is the input to {svc.attr}.{ep.method.title()}."]
+    lines = [f"// {name} is the input to {svc.attr}.{pascal(ep.method) if ep.fixed_action else ep.method.title()}."]
     lines.append(f"type {name} struct {{")
     for p in ep.callable_params:
         comment = p.description or ("required" if p.required else "optional")
         lines.append(f"\t// {comment[:110].rstrip()}")
         lines.append(f"\t{_field_name(p.name)} {p.go_type()}")
     if ep.pollable:
-        lines.append("\t// Async submits without blocking; poll the returned handle. Defaults true.")
+        default_note = "The API default applies when omitted." if ep.async_default is None else f"Defaults {_go_literal(ep.async_default)}."
+        lines.append(f"\t// Async submits without blocking; poll the returned handle. {default_note}")
         lines.append("\tAsync *bool")
-    lines.append("\t// CallbackURL optionally receives the completion webhook.")
-    lines.append("\tCallbackURL string")
+    if ep.accepts_callback:
+        lines.append("\t// CallbackURL optionally receives the completion webhook.")
+        lines.append("\tCallbackURL string")
     lines.append("\t// Extra fields merged into the request body.")
     lines.append("\tExtra map[string]any")
     lines.append("}")
@@ -110,13 +112,17 @@ def _to_body(struct: str, svc: Service, ep) -> str:
             lines.append(f"\tbody[{key}] = r.{field}")
 
     if ep.pollable:
-        lines.append('\tbody["async"] = true')
+        if ep.async_default is not None:
+            lines.append(f'\tbody["async"] = {_go_literal(ep.async_default)}')
         lines.append("\tif r.Async != nil {")
         lines.append('\t\tbody["async"] = *r.Async')
         lines.append("\t}")
-    lines.append('\tif r.CallbackURL != "" {')
-    lines.append('\t\tbody["callback_url"] = r.CallbackURL')
-    lines.append("\t}")
+    if ep.fixed_action:
+        lines.append(f'\tbody["action"] = {json.dumps(ep.fixed_action)}')
+    if ep.accepts_callback:
+        lines.append('\tif r.CallbackURL != "" {')
+        lines.append('\t\tbody["callback_url"] = r.CallbackURL')
+        lines.append("\t}")
     lines.append("\tfor k, v := range r.Extra {")
     lines.append("\t\tif _, exists := body[k]; !exists {")
     lines.append("\t\t\tbody[k] = v")
@@ -134,10 +140,16 @@ def _method(svc: Service, ep, struct: str) -> str:
     doc = (ep.summary or f"Call {ep.path}.").replace("\n", " ")
 
     lines = [f"// {method} {doc[:150]}"]
+    key_check = [
+        '\tif strings.TrimSpace(req.IdempotencyKey) == "" {',
+        '\t\treturn nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}',
+        '\t}',
+    ] if ep.requires_idempotency_key else []
     if ep.pollable:
         lines.append(
             f"func (c *{receiver}) {method}(ctx context.Context, req {struct}) (*TaskHandle, error) {{"
         )
+        lines.extend(key_check)
         for p in ep.body_params:
             if p.type == "array" and p.schema.get("items", {}).get("type") == "string" and p.schema.get("minItems") == p.schema.get("maxItems") == 1:
                 field = _field_name(p.name)
@@ -164,10 +176,15 @@ def _method(svc: Service, ep, struct: str) -> str:
             f"\treturn newTaskHandle(taskIDFrom(result), {json.dumps(tasks)}, c.t, result), nil"
         )
     else:
+        result_type = f"*{ep.result_type}" if ep.result_type else "map[string]any"
         lines.append(
-            f"func (c *{receiver}) {method}(ctx context.Context, req {struct}) (map[string]any, error) {{"
+            f"func (c *{receiver}) {method}(ctx context.Context, req {struct}) ({result_type}, error) {{"
         )
-        lines.append("\treturn c.t.do(ctx, requestOpts{")
+        lines.extend(key_check)
+        if ep.result_type:
+            lines.append(f"\treturn decodeAcemusicAssetResponse[{ep.result_type}](c.t.do(ctx, requestOpts{{")
+        else:
+            lines.append("\treturn c.t.do(ctx, requestOpts{")
         lines.append('\t\tMethod: "POST",')
         lines.append(f"\t\tPath:   {json.dumps(ep.path)},")
         lines.append("\t\tBody:   req.toBody(),")
@@ -179,13 +196,16 @@ def _method(svc: Service, ep, struct: str) -> str:
                 lines.append(f"\t\t	if req.{field} != \"\" {{ headers[{json.dumps(p.name)}] = req.{field} }}")
             lines.append("\t\t	return headers")
             lines.append("\t\t}(),")
-        lines.append("\t})")
+        lines.append("\t}))" if ep.result_type else "\t})")
     lines.append("}")
     return "\n".join(lines)
 
 
 def render(svc: Service) -> str:
-    out = [HEADER, ""]
+    header = HEADER
+    if any(ep.requires_idempotency_key for ep in svc.endpoints):
+        header = header.replace('import "context"', 'import (\n\t"context"\n\t"strings"\n)')
+    out = [header, ""]
     out.append(f"// {svc.class_name} is the {svc.alias} provider client.")
     out.append(f"type {svc.class_name} struct {{")
     out.append("\tt *transport")

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import inspect
 import typing
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
@@ -82,7 +82,8 @@ async def test_async_generation_returns_an_async_handle():
 
 @pytest.mark.parametrize("action", ["generate", "edit"])
 @pytest.mark.parametrize("resolution", ["1K", "2K", "4K"])
-def test_nano_banana_21_serializes_public_contract(client, action, resolution):
+@pytest.mark.parametrize("aspect_ratio", ["1:1", "auto"])
+def test_nano_banana_21_serializes_public_contract(client, action, resolution, aspect_ratio):
     transport = Mock()
     transport.request.return_value = {}
     client.nano_banana._transport = transport
@@ -91,7 +92,7 @@ def test_nano_banana_21_serializes_public_contract(client, action, resolution):
         "model": "nano-banana-2.1",
         "prompt": "A vase",
         "resolution": resolution,
-        "aspect_ratio": "1:1",
+        "aspect_ratio": aspect_ratio,
     }
     if action == "edit":
         params["image_urls"] = ["https://example.com/vase.png"]
@@ -124,8 +125,9 @@ async def test_async_nano_banana_21_serializes_public_contract(action, resolutio
 
 
 def test_nano_banana_model_defaults_and_public_variants(client):
-    from acedatacloud.resources.providers.nano_banana import NanoBananaModel
+    from acedatacloud.resources.providers.nano_banana import NanoBananaAspectRatio, NanoBananaModel
 
+    assert "auto" in typing.get_args(NanoBananaAspectRatio)
     models = typing.get_args(NanoBananaModel)
     assert "nano-banana-2.1" in models
     assert "nano-banana-2.1:official" not in models
@@ -381,6 +383,104 @@ def test_minimax_generate_builds_a_task_handle(client):
         "ratio": "16:9",
         "async": True,
     }
+
+
+def test_minimax_synchronous_prompt_has_a_completed_handle(client):
+    transport = Mock()
+    task = {
+        "id": "prompt-fixture",
+        "task_type": "h3_context_ir",
+        "status": "succeeded",
+        "content": {"prompt": "Enhanced fixture prompt"},
+    }
+    transport.request.return_value = {"task": task}
+    client.minimax._transport = transport
+    content = [{"type": "text", "text": "A paper boat"}]
+
+    handle = client.minimax.prompt_enhancement(
+        model="MiniMax-H3", content=content, duration=5, ratio="16:9", async_=False
+    )
+
+    assert handle.id == "prompt-fixture"
+    assert handle.done
+    assert handle.urls() == []
+    assert handle.wait() == {"response": {"task": task}}
+    transport.request.assert_called_once_with(
+        "POST",
+        "/minimax/prompt-enhancement",
+        json={"model": "MiniMax-H3", "content": content, "duration": 5, "ratio": "16:9", "async": False},
+    )
+
+
+@pytest.mark.asyncio
+async def test_minimax_async_prompt_polls_for_text():
+    transport = AsyncMock()
+    completed = {
+        "response": {
+            "task": {
+                "id": "prompt-fixture",
+                "task_type": "h3_context_ir",
+                "status": "succeeded",
+                "content": {"prompt": "Enhanced fixture prompt"},
+            }
+        }
+    }
+    transport.request.side_effect = [{"task_id": "prompt-fixture"}, completed]
+    async with AsyncAceDataCloud(api_token="fixture-token") as client:
+        client.minimax._transport = transport
+        handle = await client.minimax.prompt_enhancement(
+            model="MiniMax-H3",
+            content=[{"type": "text", "text": "A leaf"}],
+            duration=5,
+            ratio="1:1",
+            callback_url="https://example.test/complete",
+        )
+        assert not handle.done
+        assert await handle.wait(poll_interval=0, max_wait=1) == completed
+        assert handle.done and handle.urls() == []
+        transport.request.assert_any_await(
+            "POST", "/minimax/tasks", json={"id": "prompt-fixture", "action": "retrieve"}
+        )
+        assert transport.request.await_args_list[0].kwargs["json"]["callback_url"] == "https://example.test/complete"
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        {"source_task_id": "completed-768p"},
+        {
+            "content": [
+                {"type": "text", "text": "A paper boat"},
+                {"type": "video_url", "role": "base_video", "video_url": {"url": "https://example.test/base.mp4"}},
+            ]
+        },
+    ],
+)
+def test_minimax_regenerate_polls_the_new_task(client, source):
+    transport = Mock()
+    completed = {
+        "response": {
+            "task": {
+                "id": "new-2k",
+                "task_type": "regeneration",
+                "status": "succeeded",
+                "content": {"url": "https://example.test/result.mp4"},
+            }
+        }
+    }
+    transport.request.side_effect = [{"task_id": "new-2k"}, completed]
+    client.minimax._transport = transport
+    handle = client.minimax.regenerate(model="MiniMax-H3", resolution="2K", **source)
+
+    assert handle.id == "new-2k"
+    assert handle.wait(poll_interval=0, max_wait=1) == completed
+    assert handle.urls() == ["https://example.test/result.mp4"]
+    transport.request.assert_any_call(
+        "POST",
+        "/minimax/regenerate",
+        json={"model": "MiniMax-H3", "resolution": "2K", "aigc_watermark": False, "async": True, **source},
+    )
+    transport.request.assert_called_with("POST", "/minimax/tasks", json={"id": "new-2k", "action": "retrieve"})
 
 
 def test_model_enum_is_typed(client):
