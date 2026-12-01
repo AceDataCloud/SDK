@@ -14,7 +14,7 @@ type Suno struct {
 type SunoGenerateRequest struct {
 	// Lyrics for custom generation, up to 5000 characters. For replace_section, pass the new lyrics for the selected
 	Lyric string
-	// Suno song generation model. Defaults to chirp-v6. Omit for remastering.
+	// Select a V6 song model for new integrations. The API defaults to chirp-v6. Existing IDs keep their original pr
 	Model string
 	// Music style description, up to 1000 characters.
 	Style string

@@ -19,8 +19,8 @@ function taskId(result: Record<string, unknown>): string {
 export interface SunoGenerateOptions {
   /** Lyrics for custom generation, up to 5000 characters. For replace_section, pass the new lyrics for the selected interval only. Matching lyrics in prompt are recommended. */
   lyric?: string;
-  /** Suno song generation model. Defaults to chirp-v6. Omit for remastering. */
-  model?: "chirp-v6" | "chirp-v6-wild" | "chirp-v6-mini";
+  /** Select a V6 song model for new integrations. The API defaults to chirp-v6. Existing IDs keep their original price. Remaster can omit the model. */
+  model?: "chirp-v6" | "chirp-v6-wild" | "chirp-v6-mini" | "chirp-v5-5" | "chirp-v5" | "chirp-v4-5-plus" | "chirp-v4-5" | "chirp-v4" | "chirp-v3-5" | "chirp-v3-0";
   /** Music style description, up to 1000 characters. */
   style?: string;
   /** Custom song title, up to 100 characters. */
