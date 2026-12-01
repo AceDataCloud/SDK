@@ -30,7 +30,8 @@ def _options_interface(svc: Service, ep) -> tuple[str, str]:
         doc = f"  /** {p.description} */\n" if p.description else ""
         lines.append(f"{doc}  {camel(p.name)}{optional}: {p.ts_type()};")
     if ep.pollable:
-        lines.append("  /** Submit asynchronously and poll. Defaults to true. */")
+        default_note = "The API default applies when omitted." if ep.async_default is None else f"Defaults to {json.dumps(ep.async_default)}."
+        lines.append(f"  /** Submit asynchronously and poll. {default_note} */")
         lines.append("  async?: boolean;")
         lines.append("  /** Wait for completion before returning the handle. */")
         lines.append("  wait?: boolean;")
@@ -92,6 +93,12 @@ def _method(svc: Service, ep) -> str:
         lines.append(f"  async {method}({arg}): Promise<TaskHandle> {{")
     else:
         lines.append(f"  async {method}({arg}): Promise<{result_type}> {{")
+    if ep.requires_idempotency_key:
+        lines.extend([
+            "    if (typeof options?.idempotencyKey !== 'string' || !options.idempotencyKey.trim()) {",
+            '      throw new Error("Idempotency-Key must be supplied for this operation");',
+            "    }",
+        ])
     lines.extend(_body(ep))
     header_entries = ", ".join(
         f"{json.dumps(p.name)}: options.{camel(p.name)}" for p in ep.header_params
@@ -106,7 +113,10 @@ def _method(svc: Service, ep) -> str:
         headers = ""
 
     if ep.pollable:
-        lines.append("    body.async = options.async ?? true;")
+        if ep.async_default is None:
+            lines.append("    if (options.async !== undefined) body.async = options.async;")
+        else:
+            lines.append(f"    body.async = options.async ?? {json.dumps(ep.async_default)};")
         lines.append(
             f"    const result = (await this.transport.request('POST', {json.dumps(ep.path)}, {{ json: body{headers} }})) as Record<string, unknown>;"
         )

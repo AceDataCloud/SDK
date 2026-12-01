@@ -206,6 +206,16 @@
     "id": "fba10618-85c5-498e-904e-11db87b49954",
     "path": "/suno/availability",
     "name": "Suno Audio Availability Check API"
+   },
+   {
+    "id": "3620cff3-7d18-4e16-aeac-72abafdf8a81",
+    "path": "/suno/custom-models",
+    "name": "Suno Custom Models API"
+   },
+   {
+    "id": "ea455d55-7129-44ae-80a3-bf71aae074d8",
+    "path": "/suno/projects",
+    "name": "Suno Studio Projects API"
    }
   ],
   "tasks": "/suno/tasks"
