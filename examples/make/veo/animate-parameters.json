@@ -1,0 +1,70 @@
+[
+  {
+    "name": "prompt",
+    "label": "Video description",
+    "type": "text",
+    "required": true,
+    "validate": {
+      "pattern": "\\S"
+    }
+  },
+  {
+    "name": "model",
+    "label": "Veo model",
+    "type": "select",
+    "options": [
+      {
+        "label": "veo3",
+        "value": "veo3"
+      },
+      {
+        "label": "veo3-fast",
+        "value": "veo3-fast"
+      },
+      {
+        "label": "veo31-fast",
+        "value": "veo31-fast"
+      },
+      {
+        "label": "veo31",
+        "value": "veo31"
+      }
+    ],
+    "required": true
+  },
+  {
+    "name": "aspect_ratio",
+    "label": "Aspect ratio",
+    "type": "select",
+    "options": [
+      {
+        "label": "16:9",
+        "value": "16:9"
+      },
+      {
+        "label": "9:16",
+        "value": "9:16"
+      }
+    ],
+    "required": true,
+    "default": "16:9"
+  },
+  {
+    "name": "image_urls",
+    "label": "Frame image URLs in order",
+    "type": "array",
+    "required": true,
+    "spec": {
+      "label": "HTTPS image URL",
+      "type": "text",
+      "validate": {
+        "pattern": "^https://[^\\s]+$"
+      }
+    },
+    "validate": {
+      "minItems": 1,
+      "maxItems": 2
+    },
+    "help": "Enter the first frame first, followed by the last frame if needed."
+  }
+]

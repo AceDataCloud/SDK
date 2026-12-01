@@ -17,14 +17,26 @@ class AceMusicMakeTests(unittest.TestCase):
         manifest = read("makecomapp.json")
         self.assertEqual(manifest["origins"], [])
         modules = manifest["components"]["module"]
-        self.assertEqual(len(modules), 9)
-        for module in modules.values():
+        self.assertEqual(len(modules), 14)
+        universal = modules["makeAnApiCall"]
+        self.assertEqual(universal["moduleType"], "universal")
+        for module_id, module in modules.items():
             files = module["codeFiles"]
             communication = read(files["communication"])
-            self.assertIn(
-                communication["url"],
-                ["/acemusic/audios", "/acemusic/tasks", "/acemusic/lyrics"],
-            )
+            if module_id == "makeAnApiCall":
+                self.assertEqual(
+                    communication["url"], "https://api.acedata.cloud{{parameters.url}}"
+                )
+            else:
+                self.assertIn(
+                    communication["url"],
+                    [
+                        "/acemusic/audios",
+                        "/acemusic/tasks",
+                        "/acemusic/lyrics",
+                        "/acemusic/assets",
+                    ],
+                )
             self.assertEqual(module["connection"], "apiKey")
             self.assertEqual(
                 set(communication["response"]["output"]),
@@ -38,6 +50,34 @@ class AceMusicMakeTests(unittest.TestCase):
             read("mashup-communication.json")["body"]["mashup_audio_ids"],
             ["{{parameters.first_audio_id}}", "{{parameters.second_audio_id}}"],
         )
+
+    def test_asset_import_result_has_no_audio_entries(self):
+        response = {
+            "id": "job",
+            "state": "succeeded",
+            "response": {
+                "task_id": "job",
+                "status": "succeeded",
+                "data": {"type": "midi", "id": "asset", "status": "available"},
+            },
+        }
+        run = subprocess.run(
+            ["node", "-e", EVALUATOR],
+            input=json.dumps(
+                {
+                    "taskId": "job",
+                    "body": response,
+                    "communication": read("retrieve-communication.json"),
+                }
+            ),
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        output = json.loads(run.stdout)
+        self.assertEqual((output["asset_type"], output["asset_id"]), ("midi", "asset"))
+        self.assertEqual(output["audio_urls"], [])
+        self.assertEqual(output["lyrics"], [])
 
     def test_task_state_and_delivered_audio(self):
         for status, urls in [

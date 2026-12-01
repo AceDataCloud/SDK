@@ -2,6 +2,8 @@
 
 import base64
 import json
+from email import policy
+from email.parser import BytesParser
 from typing import get_args
 from unittest.mock import Mock
 
@@ -29,6 +31,72 @@ def client():
 @pytest.fixture
 def async_client():
     return AsyncAceDataCloud(api_token="test-token", base_url="https://api.acedata.cloud", max_retries=0)
+
+
+@pytest.fixture(
+    params=[
+        {"model": "gpt-5.5", "question": "Hello"},
+        {"action": "chat", "model": "gpt-5.5", "question": "Hello", "stateful": True},
+        {"action": "retrieve", "id": "conversation-id"},
+        {"action": "retrieve_batch", "ids": ["conversation-id"]},
+        {"action": "retrieve_batch", "user_id": "user-id"},
+        {"action": "retrieve_batch", "application_id": "application-id"},
+        {"action": "update", "id": "conversation-id", "title": "", "messages": []},
+        {"action": "delete", "id": "conversation-id"},
+    ]
+)
+def aichat_request(request):
+    return request.param
+
+
+def test_aichat_actions(client, aichat_request):
+    transport = Mock()
+    client.aichat._transport = transport
+    assert client.aichat.create(**aichat_request) is transport.request.return_value
+    transport.request.assert_called_once_with("POST", "/aichat/conversations", json=aichat_request)
+
+
+@pytest.mark.asyncio
+async def test_async_aichat_actions(async_client, aichat_request):
+    from unittest.mock import AsyncMock
+
+    transport = Mock(request=AsyncMock(return_value={}))
+    async_client.aichat._transport = transport
+    async with async_client:
+        result = await async_client.aichat.create(**aichat_request)
+    assert result is transport.request.return_value
+    transport.request.assert_awaited_once_with("POST", "/aichat/conversations", json=aichat_request)
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"model": "gpt-5.5"},
+        {"question": "Hello"},
+        {"action": "chat"},
+        {"action": "retrieve"},
+        {"action": "update"},
+        {"action": "delete"},
+        {"action": "retrieve_batch"},
+        {"action": "Retrieve", "id": "conversation-id"},
+        {"action": "share", "id": "conversation-id"},
+    ],
+)
+@pytest.mark.asyncio
+async def test_aichat_requires_action_inputs(body, asynchronous):
+    from unittest.mock import AsyncMock
+
+    from acedatacloud.resources.aichat import AiChat, AsyncAiChat
+
+    transport = Mock(request=AsyncMock() if asynchronous else Mock())
+    with pytest.raises(ValueError):
+        if asynchronous:
+            await AsyncAiChat(transport).create(**body)
+        else:
+            AiChat(transport).create(**body)
+    transport.request.assert_not_called()
 
 
 @pytest.mark.parametrize("operation", ["extract", "render"])
@@ -99,12 +167,88 @@ async def test_async_suno_upload_persona(async_client, persona_id):
     assert len(respx.calls) == 1
 
 
+@respx.mock
+@pytest.mark.parametrize("retryable", [None, False, True, "true", 1])
+@pytest.mark.parametrize("status", [400, 429, 503])
+def test_suno_retries_only_explicit_permission(monkeypatch, retryable, status):
+    monkeypatch.setattr("acedatacloud._runtime.transport._backoff_delay", lambda _: 0)
+    body = {"error": {"code": "api_error", "message": "Fixture"}}
+    if retryable is not None:
+        body["error"]["retryable"] = retryable
+    route = respx.post("https://api.acedata.cloud/suno/audios").respond(status, json=body)
+    with AceDataCloud(api_token="test-token", base_url="https://api.acedata.cloud", max_retries=2) as sdk:
+        with pytest.raises(APIError) as exc:
+            sdk.suno.generate(prompt="A song")
+    assert exc.value.body == body
+    assert len(route.calls) == (3 if retryable is True else 1)
+    assert all(call.request.content == route.calls[0].request.content for call in route.calls)
+
+
+@respx.mock
+@pytest.mark.asyncio
+@pytest.mark.parametrize("retryable", [None, False, True, "true", 1])
+async def test_async_suno_retries_only_explicit_permission(monkeypatch, retryable):
+    monkeypatch.setattr("acedatacloud._runtime.transport._backoff_delay", lambda _: 0)
+    body = {"error": {"code": "api_error", "message": "Fixture"}}
+    if retryable is not None:
+        body["error"]["retryable"] = retryable
+    route = respx.post("https://api.acedata.cloud/suno/audios").respond(503, json=body)
+    async with AsyncAceDataCloud(api_token="test-token", base_url="https://api.acedata.cloud", max_retries=2) as sdk:
+        with pytest.raises(APIError):
+            await sdk.suno.generate(prompt="A song")
+    assert len(route.calls) == (3 if retryable is True else 1)
+
+
+@respx.mock
+@pytest.mark.parametrize("error_type", [httpx.ReadTimeout, httpx.ConnectError])
+def test_suno_does_not_retry_lost_submissions(error_type):
+    from acedatacloud._runtime.errors import TimeoutError, TransportError
+
+    route = respx.post("https://api.acedata.cloud/suno/audios").mock(side_effect=error_type("Fixture"))
+    with AceDataCloud(api_token="test-token", base_url="https://api.acedata.cloud") as sdk:
+        with pytest.raises((TimeoutError, TransportError)):
+            sdk.suno.generate(prompt="A song")
+    assert len(route.calls) == 1
+
+
+@respx.mock
+@pytest.mark.asyncio
+@pytest.mark.parametrize("error_type", [httpx.ReadTimeout, httpx.ConnectError])
+async def test_async_suno_does_not_retry_lost_submissions(error_type):
+    from acedatacloud._runtime.errors import TimeoutError, TransportError
+
+    route = respx.post("https://api.acedata.cloud/suno/audios").mock(side_effect=error_type("Fixture"))
+    async with AsyncAceDataCloud(api_token="test-token", base_url="https://api.acedata.cloud") as sdk:
+        with pytest.raises((TimeoutError, TransportError)):
+            await sdk.suno.generate(prompt="A song")
+    assert len(route.calls) == 1
+
+
 SUNO_AVAILABILITY = {
     "success": True,
     "task_id": "11111111-1111-4111-8111-111111111111",
     "trace_id": "22222222-2222-4222-8222-222222222222",
     "data": {"id": "33333333-3333-4333-8333-333333333333", "available": True},
 }
+
+
+@respx.mock
+@pytest.mark.parametrize("available", [True, False])
+def test_suno_persona_availability(client, available):
+    body = {**SUNO_AVAILABILITY, "data": {**SUNO_AVAILABILITY["data"], "available": available}}
+    route = respx.post("https://api.acedata.cloud/suno/availability").respond(200, json=body)
+    assert client.suno.availability(persona_id=body["data"]["id"]) == body
+    assert json.loads(route.calls[0].request.content) == {"persona_id": body["data"]["id"]}
+
+
+@respx.mock
+@pytest.mark.asyncio
+async def test_async_suno_persona_availability(async_client):
+    body = {**SUNO_AVAILABILITY, "data": {**SUNO_AVAILABILITY["data"], "available": False}}
+    route = respx.post("https://api.acedata.cloud/suno/availability").respond(200, json=body)
+    async with async_client:
+        assert await async_client.suno.availability(persona_id=body["data"]["id"]) == body
+    assert json.loads(route.calls[0].request.content) == {"persona_id": body["data"]["id"]}
 
 
 @respx.mock
@@ -1299,6 +1443,47 @@ def test_openai_gif_parameters(client, operation):
         args["image"] = "https://example.com/reference.png"
     getattr(client.openai.images, operation)(**args)
     assert json.loads(route.calls.last.request.content) == args
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+async def test_openai_multipart_edit_uploads_images_and_mask(client, async_client, async_mode):
+    with respx.mock:
+        route = respx.post("https://api.acedata.cloud/openai/images/edits").mock(
+            return_value=httpx.Response(200, json={"task_id": "existing-fixture-id"})
+        )
+        opts = {
+            "images": [("first.png", b"first"), ("second.png", b"second")],
+            "mask": ("mask.png", b"mask"),
+            "prompt": "Add a hat",
+            "model": "gpt-image-2.6-flare",
+            "n": 2,
+            "async_": True,
+        }
+        if async_mode:
+            result = await async_client.openai.images.edit_multipart(**opts)
+        else:
+            result = client.openai.images.edit_multipart(**opts)
+        assert result["task_id"] == "existing-fixture-id"
+        assert route.call_count == 1
+        request = route.calls.last.request
+        assert request.headers["authorization"] == "Bearer test-token"
+        content_type = request.headers["content-type"]
+        assert content_type.startswith("multipart/form-data; boundary=")
+        mime = BytesParser(policy=policy.default).parsebytes(
+            f"Content-Type: {content_type}\r\n\r\n".encode() + request.content
+        )
+        assert [
+            (part.get_param("name", header="Content-Disposition"), part.get_filename(), part.get_payload(decode=True))
+            for part in mime.iter_parts()
+        ] == [
+            ("prompt", None, b"Add a hat"),
+            ("model", None, b"gpt-image-2.6-flare"),
+            ("n", None, b"2"),
+            ("async", None, b"true"),
+            ("image", "first.png", b"first"),
+            ("image", "second.png", b"second"),
+            ("mask", "mask.png", b"mask"),
+        ]
 
 
 @pytest.mark.parametrize("operation", ["generate", "edit"])

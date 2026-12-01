@@ -9,6 +9,9 @@ const services = new Map([
   ["veo", { name: "Veo", type: "video", field: "video_url" }],
   ["hailuo", { name: "Hailuo", type: "video", field: "video_url" }],
 ]);
+const pendingStates = new Set(["pending", "processing", "queued", "running", "submitted"]);
+const failedStates = new Set(["failed", "error", "cancelled", "canceled", "rejected"]);
+const finishedStates = new Set(["completed", "succeeded", "success"]);
 
 export async function fetchMedia(service, token, id, send = fetch) {
   const spec = services.get(service);
@@ -20,15 +23,33 @@ export async function fetchMedia(service, token, id, send = fetch) {
   });
   if (!response.ok) throw new Error("Task lookup returned HTTP " + response.status + ".");
   const record = await response.json();
-  const result = record?.response;
+  const result = typeof record?.response === "string" ? JSON.parse(record.response) : record?.response;
   if (record?.id !== id || (result?.task_id != null && result.task_id !== id)) {
     throw new Error("The returned task ID differs from the requested task.");
+  }
+  if (service === "openai") {
+    const request = typeof record.request === "string" ? JSON.parse(record.request) : record.request;
+    if (typeof request?.model !== "string" || !request.model.startsWith("gpt-image-")) {
+      throw new Error("The saved task does not identify a GPT Image model.");
+    }
   }
   let rows = Array.isArray(result?.data) ? result.data : [];
   if (service === "seedance") rows = [result?.data?.content];
   if (service === "kling") rows = [result];
+  const states = [result?.status, result?.state, result?.data?.status, record.state, record.status]
+    .filter((state) => typeof state === "string").map((state) => state.toLowerCase());
+  const failed = states.find((state) => failedStates.has(state));
+  const partial = states.includes("partial_failed");
+  if (failed || (!partial && (result?.success === false || result?.error))) return { state: failed || "failed", items: [] };
+  const pending = states.find((state) => pendingStates.has(state));
+  if (pending) return { state: pending, items: [] };
+  if (service === "openai" && !record.finished_at && !partial && !states.some((state) => finishedStates.has(state))) {
+    return { state: "pending", items: [] };
+  }
   const items = [];
   for (const row of rows) {
+    const state = String(row?.state ?? row?.status ?? "").toLowerCase();
+    if (pendingStates.has(state) || failedStates.has(state) || (partial && !finishedStates.has(state))) continue;
     const value = row?.[spec.field];
     if (typeof value !== "string") continue;
     let url;
@@ -42,11 +63,13 @@ export async function fetchMedia(service, token, id, send = fetch) {
   return { state, items };
 }
 
-export function mountMediaImport(root, addMedia) {
+export function mountMediaImport(root, addMedia, fixedService) {
   const select = root.querySelector("select");
-  for (const [service, spec] of services) select.add(new Option(spec.name, service));
-  const serviceImage = root.querySelector("[data-service-icon]");
-  select.addEventListener("change", () => { serviceImage.src = "icons/" + select.value + ".png"; });
+  if (!fixedService) {
+    for (const [service, spec] of services) select.add(new Option(spec.name, service));
+    const serviceImage = root.querySelector("[data-service-icon]");
+    select.addEventListener("change", () => { serviceImage.src = "icons/" + select.value + ".png"; });
+  }
   const form = root.querySelector("form");
   const results = root.querySelector("section");
   const status = root.querySelector("[role=status]");
@@ -56,7 +79,7 @@ export function mountMediaImport(root, addMedia) {
     results.replaceChildren();
     status.textContent = "";
   }
-  select.addEventListener("change", () => { reset(); form.elements.token.value = ""; form.elements.task.value = ""; });
+  select?.addEventListener("change", () => { reset(); form.elements.token.value = ""; form.elements.task.value = ""; });
   form.addEventListener("input", reset);
   async function lookup(event) {
     event.preventDefault();
@@ -65,7 +88,7 @@ export function mountMediaImport(root, addMedia) {
     const current = revision;
     status.textContent = "Looking up task…";
     try {
-      const { state, items } = await fetchMedia(select.value, form.elements.token.value.trim(), form.elements.task.value.trim());
+      const { state, items } = await fetchMedia(fixedService ?? select.value, form.elements.token.value.trim(), form.elements.task.value.trim());
       if (current !== revision) return;
       status.textContent = state + " · " + items.length + (items.length === 1 ? " item" : " items");
       for (const item of items) {

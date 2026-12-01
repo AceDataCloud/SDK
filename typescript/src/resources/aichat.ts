@@ -5,13 +5,24 @@ import { Transport } from '../runtime/transport';
 export type AiChatModel =
   | 'gpt-6.2-astra'
   | 'gpt-6.2-sol'
+  | 'gpt-6.1-sol'
   | 'mimo-v2.6-pro'
   | 'mimo-v2.6-flash'
   | 'gpt-6.1-terra'
+  | 'gpt-6-sol'
+  | 'gpt-6-luna'
+  | 'grok-4.7'
+  | 'gemini-3.8-flash'
+  | 'gpt-6-astra'
+  | 'gpt-5.6-luna'
+  | 'gpt-5.6-terra'
   | 'gpt-5.6-sol-fast'
+  | 'gpt-5.6-sol'
   | 'gpt-5.5'
   | 'gpt-5.5-pro'
   | 'gpt-5.4'
+  | 'gpt-5.4-mini'
+  | 'gpt-5.4-nano'
   | 'gpt-5.4-pro'
   | 'gpt-5.2'
   | 'gpt-5.1'
@@ -79,6 +90,7 @@ export type AiChatModel =
   | 'deepseek-v4.1-flash-1017'
   | 'deepseek-v4.1-flash'
   | 'deepseek-v4-flash'
+  | 'grok-4.5'
   | 'deepseek-flash'
   | 'deepseek-v4-pro'
   | 'deepseek-v3.2'
@@ -99,16 +111,29 @@ export class AiChat {
   constructor(private transport: Transport) {}
 
   async create(opts: {
-    model: AiChatModel;
-    question: string;
+    model?: AiChatModel;
+    question?: string;
     id?: string;
     preset?: string;
     stateful?: boolean;
     references?: string[];
+    ids?: string[];
+    title?: string;
+    messages?: Record<string, unknown>[];
     [key: string]: unknown;
-  }): Promise<Record<string, unknown>> {
+  } & (
+    | { action?: 'chat'; model: AiChatModel; question: string }
+    | { action: 'retrieve' | 'update' | 'delete'; id: string }
+    | ({ action: 'retrieve_batch' } & (
+      | { ids: string[] }
+      | { user_id: string }
+      | { application_id: string }
+    ))
+  )): Promise<Record<string, unknown>> {
     const { model, question, id, preset, stateful, references, ...rest } = opts;
-    const body: Record<string, unknown> = { model, question, ...rest };
+    const body: Record<string, unknown> = { ...rest };
+    if (model !== undefined) body.model = model;
+    if (question !== undefined) body.question = question;
     if (id !== undefined) body.id = id;
     if (preset !== undefined) body.preset = preset;
     if (stateful !== undefined) body.stateful = stateful;

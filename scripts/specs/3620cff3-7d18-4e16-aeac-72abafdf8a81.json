@@ -1,0 +1,764 @@
+{
+  "openapi": "3.0.0",
+  "servers": [
+    {
+      "url": "https://api.acedata.cloud",
+      "description": "Suno Custom Models Servers"
+    }
+  ],
+  "paths": {
+    "/suno/custom-models": {
+      "post": {
+        "summary": "Suno Custom Models",
+        "operationId": "manageSunoCustomModels",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "accept",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "application/json"
+              ]
+            },
+            "description": "Suno Custom Models Accept"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateCustomModelRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GenerateWithCustomModelRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RetrieveCustomModelRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RetrieveCustomModelsRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DeleteCustomModelRequest"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "action"
+                }
+              },
+              "example": {
+                "action": "retrieve_batch",
+                "limit": 20,
+                "offset": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Suno Custom Models Response 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CreateCustomModelAccepted"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CustomModelResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CustomModelsResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ArchivedCustomModelResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AsyncTaskAccepted"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GenerateWithCustomModelResponse"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Suno Custom Models Response 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Suno Custom Models Response 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Suno Custom Models Response 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Suno Custom Models Response 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Suno Custom Models Response 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Suno Custom Models Response 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Suno Custom Models Response 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Suno Custom Models Response 504",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "CreateCustomModelRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "name",
+          "audio_urls"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create"
+            ],
+            "description": "Suno Custom Models Create Price"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Suno Custom Models Name"
+          },
+          "audio_urls": {
+            "type": "array",
+            "minItems": 6,
+            "maxItems": 24,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://"
+            },
+            "description": "Suno Custom Models Audio Urls"
+          },
+          "callback_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "description": "Suno Custom Models Callback Url"
+          }
+        }
+      },
+      "RetrieveCustomModelRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "id"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "retrieve"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "RetrieveCustomModelsRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "retrieve_batch"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "uploading",
+              "training",
+              "ready",
+              "failed",
+              "archived"
+            ]
+          }
+        }
+      },
+      "DeleteCustomModelRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "id"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "delete"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SunoCustomModel": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "status",
+          "source_count",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Suno Custom Models Id"
+          },
+          "task_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Suno Custom Models Task Id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Suno Custom Models Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "uploading",
+              "training",
+              "ready",
+              "failed",
+              "archived"
+            ],
+            "description": "Suno Custom Models Status"
+          },
+          "source_count": {
+            "type": "integer",
+            "minimum": 6,
+            "maximum": 24,
+            "description": "Suno Custom Models Source Count"
+          },
+          "progress": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "stage": {
+                "type": "string",
+                "enum": [
+                  "uploading",
+                  "training"
+                ]
+              },
+              "uploaded": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 6,
+                "maximum": 24
+              }
+            },
+            "description": "Suno Custom Models Progress"
+          },
+          "created_at": {
+            "type": "number",
+            "description": "Suno Custom Models Created At"
+          },
+          "updated_at": {
+            "type": "number",
+            "description": "Suno Custom Models Updated At"
+          },
+          "archived_at": {
+            "type": "number",
+            "description": "Suno Custom Models Archived At"
+          }
+        }
+      },
+      "CreateCustomModelAccepted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "id",
+          "task_id",
+          "status"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "task_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "uploading",
+              "training",
+              "ready",
+              "failed",
+              "archived"
+            ]
+          },
+          "idempotent_replay": {
+            "type": "boolean",
+            "description": "Suno Custom Models Idempotent Replay"
+          }
+        }
+      },
+      "CustomModelResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SunoCustomModel"
+          },
+          "started_at": {
+            "type": "number"
+          },
+          "finished_at": {
+            "type": "number"
+          },
+          "elapsed": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "CustomModelsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "items",
+              "count"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SunoCustomModel"
+                }
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "started_at": {
+            "type": "number"
+          },
+          "finished_at": {
+            "type": "number"
+          },
+          "elapsed": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "ArchivedCustomModelResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "status",
+              "capacity_released"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "archived"
+                ]
+              },
+              "capacity_released": {
+                "type": "boolean",
+                "enum": [
+                  false
+                ]
+              }
+            }
+          },
+          "started_at": {
+            "type": "number"
+          },
+          "finished_at": {
+            "type": "number"
+          },
+          "elapsed": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "GenerateWithCustomModelRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "id"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "generate"
+            ],
+            "description": "Suno Custom Models Generate Price"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Suno Custom Models Id"
+          },
+          "lyric": {
+            "type": "string",
+            "description": "Suno Custom Models Lyric"
+          },
+          "lyric_prompt": {
+            "type": "string",
+            "description": "Suno Custom Models Lyric Prompt"
+          },
+          "style": {
+            "type": "string",
+            "description": "Suno Custom Models Style"
+          },
+          "negative_tags": {
+            "type": "string",
+            "description": "Suno Custom Models Negative Tags"
+          },
+          "title": {
+            "type": "string",
+            "description": "Suno Custom Models Title"
+          },
+          "instrumental": {
+            "type": "boolean",
+            "default": false,
+            "description": "Suno Custom Models Instrumental"
+          },
+          "vocal_gender": {
+            "type": "string",
+            "enum": [
+              "f",
+              "m"
+            ]
+          },
+          "weirdness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "style_influence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "duration": {
+            "type": "integer"
+          },
+          "async": {
+            "type": "boolean"
+          },
+          "callback_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          }
+        }
+      },
+      "AsyncTaskAccepted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "trace_id"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "trace_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SunoGeneratedAudio": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "lyric": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "custom"
+            ]
+          },
+          "state": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "duration": {
+            "type": "number"
+          },
+          "audio_url": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "video_url": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          }
+        }
+      },
+      "GenerateWithCustomModelResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "success",
+          "task_id",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "task_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SunoGeneratedAudio"
+            }
+          },
+          "started_at": {
+            "type": "number"
+          },
+          "finished_at": {
+            "type": "number"
+          },
+          "elapsed": {
+            "type": "number",
+            "minimum": 0
+          },
+          "cost": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "retryable": {
+                "type": "boolean",
+                "description": "Suno Custom Models Response Error Retryable"
+              }
+            }
+          },
+          "trace_id": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,324 @@
+[
+  {
+    "name": "organic",
+    "label": "Organic web results",
+    "type": "array",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "text"
+        },
+        {
+          "name": "link",
+          "label": "Link",
+          "type": "text"
+        },
+        {
+          "name": "snippet",
+          "label": "Snippet",
+          "type": "text"
+        },
+        {
+          "name": "position",
+          "label": "Position",
+          "type": "integer"
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text"
+        },
+        {
+          "name": "image_url",
+          "label": "Image URL",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  {
+    "name": "images",
+    "label": "Image results",
+    "type": "array",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "text"
+        },
+        {
+          "name": "link",
+          "label": "Link",
+          "type": "text"
+        },
+        {
+          "name": "snippet",
+          "label": "Snippet",
+          "type": "text"
+        },
+        {
+          "name": "position",
+          "label": "Position",
+          "type": "integer"
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text"
+        },
+        {
+          "name": "image_url",
+          "label": "Image URL",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  {
+    "name": "news",
+    "label": "News results",
+    "type": "array",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "text"
+        },
+        {
+          "name": "link",
+          "label": "Link",
+          "type": "text"
+        },
+        {
+          "name": "snippet",
+          "label": "Snippet",
+          "type": "text"
+        },
+        {
+          "name": "position",
+          "label": "Position",
+          "type": "integer"
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text"
+        },
+        {
+          "name": "image_url",
+          "label": "Image URL",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  {
+    "name": "videos",
+    "label": "Video results",
+    "type": "array",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "text"
+        },
+        {
+          "name": "link",
+          "label": "Link",
+          "type": "text"
+        },
+        {
+          "name": "snippet",
+          "label": "Snippet",
+          "type": "text"
+        },
+        {
+          "name": "position",
+          "label": "Position",
+          "type": "integer"
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text"
+        },
+        {
+          "name": "image_url",
+          "label": "Image URL",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  {
+    "name": "places",
+    "label": "Places results",
+    "type": "array",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "text"
+        },
+        {
+          "name": "link",
+          "label": "Link",
+          "type": "text"
+        },
+        {
+          "name": "snippet",
+          "label": "Snippet",
+          "type": "text"
+        },
+        {
+          "name": "position",
+          "label": "Position",
+          "type": "integer"
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text"
+        },
+        {
+          "name": "image_url",
+          "label": "Image URL",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  {
+    "name": "maps",
+    "label": "Maps results",
+    "type": "array",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "text"
+        },
+        {
+          "name": "link",
+          "label": "Link",
+          "type": "text"
+        },
+        {
+          "name": "snippet",
+          "label": "Snippet",
+          "type": "text"
+        },
+        {
+          "name": "position",
+          "label": "Position",
+          "type": "integer"
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text"
+        },
+        {
+          "name": "image_url",
+          "label": "Image URL",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  {
+    "name": "people_also_ask",
+    "label": "People also ask",
+    "type": "array",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "title",
+          "label": "Title",
+          "type": "text"
+        },
+        {
+          "name": "link",
+          "label": "Link",
+          "type": "text"
+        },
+        {
+          "name": "snippet",
+          "label": "Snippet",
+          "type": "text"
+        },
+        {
+          "name": "position",
+          "label": "Position",
+          "type": "integer"
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "type": "text"
+        },
+        {
+          "name": "image_url",
+          "label": "Image URL",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  {
+    "name": "related_searches",
+    "label": "Related searches",
+    "type": "array",
+    "spec": {
+      "type": "collection",
+      "spec": [
+        {
+          "name": "query",
+          "label": "Search terms",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  {
+    "name": "answer_box",
+    "label": "Answer box",
+    "type": "collection"
+  },
+  {
+    "name": "knowledge_graph",
+    "label": "Knowledge graph",
+    "type": "collection"
+  },
+  {
+    "name": "cost",
+    "label": "API cost",
+    "type": "collection",
+    "spec": [
+      {
+        "name": "amount",
+        "label": "Amount",
+        "type": "number"
+      },
+      {
+        "name": "currency",
+        "label": "Currency",
+        "type": "text"
+      }
+    ]
+  }
+]

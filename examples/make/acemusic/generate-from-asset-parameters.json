@@ -1,0 +1,34 @@
+[
+  {
+    "name": "prompt",
+    "label": "Song idea",
+    "type": "text",
+    "required": true
+  },
+  {
+    "name": "asset_id",
+    "label": "Platform asset ID",
+    "type": "text",
+    "required": true
+  },
+  {
+    "name": "asset_type",
+    "label": "Asset type",
+    "type": "select",
+    "required": true,
+    "options": [
+      {
+        "label": "MIDI",
+        "value": "midi"
+      },
+      {
+        "label": "Image",
+        "value": "image"
+      },
+      {
+        "label": "Video",
+        "value": "video"
+      }
+    ]
+  }
+]

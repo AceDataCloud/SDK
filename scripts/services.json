@@ -34,6 +34,16 @@
     "id": "64f22fd9-0efd-445e-b0b1-135682fd66d7",
     "path": "/minimax/videos",
     "name": "MiniMax H3 Videos API"
+   },
+   {
+    "id": "8b5f8ebb-4137-5b1b-b58c-832414a8d0be",
+    "path": "/minimax/prompt-enhancement",
+    "name": "Minimax Prompt Enhancement"
+   },
+   {
+    "id": "dcccdf41-b57e-55fe-801e-de416167d729",
+    "path": "/minimax/regenerate",
+    "name": "Minimax Video Regeneration"
    }
   ],
   "tasks": "/minimax/tasks"
@@ -196,6 +206,16 @@
     "id": "fba10618-85c5-498e-904e-11db87b49954",
     "path": "/suno/availability",
     "name": "Suno Audio Availability Check API"
+   },
+   {
+    "id": "3620cff3-7d18-4e16-aeac-72abafdf8a81",
+    "path": "/suno/custom-models",
+    "name": "Suno Custom Models API"
+   },
+   {
+    "id": "ea455d55-7129-44ae-80a3-bf71aae074d8",
+    "path": "/suno/projects",
+    "name": "Suno Studio Projects API"
    }
   ],
   "tasks": "/suno/tasks"
@@ -424,6 +444,11 @@
     "id": "4c52eae4-e361-5ccb-9af4-1892e918649f",
     "path": "/acemusic/audios",
     "name": "ACE Music Audios Generation API"
+   },
+   {
+    "id": "64b99ab2-e475-5229-bc45-4f291c2e9fc2",
+    "path": "/acemusic/assets",
+    "name": "ACE Music Assets API"
    },
    {
     "id": "b3637223-92ae-5e2f-8536-6df3ef16c509",

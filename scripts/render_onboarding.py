@@ -68,7 +68,7 @@ def render(profile: dict, language: str = "en") -> str:
 
 ## 2. 复制通用应用的 API Key
 
-打开 [Applications / 我的应用]({cta("/console/applications")})，注册或登录。打开**通用应用**。复制已有 API Key，或 **Manage Keys → Create** 创建本宿主专用 Key。
+打开 [Applications / 我的应用]({cta("/console/applications")})，注册或登录，找到**通用应用**卡片。首次使用时可点击**创建 API Key**，然后用 **API KEY** 旁的复制按钮复制密钥。通过**管理密钥 → 创建**可以为这个宿主单独命名并创建密钥。
 
 核对模型/服务权限、有效期、用量限制、余额和[当前价格]({cta("/models")})。如果启用 Allowed APIs，应允许本例的 {operations}；查询权限不等于生成权限。只复制 Token 字符串，不加 Bearer、引号或空格。平台管理 Token 和 Discord 代理凭据均不能代替此 Key。
 """
@@ -85,7 +85,7 @@ Open the [verified install entry]({profile["install_url"]}) and confirm the main
 
 ## 2. Copy your application API key
 
-Open [Applications]({cta("/console/applications")}), sign in and open **General Application**. Copy its API Key or use **Manage Keys → Create** to name a separate key for this host.
+Open [Applications]({cta("/console/applications")}), sign in and find the **General Application** card. If you have no key yet, select **Create API Key**. Click the copy button beside **API KEY**, or use **Manage Keys → Create** to name a separate key for this host.
 
 Check model/service access, expiration, usage limits, balance and [current pricing]({cta("/models")}). If Allowed APIs is enabled, allow {operations}; task-query permission does not grant generation access. Copy only the raw token, without Bearer, quotation marks or spaces. A platform management token and a Discord proxy credential are different credentials.
 """

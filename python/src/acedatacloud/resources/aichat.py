@@ -7,13 +7,24 @@ from typing import Any, Literal
 AiChatModel = Literal[
     "gpt-6.2-astra",
     "gpt-6.2-sol",
+    "gpt-6.1-sol",
     "mimo-v2.6-pro",
     "mimo-v2.6-flash",
     "gpt-6.1-terra",
+    "gpt-6-sol",
+    "gpt-6-luna",
+    "grok-4.7",
+    "gemini-3.8-flash",
+    "gpt-6-astra",
+    "gpt-5.6-luna",
+    "gpt-5.6-terra",
     "gpt-5.6-sol-fast",
+    "gpt-5.6-sol",
     "gpt-5.5",
     "gpt-5.5-pro",
     "gpt-5.4",
+    "gpt-5.4-mini",
+    "gpt-5.4-nano",
     "gpt-5.4-pro",
     "gpt-5.2",
     "gpt-5.1",
@@ -81,6 +92,7 @@ AiChatModel = Literal[
     "deepseek-v4.1-flash-1017",
     "deepseek-v4.1-flash",
     "deepseek-v4-flash",
+    "grok-4.5",
     "deepseek-flash",
     "deepseek-v4-pro",
     "deepseek-v3.2",
@@ -107,15 +119,42 @@ class AiChat:
     def create(
         self,
         *,
-        model: str,
-        question: str,
+        model: str | None = None,
+        question: str | None = None,
+        action: Literal["chat", "retrieve", "retrieve_batch", "update", "delete"] | None = None,
         id: str | None = None,
         preset: str | None = None,
         stateful: bool | None = None,
         references: list[str] | None = None,
+        ids: list[str] | None = None,
+        title: str | None = None,
+        messages: list[dict[str, Any]] | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
-        body: dict[str, Any] = {"model": model, "question": question, **kwargs}
+        if action in (None, "chat"):
+            if model is None or question is None:
+                raise ValueError("Chat requires model and question")
+        elif action in ("retrieve", "update", "delete"):
+            if id is None:
+                raise ValueError(f"{action} requires id")
+        elif action == "retrieve_batch":
+            if ids is None and "user_id" not in kwargs and "application_id" not in kwargs:
+                raise ValueError("retrieve_batch requires ids, user_id or application_id")
+        else:
+            raise ValueError(f"Unsupported conversation action: {action}")
+        body: dict[str, Any] = {**kwargs}
+        if model is not None:
+            body["model"] = model
+        if question is not None:
+            body["question"] = question
+        if action is not None:
+            body["action"] = action
+        if ids is not None:
+            body["ids"] = ids
+        if title is not None:
+            body["title"] = title
+        if messages is not None:
+            body["messages"] = messages
         if id is not None:
             body["id"] = id
         if preset is not None:
@@ -136,15 +175,42 @@ class AsyncAiChat:
     async def create(
         self,
         *,
-        model: str,
-        question: str,
+        model: str | None = None,
+        question: str | None = None,
+        action: Literal["chat", "retrieve", "retrieve_batch", "update", "delete"] | None = None,
         id: str | None = None,
         preset: str | None = None,
         stateful: bool | None = None,
         references: list[str] | None = None,
+        ids: list[str] | None = None,
+        title: str | None = None,
+        messages: list[dict[str, Any]] | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
-        body: dict[str, Any] = {"model": model, "question": question, **kwargs}
+        if action in (None, "chat"):
+            if model is None or question is None:
+                raise ValueError("Chat requires model and question")
+        elif action in ("retrieve", "update", "delete"):
+            if id is None:
+                raise ValueError(f"{action} requires id")
+        elif action == "retrieve_batch":
+            if ids is None and "user_id" not in kwargs and "application_id" not in kwargs:
+                raise ValueError("retrieve_batch requires ids, user_id or application_id")
+        else:
+            raise ValueError(f"Unsupported conversation action: {action}")
+        body: dict[str, Any] = {**kwargs}
+        if model is not None:
+            body["model"] = model
+        if question is not None:
+            body["question"] = question
+        if action is not None:
+            body["action"] = action
+        if ids is not None:
+            body["ids"] = ids
+        if title is not None:
+            body["title"] = title
+        if messages is not None:
+            body["messages"] = messages
         if id is not None:
             body["id"] = id
         if preset is not None:

@@ -1,0 +1,345 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Minimax Prompt Enhancement",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.acedata.cloud"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/minimax/prompt-enhancement": {
+      "post": {
+        "summary": "Minimax Prompt Summary",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/H3ContextIRReq"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Minimax Prompt Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "task": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "model": {
+                          "type": "string",
+                          "enum": [
+                            "MiniMax-H3"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "queued",
+                            "running",
+                            "succeeded",
+                            "failed"
+                          ]
+                        },
+                        "content": {
+                          "type": "object",
+                          "properties": {
+                            "prompt": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "usage": {
+                          "type": "object",
+                          "properties": {
+                            "total_seconds": {
+                              "type": "number"
+                            },
+                            "input_seconds": {
+                              "type": "number"
+                            },
+                            "output_seconds": {
+                              "type": "number"
+                            },
+                            "input_image_count": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "created_at": {
+                          "type": "integer"
+                        },
+                        "updated_at": {
+                          "type": "integer"
+                        },
+                        "task_type": {
+                          "type": "string"
+                        },
+                        "modality": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "minimax_prompt_enhancement"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "H3ContextIRReq": {
+        "type": "object",
+        "required": [
+          "model",
+          "content",
+          "duration"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "MiniMax-H3"
+            ]
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentItem"
+            }
+          },
+          "duration": {
+            "type": "integer",
+            "enum": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "ratio": {
+            "type": "string",
+            "enum": [
+              "adaptive",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "async": {
+            "type": "boolean",
+            "default": false
+          },
+          "callback_url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "additionalProperties": false
+      },
+      "VideoGenerationV2Resp": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        }
+      },
+      "ContentItem": {
+        "type": "object",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "image_url",
+              "video_url",
+              "audio_url"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "video_url": {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "audio_url": {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "first_frame",
+              "last_frame",
+              "reference_image",
+              "reference_video",
+              "reference_audio"
+            ]
+          }
+        }
+      },
+      "OaiError": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "error": {
+            "$ref": "#/components/schemas/OaiErrorDetail"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        }
+      },
+      "OaiErrorDetail": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "http_code": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Err400": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OaiError"
+            }
+          }
+        }
+      },
+      "Err401": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OaiError"
+            }
+          }
+        }
+      },
+      "Err402": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OaiError"
+            }
+          }
+        }
+      },
+      "Err422": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OaiError"
+            }
+          }
+        }
+      },
+      "Err429": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OaiError"
+            }
+          }
+        }
+      },
+      "Err500": {
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/OaiError"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

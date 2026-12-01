@@ -14,6 +14,22 @@ import (
 	"time"
 )
 
+func TestMinimaxPromptResultRequiresCompletedTextTask(t *testing.T) {
+	for _, tc := range []struct{ kind, status, prompt string }{
+		{"regeneration", "succeeded", "An echoed input prompt"},
+		{"h3_context_ir", "succeeded", " "},
+		{"h3_context_ir", "failed", "An intermediate prompt"},
+	} {
+		state := map[string]any{"response": map[string]any{"task": map[string]any{
+			"task_type": tc.kind, "status": tc.status,
+			"content": map[string]any{"prompt": tc.prompt},
+		}}}
+		if got := taskStatus(state); got != "failed" {
+			t.Errorf("task status = %s for %+v", got, tc)
+		}
+	}
+}
+
 func TestNewClient_RequiresTokenOrHandler(t *testing.T) {
 	t.Setenv("ACEDATACLOUD_API_TOKEN", "")
 	_, err := NewClient()
@@ -198,6 +214,82 @@ func TestSunoAvailability(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestSunoRetryPermission(t *testing.T) {
+	for _, flag := range []any{nil, false, true, "true", float64(1)} {
+		t.Run(fmt.Sprintf("retryable=%v", flag), func(t *testing.T) {
+			calls := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				w.WriteHeader(http.StatusServiceUnavailable)
+				errorData := map[string]any{"code": "api_error", "message": "Fixture"}
+				if flag != nil {
+					errorData["retryable"] = flag
+				}
+				_ = json.NewEncoder(w).Encode(map[string]any{"error": errorData})
+			}))
+			defer srv.Close()
+			client, err := NewClient(WithAPIToken("test-token"), WithBaseURL(srv.URL), WithMaxRetries(1))
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = client.Suno().Generate(context.Background(), SunoGenerateRequest{Prompt: "A song"})
+			want := 1
+			if flag == true {
+				want = 2
+			}
+			if err == nil || calls != want {
+				t.Fatalf("calls=%d, want=%d, err=%v", calls, want, err)
+			}
+		})
+	}
+}
+
+func TestSunoDoesNotRetryLostSubmission(t *testing.T) {
+	calls := make(chan struct{}, 3)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls <- struct{}{}
+		conn, _, err := w.(http.Hijacker).Hijack()
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		_ = conn.Close()
+	}))
+	defer srv.Close()
+	client, err := NewClient(WithAPIToken("test-token"), WithBaseURL(srv.URL), WithMaxRetries(2))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = client.Suno().Generate(context.Background(), SunoGenerateRequest{Prompt: "A song"})
+	if err == nil || len(calls) != 1 {
+		t.Fatalf("calls=%d, err=%v", len(calls), err)
+	}
+}
+
+func TestSunoPersonaAvailability(t *testing.T) {
+	const id = "33333333-3333-4333-8333-333333333333"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		if !reflect.DeepEqual(body, map[string]any{"persona_id": id}) {
+			t.Errorf("unexpected body: %#v", body)
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"success": true, "data": map[string]any{"id": id, "available": false}})
+	}))
+	defer srv.Close()
+	client, err := NewClient(WithAPIToken("test-token"), WithBaseURL(srv.URL))
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := client.Suno().Availability(context.Background(), SunoAvailabilityRequest{PersonaID: id})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result["data"].(map[string]any)["available"] != false {
+		t.Fatalf("lost false result: %#v", result)
 	}
 }
 
@@ -658,6 +750,70 @@ func TestPublicChatModelsPassthrough(t *testing.T) {
 	}
 }
 
+func TestOpenAIImageMultipartFiles(t *testing.T) {
+	first := []byte{137, 80, 78, 71, 13, 10, 26, 10, 1}
+	second := []byte{137, 80, 78, 71, 13, 10, 26, 10, 2}
+	mask := []byte{137, 80, 78, 71, 13, 10, 26, 10, 3}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/openai/images/edits" ||
+			r.Header.Get("Authorization") != "Bearer test-token" {
+			t.Error("unexpected request method, path or authorization")
+		}
+		if err := r.ParseMultipartForm(1 << 20); err != nil {
+			t.Errorf("parse multipart request: %v", err)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		defer r.MultipartForm.RemoveAll()
+		if r.FormValue("prompt") != "Add a hat" || r.FormValue("model") != "gpt-image-2.6-flare" || r.FormValue("n") != "2" {
+			t.Errorf("unexpected form fields: %v", r.MultipartForm.Value)
+		}
+		for field, contents := range map[string]map[string][]byte{
+			"image": {"first.png": first, "second.png": second},
+			"mask":  {"mask.png": mask},
+		} {
+			files := r.MultipartForm.File[field]
+			if len(files) != len(contents) {
+				t.Errorf("%s file count = %d, want %d", field, len(files), len(contents))
+			}
+			for _, file := range files {
+				if file.Header.Get("Content-Type") != "image/png" {
+					t.Errorf("unexpected content type for %s", file.Filename)
+				}
+				part, err := file.Open()
+				if err != nil {
+					t.Error(err)
+					continue
+				}
+				actual, err := io.ReadAll(part)
+				part.Close()
+				if err != nil || !reflect.DeepEqual(actual, contents[file.Filename]) {
+					t.Errorf("unexpected bytes for %s", file.Filename)
+				}
+				delete(contents, file.Filename)
+			}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"task_id":"existing-fixture-id"}`)
+	}))
+	defer server.Close()
+	client, err := NewClient(WithAPIToken("test-token"), WithBaseURL(server.URL))
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := client.OpenAI().Images().EditMultipart(context.Background(),
+		map[string]string{"prompt": "Add a hat", "model": "gpt-image-2.6-flare", "n": "2"},
+		[]OpenAIImageFile{{Filename: "first.png", Data: first}, {Filename: "second.png", Data: second}},
+		&OpenAIImageFile{Filename: "mask.png", Data: mask},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result["task_id"] != "existing-fixture-id" {
+		t.Errorf("unexpected result: %v", result)
+	}
+}
+
 func TestOpenAIImageQualityPassthrough(t *testing.T) {
 	for _, model := range []OpenAIImageModel{
 		OpenAIImageModelGPTImage25Flare, OpenAIImageModelGPTImage25Sunburst,
@@ -796,6 +952,13 @@ func TestNanoBanana21Requests(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestNanoBananaAutoAspectRatio(t *testing.T) {
+	body := (NanoBananaGenerateRequest{Action: "generate", Model: "nano-banana-2.1", Prompt: "A vase", AspectRatio: "auto"}).toBody()
+	if body["aspect_ratio"] != "auto" {
+		t.Fatalf("automatic aspect ratio changed: %+v", body)
 	}
 }
 
@@ -1449,5 +1612,73 @@ func TestOpenAIImageMarkupAndComplexity(t *testing.T) {
 	}
 	if _, err := client.OpenAI().Images().Edit(context.Background(), req); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestTypedGPTImageRequestsAndOriginalTask(t *testing.T) {
+	ctx := context.Background()
+	var paths []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		paths = append(paths, r.URL.Path)
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode request: %v", err)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/openai/images/generations":
+			want := map[string]any{
+				"model": "gpt-image-2", "prompt": "A vase", "quality": "high", "size": "1024x1024",
+				"background": "transparent", "moderation": "low", "response_format": "url", "output_compression": float64(0),
+				"partial_images": float64(0), "n": float64(1), "async": true, "callback_url": "https://example.test/callback",
+			}
+			if !reflect.DeepEqual(body, want) {
+				t.Errorf("generate body = %#v, want %#v", body, want)
+			}
+			fmt.Fprint(w, `{"task_id":"gpt-original-task"}`)
+		case "/openai/images/edits":
+			want := map[string]any{
+				"prompt": "Change the color", "image": []any{"https://example.test/vase.png"},
+				"input_fidelity": "high", "async": false,
+			}
+			if !reflect.DeepEqual(body, want) {
+				t.Errorf("edit body = %#v, want %#v", body, want)
+			}
+			fmt.Fprint(w, `{"data":[{"url":"https://example.test/edit.png"}]}`)
+		case "/openai/tasks":
+			if !reflect.DeepEqual(body, map[string]any{"action": "retrieve", "id": "gpt-original-task"}) {
+				t.Errorf("wrong task body: %#v", body)
+			}
+			fmt.Fprint(w, `{"status":"succeeded","response":{"data":[{"url":"https://example.test/vase.png"}]}}`)
+		default:
+			t.Errorf("unexpected route: %s", r.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+	client, err := NewClient(WithAPIToken("fixture-token"), WithBaseURL(srv.URL), WithMaxRetries(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	on, off, one, zero := true, false, 1, 0
+	generated, err := client.OpenAI().Images().Generate(ctx, OpenAIImageRequest{
+		Model: OpenAIImageModelGPTImage2, Prompt: "A vase", Quality: "high", Size: "1024x1024", Background: "transparent", Moderation: "low",
+		ResponseFormat: "url", CallbackURL: "https://example.test/callback", OutputCompression: &zero, PartialImages: &zero,
+		N: &one, Async: &on, Extra: map[string]any{"quality": "medium"},
+	})
+	if err != nil || generated["task_id"] != "gpt-original-task" {
+		t.Fatalf("expected original task, got %#v %v", generated, err)
+	}
+	if _, err := client.Tasks().Get(ctx, "openai", generated["task_id"].(string)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.OpenAI().Images().Edit(ctx, OpenAIImageRequest{
+		Prompt: "Change the color", Image: []string{"https://example.test/vase.png"},
+		InputFidelity: "high", Async: &off,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(paths, []string{"/openai/images/generations", "/openai/tasks", "/openai/images/edits"}) {
+		t.Fatalf("unexpected paths: %v", paths)
 	}
 }

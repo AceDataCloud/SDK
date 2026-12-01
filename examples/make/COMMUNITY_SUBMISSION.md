@@ -1,12 +1,12 @@
 # Current Make Community submission worksheet
 
-Checked **2026-10-19** against the live [Community App Submission form](https://f.make.com/submit-your-app), which was open. This worksheet records required fields; it is not a submission, agreement acceptance, partner-status claim or public installation link.
+Checked **2026-11-30** against the live [Community App Submission form](https://f.make.com/submit-your-app). Record the actual app ID, Make zone, version, invite link, submission receipt, and review status for each product after verification.
 
 ## Current rules that affect these apps
 
 The live form says **only official Make Partners with a signed Partnership Agreement** may submit. Do not infer partner eligibility from owning a Make account or from a private Custom App.
 
-For **Name of your App**, the form requires the exact service name, excludes the developer company unless it is part of the official product name, and limits the name to 60 characters. The directory-name drafts below therefore use **Suno**, **Seedance**, **HappyHorse**, **GPT Image**, and **Nano Banana**. Put **provided by Ace Data Cloud** in accurate descriptions, the provider identity and the landing page. Do not paste a README ownership title such as “Suno by Ace Data Cloud” into this field.
+For **Name of your App**, the form requires the exact service name, excludes the developer company unless it is part of the official product name, and limits the name to 60 characters. Use the service-only drafts below and put **provided by Ace Data Cloud** in the description, publisher identity, and landing page.
 
 The form limits the short description to **200 characters**. Its logo must illustrate the service; the owner is responsible for rights and permissions. The form says a new logo is unnecessary if the app already contains the suitable logo or the service already has a directory logo. Do not substitute the Ace company logo or assume third-party trademark rights.
 
@@ -42,16 +42,21 @@ These rules refine the more general [app naming guidance](https://developers.mak
 | HappyHorse | Generate HappyHorse videos with the integration provided by Ace Data Cloud. Bring your own API token and retrieve completed video using the same task ID. |
 | GPT Image | Generate GPT Image pictures with the integration provided by Ace Data Cloud. Bring your own API token and retrieve one completed image using the same task ID. |
 | Nano Banana | Generate Nano Banana pictures with the integration provided by Ace Data Cloud. Bring your own API token and retrieve one completed image using the same task ID. |
+| [ACE Music](acemusic/PUBLICATION.md) | Generate songs or lyrics, import reference audio, and retrieve original task results with ACE Music through the Ace Data Cloud API. |
+| [Veo](veo/PUBLICATION.md) | Generate Veo videos from text or frame images through Ace Data Cloud, and retrieve completed media using the original task ID. |
+| [Google SERP](serp/PUBLICATION.md) | Get Google web, image, news, map, place, and video results one page at a time through the Ace Data Cloud API. |
+| [Seedream](seedream/PUBLICATION.md) | Generate or edit a Seedream image through Ace Data Cloud and retrieve the result using the original task ID. |
+| [Wan](wan/PUBLICATION.md) | Generate Wan videos from text or a first-frame image through Ace Data Cloud and retrieve the result using the original task ID. |
 
 ### Data-processing draft for owner verification
 
-The Make modules send the user's Ace Data Cloud application token and chosen request parameters over HTTPS to `api.acedata.cloud`. The connection reads the model list, the generation action submits one asynchronous task, and the lookup action reads that task ID. Generation prompts and the selected service/model parameters are processed by the Ace API. Make stores the connection and scenario execution data according to its own settings. Application code sanitizes Authorization and internal task-envelope fields in logs and maps only the documented task/status/media outputs for lookup. No separate developer licensing check or additional data-collection endpoint is implemented in this source.
+The Make modules send the user's Ace Data Cloud application token and chosen request parameters over HTTPS to `api.acedata.cloud`. Most connections read the model list. ACE Music reads one page of task history instead. The Ace API processes generation prompts, reference media links, task identifiers, or Google search queries according to the chosen service. Make stores connection and scenario execution data according to its own settings. Application code sanitizes Authorization in logs. Review each product's deployed connection, request and output mapping, and redacted scenario logs before approving its data-processing declaration.
 
 This is a technical source description, **not** a legal claim that the API provider cannot access request data. The authorized owner must supply the applicable privacy/retention terms, support contact and service-rights confirmation; do not copy the form's example “no data accessible to the developer” wording when it is untrue.
 
 ## Existing account and partner inspection
 
-1. Open the intended **existing** Make account through [login](https://www.make.com/en/login). Confirm account, actual zone, organization/team, Custom Apps access and existing five service apps before considering registration or another app.
+1. Open the intended **existing** Make account through [login](https://www.make.com/en/login). Confirm account, actual zone, organization/team, and Custom Apps access. Inspect existing service apps before creating a new app.
 2. Inspect existing Make Apps Editor configuration/credentials. The documented development scopes are `sdk-apps:read` and `sdk-apps:write`; reuse already authorized access. If the account lacks the required role or permissions, report the exact missing role instead of expanding access.
 3. Check existing partner records, the partner manager and earlier submission/review threads. [Partner program](https://www.make.com/en/partners), [Community program](https://developers.make.com/custom-apps-documentation/community-apps/how-does-it-work), and the [live submission form](https://f.make.com/submit-your-app) are entry points, not proof of an active Ace agreement. No new account or agreement is created by this worksheet.
 4. If Community eligibility is absent, inspect the [technical-review route](https://developers.make.com/custom-apps-documentation/app-review/request-app-review) and ask the relevant Make technical/partner contact which route fits the implemented Ace API integrations. Use existing discussions first; deduplicate before sending. Do not repeatedly resubmit or imply an agreement exists.

@@ -5,18 +5,29 @@ Official SDK clients for the [AceDataCloud API](https://platform.acedata.cloud?u
 ## Get your Ace Data Cloud API key
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
-2. Find **General application**. A general key can use the services available to your account; a dedicated application's key is limited to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen).
-3. Copy the **API Key** from the application card, or open **Keys / Manage Keys → Create** to create a separate key for this integration. Give it a recognizable name so you can revoke or rotate it independently.
-4. When creating a key, review **Expiration Time**, **Set Usage Limitation**, and **Allowed APIs**. Enable only the restrictions you need, allow the operations you will call, then click **Create** and copy the token from the key list. Task lookup does not grant permission to submit a generation. Confirm the application's balance can cover your first request; any trial allowance is whatever your account currently displays.
-5. Copy only the token value, without quotation marks, spaces, or `Bearer `. An API Key / API Token field expects this raw value; only a manually configured HTTP `Authorization` header needs the `Bearer ` prefix. A `platform-...` account-management token cannot replace a generation API key.
+2. Find the **General Application** card. If the card shows **Create API Key**, select it to create your first key. A general key can use the services available to your account. Each dedicated application key is scoped to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen).
+3. Click the copy button beside **API KEY**. Pass only the raw value to the SDK, without spaces, quotation marks or `Bearer `. Confirm the application balance can cover the request; any trial allowance is whatever your account displays. A `platform-...` account token cannot replace this generation key.
 
-![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+![Copy the General application API key](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
+See the [detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) for permissions, limits and expiration.
 
 Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
 
 Use this application key for API requests. SDK account-management methods require the separate credential described in their management documentation; do not interchange it with the API key. The optional x402 payment flow below is a separate way to pay for supported requests.
+
+## Quickstart
+
+Install a client, send a chat message and read its response:
+[Python](python/README.md#quick-start), [TypeScript](typescript/README.md#quick-start),
+or [Go](go/README.md#quick-start). Each example uses a General application key.
+
+## Optional project keys
+
+For independently revocable credentials, use **Keys / Manage Keys → Create** and
+review allowed APIs, limits and expiration in the
+[detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
+Task lookup permission does not grant permission to submit generation.
 
 ## For single-service integration maintainers
 
@@ -49,6 +60,72 @@ Use the protocol published for the selected model. For example, `claude-sonnet-5
 
 Native Messages examples for `claude-fable-5-2`: [Python](python/README.md#claude-fable-52), [TypeScript](typescript/README.md#claude-fable-52), and [Go](go/README.md#claude-fable-52). All three SDKs accept the exact model ID without a new client release.
 
+## Gemini native GenerateContent
+
+Use an application API token and set the client base URL to
+`https://api.acedata.cloud`. The methods use `/v1/models/{model}:generateContent`
+for JSON and `/v1/models/{model}:streamGenerateContent?alt=sse` for streaming.
+
+| Language | Client base option | JSON | SSE |
+| --- | --- | --- | --- |
+| Python | `base_url` | `client.gemini.generate_content(...)` | `client.gemini.stream_generate_content(...)` |
+| TypeScript | `baseURL` | `client.gemini.generateContent(...)` | `client.gemini.streamGenerateContent(...)` |
+| Go | `WithBaseURL` | `client.Gemini().GenerateContent(...)` | `client.Gemini().StreamGenerateContent(...)` |
+
+Pass the model ID and native `contents`. Additional fields use the Gemini JSON
+shape, including `systemInstruction`, `generationConfig`, `safetySettings`,
+`tools`, and `toolConfig`. The streaming methods yield native response objects,
+including usage frames whose `candidates` can be `null`.
+
+[Gemini API reference](https://docs.acedata.cloud/openapi/gemini.json)
+
+## MiniMax H3 prompt enhancement and regeneration
+
+For these Beta operations, use `https://api.acedata.cloud` as the client base
+URL and pass an application API token. Both operations return a task handle
+which queries `/minimax/tasks` using the returned task ID.
+
+| Language | Client base option | Enhance a prompt | Regenerate a video |
+| --- | --- | --- | --- |
+| Python | `base_url` | `client.minimax.prompt_enhancement(...)` | `client.minimax.regenerate(...)` |
+| TypeScript | `baseURL` | `client.minimax.prompt_enhancement(...)` | `client.minimax.regenerate(...)` |
+| Go | `WithBaseURL` | `client.Minimax().PromptEnhancement(...)` | `client.Minimax().Regenerate(...)` |
+
+Prompt enhancement uses `MiniMax-H3`, a `content` array and an integer duration
+of 4–15 seconds. Pure text needs an explicit ratio. Read the enhanced text in
+`response.task.content.prompt` from the handle. Regenerate uses `MiniMax-H3`
+and `2K`, with either your own completed 768P H3 task ID or the original input
+content and one `base_video` item. Read the regenerated video URL in
+`response.task.content.url`.
+
+[MiniMax H3 service and API definitions](https://platform.acedata.cloud/api/v1/services/minimax/?lang=en)
+
+## Suno Beta custom models and Studio projects
+
+Use the `suno` provider with an application API key and a client base URL of
+`https://api.acedata.cloud`. Custom model creation returns a model `id` and a
+training `task_id` in the same response. Use the model ID to retrieve training
+status and to generate audio after the model reaches `ready`.
+
+| Language | Create and retrieve a custom model | Create and retrieve a project |
+| --- | --- | --- |
+| Python | `create_custom_model`, `get_custom_model` | `create_project`, `get_project` |
+| TypeScript | `createCustomModel`, `getCustomModel` | `createProject`, `getProject` |
+| Go | `CreateCustomModel`, `GetCustomModel` | `CreateProject`, `GetProject` |
+
+Keep the project's `data.id` and latest `version_id` for operations that modify
+the project. Every project write requires a caller-supplied `Idempotency-Key`
+of at most 128 characters. Reuse the same key and payload when recovering a
+write. Reusing the key for the same action with a different payload returns
+HTTP 409. Custom model creation also accepts an optional key.
+
+Custom model generation and project upload, add track, generate track, replace
+section, commit candidate, and render return task handles. Poll the returned
+task ID through the handle to get the final result from `/suno/tasks`.
+The server queues these six project operations even when `async` is false.
+
+[Suno service and API definitions](https://platform.acedata.cloud/api/v1/services/suno/?lang=en)
+
 ## Framework examples
 
 - [LangChain chat](examples/langchain/): use `langchain-openai` with the
@@ -63,7 +140,7 @@ client
 │
 ├── ── provider axis — one namespace per service, fully typed ──
 │   ├── kling       # every Kling parameter, validated
-│   ├── veo         # generate / upsample / extend / reshoot / objects
+│   ├── veo         # video generation and 1080p output
 │   ├── glm
 │   └── openai      # OpenAI-compatible completions & responses
 │
@@ -92,7 +169,7 @@ want "generate an image" and are happy with common parameters plus a
 
 - **Task-based generation**: Image/audio/video endpoints return a `TaskHandle` that polls until completion
 - **SSE streaming**: Chat and OpenAI-compat endpoints support streaming via Server-Sent Events
-- **Automatic retries**: Transient errors (5xx, network) are retried with exponential backoff + jitter
+- **Automatic retries**: Retry policies are service-specific. Suno requires literal `error.retryable: true` and never automatically resubmits after a network failure or timeout; ACE Music submissions are not automatically retried. Other transient errors use exponential backoff + jitter.
 - **Error hierarchy**: Typed errors for auth, rate-limit, balance, validation, moderation, etc.
 - **Dual base URLs**: calling plane (`x402.acedata.cloud`) and management plane (`platform.acedata.cloud`)
 - **Pluggable payment handler**: on `402 Payment Required`, the SDK invokes an optional handler to produce the retry headers — the integration point for on-chain (x402) payments
@@ -100,11 +177,9 @@ want "generate an image" and are happy with common parameters plus a
 ## Platform balances and usage retention
 
 Python and TypeScript expose application details through `client.platform.applications.get`.
-Use an Account Token, not a generation API key. For Proxy-type services, a paused
-balance sync or sync timeout returns the last saved `remaining_amount`; a positive
-balance does not establish current service availability. Check service status,
-`disabled`, and `expired_at`, and interpret the amount using `service.unit`, not
-as dollars. The balance endpoint, authentication, and field names are unchanged.
+Use an Account Token, not a generation API key. Legacy Proxy services are retired;
+historical balances do not establish service availability. The SDK does not expose
+proxy usage or service-proxy discovery helpers.
 See the [application details guide](https://platform.acedata.cloud/documents/platform-application-detail).
 
 Application list, detail, and create responses expose `allow_overdraft`, a
@@ -152,6 +227,23 @@ proxy timeout does not mean the task stopped. Continue retrieving the original t
 when its ID is available; if it remains without a final state for an extended period,
 provide its `trace_id` to support. This limit does not change trial API availability
 or billing rules: charges are still settled after the request using actual usage.
+
+## AI Chat conversations
+
+Use an application token and configure the calling base URL as
+`https://api.acedata.cloud` for AI Chat conversation requests.
+
+| Conversation API | Python | TypeScript | Go |
+| --- | --- | --- | --- |
+| Production JSON | `client.aichat.create(...)` | `client.aichat.create(...)` | `client.AiChat().Create(...)` |
+| Alpha JSON | `client.aichat2.create(options)` | `client.aichat2.create(options)` | `client.AiChatV2().Create(...)` |
+| Alpha SSE | `client.aichat2.create_stream(options)` | `client.aichat2.createStream(options)` | `client.AiChatV2().CreateStream(...)` |
+
+For asynchronous Alpha requests, use `"async_": True` in Python, `async: true` in
+TypeScript, or `Async: &enabled` in Go. Retrieve the result through the same Alpha
+resource with action `retrieve` and the ID returned by the first call.
+
+[AI Chat conversation contract](https://docs.acedata.cloud/openapi/aichat.json)
 
 ## Paying Per Request with X402
 
@@ -265,6 +357,9 @@ A task targets two MP3 candidates. Preserve the original task ID for polling;
 partial failure is terminal and does not become full success because one audio URL
 exists. ACE Music generation/lyrics submissions are not automatically retried after
 network or server errors. Reconcile a lost submission before creating a replacement.
+For song generation and reference asset uploads, supply `idempotency_key` in Python,
+`idempotencyKey` in TypeScript, or `IdempotencyKey` in Go. Reuse the same key and
+request body to recover the original task after a lost response.
 Package publication and API deployment are release prerequisites.
 
 The ACE Music provider also has a typed `tasks`/`Tasks` method for retrieve,

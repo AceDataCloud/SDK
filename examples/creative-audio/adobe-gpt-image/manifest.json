@@ -1,0 +1,19 @@
+{
+  "testId": "ace-gpt-image-task-import",
+  "name": "GPT Image Import",
+  "version": "0.1.0",
+  "manifestVersion": 2,
+  "requirements": {
+    "apps": [{ "name": "Express", "apiVersion": 1 }]
+  },
+  "entryPoints": [
+    {
+      "type": "panel",
+      "id": "gpt-image",
+      "main": "index.html",
+      "permissions": {
+        "sandbox": ["allow-popups", "allow-popups-to-escape-sandbox"]
+      }
+    }
+  ]
+}

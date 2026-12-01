@@ -1,0 +1,24 @@
+{
+  "url": "/wan/videos",
+  "method": "POST",
+  "type": "json",
+  "body": {
+    "action": "text2video",
+    "model": "wan2.6-t2v",
+    "async": true,
+    "prompt": "{{parameters.prompt}}",
+    "duration": "{{parameters.duration}}"
+  },
+  "response": {
+    "valid": {
+      "condition": "{{!body.error && body.success !== false && length(ifempty(body.task_id, '')) > 0}}",
+      "message": "No accepted Wan task ID. Check request history before trying again.",
+      "type": "RuntimeError"
+    },
+    "output": {
+      "task_id": "{{body.task_id}}",
+      "status": "pending",
+      "trace_id": "{{body.trace_id}}"
+    }
+  }
+}

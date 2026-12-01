@@ -33,6 +33,7 @@ export class Veo {
     return this.transport.request('POST', '/veo/videos', { json: body });
   }
 
+  /** @deprecated Legacy Veo endpoint. For 1080p, use `generate({ action: 'get1080p', videoId })`. */
   async upsample(opts: {
     videoId: string;
     action: '1080p' | '4k' | 'gif';
@@ -46,6 +47,7 @@ export class Veo {
     return this.transport.request('POST', '/veo/upsample', { json: body });
   }
 
+  /** @deprecated Legacy Veo endpoint kept for existing integrations. */
   async extend(opts: {
     videoId: string;
     model: 'veo31-fast' | 'veo31' | (string & {});
@@ -61,6 +63,7 @@ export class Veo {
     return this.transport.request('POST', '/veo/extend', { json: body });
   }
 
+  /** @deprecated Legacy Veo endpoint kept for existing integrations. */
   async reshoot(opts: {
     videoId: string;
     motionType: 'STATIONARY' | 'STATIONARY_UP' | 'STATIONARY_DOWN' | 'STATIONARY_LEFT' | 'STATIONARY_RIGHT' | 'STATIONARY_DOLLY_IN_ZOOM_OUT' | 'STATIONARY_DOLLY_OUT_ZOOM_IN' | 'UP' | 'DOWN' | 'LEFT_TO_RIGHT' | 'RIGHT_TO_LEFT' | 'FORWARD' | 'BACKWARD' | 'DOLLY_IN_ZOOM_OUT' | 'DOLLY_OUT_ZOOM_IN' | (string & {});
@@ -74,6 +77,7 @@ export class Veo {
     return this.transport.request('POST', '/veo/reshoot', { json: body });
   }
 
+  /** @deprecated Legacy Veo endpoint kept for existing integrations. */
   async objects(opts: {
     videoId: string;
     action: 'insert' | 'remove';

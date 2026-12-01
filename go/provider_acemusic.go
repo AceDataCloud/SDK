@@ -26,7 +26,7 @@ type AcemusicGenerateRequest struct {
 	Style string
 	// Required for custom generation; optional for cover and mashup.
 	Title string
-	// HTTPS URL of an MP3 source file for upload. Use audio_id or mashup_audio_ids for already imported or generated
+	// Publicly downloadable HTTPS MP3 URL. Keep the link reachable until the task delivers the playback and download
 	AudioURL string
 	// Optional display name for an upload.
 	Name string
@@ -36,6 +36,10 @@ type AcemusicGenerateRequest struct {
 	MashupAudioIDs []string
 	// Audio reference strength for cover and mashup. Defaults to 60.
 	AudioInfluence float64
+	// The platform asset ID from a successful import owned by this caller.
+	AssetID string
+	// Reference asset type. It must match the imported asset.
+	AssetType string
 	// optional
 	IdempotencyKey string
 	// Async submits without blocking; poll the returned handle. Defaults true.
@@ -86,6 +90,12 @@ func (r AcemusicGenerateRequest) toBody() map[string]any {
 	if r.AudioInfluence != 0 {
 		body["audio_influence"] = r.AudioInfluence
 	}
+	if r.AssetID != "" {
+		body["asset_id"] = r.AssetID
+	}
+	if r.AssetType != "" {
+		body["asset_type"] = r.AssetType
+	}
 	body["async"] = true
 	if r.Async != nil {
 		body["async"] = *r.Async
@@ -119,6 +129,137 @@ func (c *Acemusic) Generate(ctx context.Context, req AcemusicGenerateRequest) (*
 		return nil, err
 	}
 	return newTaskHandle(taskIDFrom(result), "/acemusic/tasks", c.t, result), nil
+}
+
+// AcemusicUploadAssetRequest is the input to acemusic.UploadAsset.
+type AcemusicUploadAssetRequest struct {
+	// Reference type. Imports accept standard MIDI, PNG/JPEG/WebP images, or MP4 video up to 60 seconds. Each type i
+	Type string
+	// A publicly downloadable HTTPS source URL. Local files can first be uploaded to the platform file service.
+	URL string
+	// Optional asset display name.
+	Name string
+	// optional
+	IdempotencyKey string
+	// Async submits without blocking; poll the returned handle. Defaults true.
+	Async *bool
+	// CallbackURL optionally receives the completion webhook.
+	CallbackURL string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r AcemusicUploadAssetRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["type"] = r.Type
+	body["url"] = r.URL
+	if r.Name != "" {
+		body["name"] = r.Name
+	}
+	body["async"] = true
+	if r.Async != nil {
+		body["async"] = *r.Async
+	}
+	body["action"] = "upload"
+	if r.CallbackURL != "" {
+		body["callback_url"] = r.CallbackURL
+	}
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// UploadAsset Import one MIDI, image or video asset as a priced task where enabled.
+func (c *Acemusic) UploadAsset(ctx context.Context, req AcemusicUploadAssetRequest) (*TaskHandle, error) {
+	result, err := c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/acemusic/assets",
+		Body:   req.toBody(),
+		ExtraHeaders: func() map[string]string {
+			headers := map[string]string{}
+			if req.IdempotencyKey != "" {
+				headers["Idempotency-Key"] = req.IdempotencyKey
+			}
+			return headers
+		}(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return newTaskHandle(taskIDFrom(result), "/acemusic/tasks", c.t, result), nil
+}
+
+// AcemusicGetAssetRequest is the input to acemusic.GetAsset.
+type AcemusicGetAssetRequest struct {
+	// The platform asset ID from a successful import owned by this caller.
+	ID string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r AcemusicGetAssetRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	body["action"] = "retrieve"
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// GetAsset Read one owned reference asset by its platform asset ID for free.
+func (c *Acemusic) GetAsset(ctx context.Context, req AcemusicGetAssetRequest) (*AcemusicAssetResult, error) {
+	return decodeAcemusicAssetResponse[AcemusicAssetResult](c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/acemusic/assets",
+		Body:   req.toBody(),
+	}))
+}
+
+// AcemusicListAssetsRequest is the input to acemusic.ListAssets.
+type AcemusicListAssetsRequest struct {
+	// Reference type. Imports accept standard MIDI, PNG/JPEG/WebP images, or MP4 video up to 60 seconds. Each type i
+	Type string
+	// optional
+	Page int
+	// optional
+	PageSize int
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r AcemusicListAssetsRequest) toBody() map[string]any {
+	body := map[string]any{}
+	if r.Type != "" {
+		body["type"] = r.Type
+	}
+	if r.Page != 0 {
+		body["page"] = r.Page
+	}
+	if r.PageSize != 0 {
+		body["page_size"] = r.PageSize
+	}
+	body["action"] = "retrieve"
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// ListAssets List owned reference assets with optional type filtering for free.
+func (c *Acemusic) ListAssets(ctx context.Context, req AcemusicListAssetsRequest) (*AcemusicAssetList, error) {
+	return decodeAcemusicAssetResponse[AcemusicAssetList](c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/acemusic/assets",
+		Body:   req.toBody(),
+	}))
 }
 
 // AcemusicLyricsRequest is the input to acemusic.Lyrics.

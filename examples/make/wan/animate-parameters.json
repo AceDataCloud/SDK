@@ -1,0 +1,57 @@
+[
+  {
+    "name": "prompt",
+    "label": "Description",
+    "type": "text",
+    "required": true,
+    "validate": {
+      "pattern": "\\S"
+    }
+  },
+  {
+    "name": "model",
+    "label": "Wan image-to-video model",
+    "type": "select",
+    "options": [
+      {
+        "label": "wan2.6-i2v",
+        "value": "wan2.6-i2v"
+      },
+      {
+        "label": "wan2.6-i2v-flash",
+        "value": "wan2.6-i2v-flash"
+      }
+    ],
+    "required": true
+  },
+  {
+    "name": "duration",
+    "label": "Duration",
+    "type": "select",
+    "options": [
+      {
+        "label": "5 seconds",
+        "value": 5
+      },
+      {
+        "label": "10 seconds",
+        "value": 10
+      },
+      {
+        "label": "15 seconds",
+        "value": 15
+      }
+    ],
+    "default": 5,
+    "required": true
+  },
+  {
+    "name": "image_url",
+    "label": "HTTPS first-frame image URL",
+    "type": "text",
+    "validate": {
+      "pattern": "^https://[^\\s]+$"
+    },
+    "required": true
+  }
+]

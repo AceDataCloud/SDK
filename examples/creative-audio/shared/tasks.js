@@ -23,13 +23,37 @@ export async function fetchTracks(token, taskId, send = fetch) {
   return { state: group.status || result.state || "pending", tracks };
 }
 
-export async function generateTrack(token, prompt, key, send = fetch) {
+const assetTypes = new Set(["midi", "image", "video"]);
+
+export async function listAssets(token, page = 1, send = fetch) {
+  if (!token.trim()) throw new Error("An application token is required.");
+  const response = await send("https://api.acedata.cloud/acemusic/assets", {
+    method: "POST", redirect: "error", credentials: "omit",
+    headers: { Authorization: "Bearer " + token.trim(), "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "retrieve", page, page_size: 20 }),
+  });
+  if (!response.ok) throw new Error("Asset lookup returned HTTP " + response.status + ".");
+  const data = await response.json();
+  if (!Array.isArray(data.items) || !Number.isInteger(data.count) || data.count < 0) {
+    throw new Error("Invalid asset history.");
+  }
+  return {
+    items: data.items.filter(asset => asset && typeof asset.id === "string" && asset.id &&
+      asset.status === "available" && assetTypes.has(asset.type)),
+    more: page * 20 < data.count,
+  };
+}
+
+export async function generateTrack(token, prompt, key, send = fetch, asset = null) {
   if (!token.trim() || !prompt.trim()) throw new Error("Enter an application token and describe the soundtrack.");
+  if (asset && (!asset.id || !assetTypes.has(asset.type) || asset.status !== "available")) {
+    throw new Error("Select an available reference asset.");
+  }
   const response = await send("https://api.acedata.cloud/acemusic/audios", {
     method: "POST", redirect: "error", credentials: "omit",
     headers: { Authorization: "Bearer " + token.trim(), "Content-Type": "application/json", "Idempotency-Key": key },
     body: JSON.stringify({ action: "generate", custom: false, async: true, model: "acemusic-v1.1",
-      prompt: prompt.trim() }),
+      prompt: prompt.trim(), ...(asset && { asset_id: asset.id, asset_type: asset.type }) }),
   });
   const result = await response.json();
   if (!response.ok || result.success === false || typeof result.task_id !== "string" || !result.task_id) {

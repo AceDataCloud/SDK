@@ -34,6 +34,7 @@ def main(connection: ace_data_cloud, task_id: str) -> dict:
         raise ValueError("The response did not identify the requested task.")
     tracks = inner.get("data") or []
     return {
+        **({"asset": tracks} if isinstance(tracks, dict) and tracks.get("id") else {}),
         "task_id": task_id, "state": payload.get("state") or payload.get("status"),
         "group_status": inner.get("status"),
         "tracks": [{key: item[key] for key in ("id", "title", "audio_url", "duration") if key in item}

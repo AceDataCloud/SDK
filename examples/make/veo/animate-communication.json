@@ -1,0 +1,25 @@
+{
+  "url": "/veo/videos",
+  "method": "POST",
+  "type": "json",
+  "body": {
+    "action": "image2video",
+    "async": true,
+    "prompt": "{{parameters.prompt}}",
+    "model": "{{parameters.model}}",
+    "aspect_ratio": "{{parameters.aspect_ratio}}",
+    "image_urls": "{{parameters.image_urls}}"
+  },
+  "response": {
+    "valid": {
+      "condition": "{{!body.error && body.success !== false && length(ifempty(body.task_id, '')) > 0}}",
+      "message": "No accepted Veo task ID. Check request history before trying again.",
+      "type": "RuntimeError"
+    },
+    "output": {
+      "task_id": "{{body.task_id}}",
+      "status": "pending",
+      "trace_id": "{{body.trace_id}}"
+    }
+  }
+}

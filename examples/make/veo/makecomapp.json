@@ -1,0 +1,75 @@
+{
+  "fileVersion": 1,
+  "generalCodeFiles": {
+    "base": "base.json",
+    "common": null,
+    "readme": null,
+    "groups": null
+  },
+  "components": {
+    "connection": {
+      "apiKey": {
+        "label": "Ace Data Cloud API token",
+        "connectionType": "basic",
+        "codeFiles": {
+          "params": "connection-parameters.json",
+          "communication": "connection-communication.json"
+        }
+      }
+    },
+    "module": {
+      "generateVideo": {
+        "moduleType": "action",
+        "label": "Generate a Veo video from text",
+        "description": "Submit one asynchronous Veo text-to-video request. Save its task ID.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "generate-parameters.json",
+          "communication": "generate-communication.json",
+          "interface": "generate-interface.json"
+        },
+        "actionCrud": "create"
+      },
+      "animateImage": {
+        "moduleType": "action",
+        "label": "Generate a Veo video from images",
+        "description": "Submit one asynchronous Veo request with a first frame and an optional last frame.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "animate-parameters.json",
+          "communication": "animate-communication.json",
+          "interface": "animate-interface.json"
+        },
+        "actionCrud": "create"
+      },
+      "getTask": {
+        "moduleType": "action",
+        "label": "Get a Veo task",
+        "description": "Check the original task ID and get the completed video.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "task-parameters.json",
+          "communication": "task-communication.json",
+          "interface": "task-interface.json"
+        },
+        "actionCrud": "read"
+      },
+      "makeAnApiCall": {
+        "moduleType": "universal",
+        "label": "Make an API call",
+        "description": "Call the Ace Data Cloud API with the stored connection.",
+        "connection": "apiKey",
+        "codeFiles": {
+          "mappableParams": "universal-parameters.json",
+          "communication": "universal-communication.json",
+          "interface": "universal-interface.json"
+        }
+      }
+    },
+    "rpc": {},
+    "webhook": {},
+    "function": {},
+    "endpoint": {}
+  },
+  "origins": []
+}

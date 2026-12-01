@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json as _json
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from typing import Any, Literal
 
 OpenAIImageModel = Literal[
@@ -262,6 +262,25 @@ class _Images:
             body["async"] = async_
         return self._transport.request("POST", "/openai/images/edits", json=body)
 
+    def edit_multipart(
+        self,
+        *,
+        images: Sequence[tuple[str, bytes]],
+        prompt: str,
+        mask: tuple[str, bytes] | None = None,
+        async_: bool | None = None,
+        **fields: str | int | float | bool,
+    ) -> dict[str, Any]:
+        """Edit local image files using their filenames and bytes."""
+        if async_ is not None:
+            fields["async"] = async_
+        return self._transport.request(
+            "POST",
+            "/openai/images/edits",
+            files=_multipart_image_files(images, mask),
+            data={"prompt": prompt, **fields},
+        )
+
 
 class _AsyncImages:
     def __init__(self, transport: Any) -> None:
@@ -382,6 +401,36 @@ class _AsyncImages:
         if async_ is not None:
             body["async"] = async_
         return await self._transport.request("POST", "/openai/images/edits", json=body)
+
+    async def edit_multipart(
+        self,
+        *,
+        images: Sequence[tuple[str, bytes]],
+        prompt: str,
+        mask: tuple[str, bytes] | None = None,
+        async_: bool | None = None,
+        **fields: str | int | float | bool,
+    ) -> dict[str, Any]:
+        """Edit local image files using their filenames and bytes."""
+        if async_ is not None:
+            fields["async"] = async_
+        return await self._transport.request(
+            "POST",
+            "/openai/images/edits",
+            files=_multipart_image_files(images, mask),
+            data={"prompt": prompt, **fields},
+        )
+
+
+def _multipart_image_files(
+    images: Sequence[tuple[str, bytes]], mask: tuple[str, bytes] | None
+) -> list[tuple[str, tuple[str, bytes]]]:
+    if not images:
+        raise ValueError("At least one image file is required")
+    files = [("image", image) for image in images]
+    if mask is not None:
+        files.append(("mask", mask))
+    return files
 
 
 class _Embeddings:

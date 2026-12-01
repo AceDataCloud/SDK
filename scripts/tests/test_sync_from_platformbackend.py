@@ -140,7 +140,7 @@ class SnapshotSyncTests(unittest.TestCase):
             model["enum"], ["text-embedding-3-small", "text-embedding-3-large"]
         )
 
-    def test_sol_fast_is_in_pinned_chat_and_responses_contracts(self):
+    def test_public_openai_models_are_in_pinned_chat_and_responses_contracts(self):
         for api_id, path in (
             ("c9969b66-effb-4753-b504-a82c4d16f83f", "/openai/chat/completions"),
             ("ed972a38-ecef-4fcb-af33-750de42d25dc", "/openai/responses"),
@@ -154,24 +154,34 @@ class SnapshotSyncTests(unittest.TestCase):
                 models = spec["paths"][path]["post"]["requestBody"]["content"][
                     "application/json"
                 ]["schema"]["properties"]["model"]["enum"]
-                self.assertEqual(models.count("gpt-5.6-sol-fast"), 1)
+                for model in ("gpt-5.6-sol-fast", "gpt-6.2-astra", "gpt-6.2-sol"):
+                    self.assertEqual(models.count(model), 1)
                 self.assertIn("gpt-5.6-sol", models)
 
-    def test_suno_availability_is_synchronous_and_only_confirms_true(self):
+    def test_suno_availability_checks_audio_or_persona_synchronously(self):
         path = SCRIPT.parent / "specs/fba10618-85c5-498e-904e-11db87b49954.json"
         spec = json.loads(path.read_text())
         operation = spec["paths"]["/suno/availability"]["post"]
         request = operation["requestBody"]["content"]["application/json"]["schema"]
-        self.assertEqual(request["required"], ["audio_id"])
-        self.assertEqual(set(request["properties"]), {"audio_id"})
+        self.assertNotIn("required", request)
+        self.assertEqual(set(request["properties"]), {"audio_id", "persona_id"})
+        self.assertEqual(
+            request["oneOf"], [{"required": ["audio_id"]}, {"required": ["persona_id"]}]
+        )
         self.assertFalse(request["additionalProperties"])
-        self.assertEqual(request["properties"]["audio_id"]["format"], "uuid")
+        for field in ("audio_id", "persona_id"):
+            self.assertEqual(request["properties"][field]["format"], "uuid")
         response = operation["responses"]["200"]["content"]["application/json"][
             "schema"
         ]
         available = response["properties"]["data"]["properties"]["available"]
-        self.assertEqual(available["enum"], [True])
-        self.assertIn("not guarantee", available["description"])
+        self.assertEqual(available["type"], "boolean")
+        self.assertNotIn("enum", available)
+        self.assertIn("false", available["description"])
+        self.assertIn("later generation result", available["description"])
+        error = spec["components"]["schemas"]["ErrorResponse"]["properties"]["error"]
+        self.assertEqual(error["properties"]["retryable"]["type"], "boolean")
+        self.assertNotIn("retryable", error["required"])
         self.assertIn("not interpret", operation["responses"]["503"]["description"])
         self.assertEqual(operation["security"], [{"bearerAuth": []}])
         manifest = json.loads((SCRIPT.parent / "services.json").read_text())
@@ -242,7 +252,7 @@ class SnapshotSyncTests(unittest.TestCase):
         ]
         self.assertEqual(properties["prompt"]["type"], "string")
         self.assertIn("local new lyrics", properties["prompt"]["description"])
-        self.assertIn("not the whole song", properties["lyric"]["description"])
+        self.assertIn("selected interval only", properties["lyric"]["description"])
         mode = properties["replace_section_result_mode"]
         self.assertEqual(mode["enum"], ["candidates", "full_song"])
         self.assertNotIn("default", mode)

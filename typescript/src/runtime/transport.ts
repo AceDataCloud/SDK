@@ -156,6 +156,7 @@ export class Transport {
     path: string,
     opts: {
       json?: Record<string, unknown>;
+      formData?: FormData;
       params?: Record<string, string>;
       platform?: boolean;
       timeout?: number;
@@ -163,12 +164,18 @@ export class Transport {
     } = {}
   ): Promise<Record<string, unknown>> {
     const headers = { ...this.headers, ...(opts.headers ?? {}) };
+    if (opts.formData) {
+      for (const key of Object.keys(headers)) {
+        if (key.toLowerCase() === 'content-type') delete headers[key];
+      }
+    }
     let base = opts.platform ? this.platformBaseURL : this.baseURL;
-    if (!opts.platform && base === 'https://x402.acedata.cloud' && path.startsWith('/tripo/') && headers.authorization) {
+    if (!opts.platform && base === 'https://x402.acedata.cloud' && (path.startsWith('/tripo/') || path.startsWith('/acemusic/')) && headers.authorization) {
       base = 'https://api.acedata.cloud';
     }
     const tripoSubmission = ['/tripo/generations', '/tripo/models', '/tripo/animations'].includes(path);
-    const mayRetry = !['/acemusic/audios', '/acemusic/lyrics'].includes(path) &&
+    const assetUpload = path === '/acemusic/assets' && opts.json?.action !== 'retrieve';
+    const mayRetry = !assetUpload && !['/acemusic/audios', '/acemusic/lyrics'].includes(path) &&
       (!tripoSubmission || Object.entries(headers).some(([key,value]) => key.toLowerCase() === 'idempotency-key' && value));
     let url = `${base}${path}`;
     if (opts.params) {
@@ -188,7 +195,7 @@ export class Transport {
         const resp = await fetch(url, {
           method,
           headers: { ...headers, ...extraHeaders },
-          body: opts.json ? JSON.stringify(opts.json) : undefined,
+          body: opts.formData ?? (opts.json ? JSON.stringify(opts.json) : undefined),
           signal: controller.signal,
         });
         clearTimeout(timer);
@@ -227,7 +234,11 @@ export class Transport {
           } catch {
             body = { error: { code: 'unknown', message: text } };
           }
-          if (!paymentAttempted && mayRetry && RETRY_STATUS_CODES.has(resp.status) && attempt < this.maxRetries) {
+          const error = body.error;
+          const retryable = path.startsWith('/suno/')
+            ? error !== null && typeof error === 'object' && 'retryable' in error && error.retryable === true
+            : RETRY_STATUS_CODES.has(resp.status);
+          if (!paymentAttempted && mayRetry && retryable && attempt < this.maxRetries) {
             await sleep(backoffDelay(attempt) * 1000);
             attempt += 1;
             continue;
@@ -244,7 +255,7 @@ export class Transport {
         } else {
           lastError = err as Error;
         }
-        if (!paymentAttempted && mayRetry && attempt < this.maxRetries) {
+        if (!paymentAttempted && mayRetry && !path.startsWith('/suno/') && attempt < this.maxRetries) {
           await sleep(backoffDelay(attempt) * 1000);
           attempt += 1;
           continue;

@@ -168,7 +168,10 @@ class Images {
     callbackUrl?: string;
     async?: boolean;
     [key: string]: unknown;
-  }): Promise<Record<string, unknown>> {
+  } | FormData): Promise<Record<string, unknown>> {
+    if (opts instanceof FormData) {
+      return this.transport.request('POST', '/openai/images/edits', { formData: opts });
+    }
     const { image, prompt, inputFidelity, mask, outputFormat, frameCount, frameDurationMs, outputCompression, partialImages, responseFormat, callbackUrl, ...rest } = opts;
     const body: Record<string, unknown> = { image, prompt, ...rest };
     if (inputFidelity !== undefined) body.input_fidelity = inputFidelity;
