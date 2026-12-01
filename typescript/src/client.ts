@@ -20,7 +20,24 @@ import { WebExtrator } from './resources/webextrator';
 import { Face } from './resources/face';
 import { ShortUrl } from './resources/shorturl';
 import {
-  attachProviders, type Happyhorse, type NanoBanana, type Seedance, type Seedream, type Suno, type Wan,
+  attachProviders,
+  type Digitalhuman,
+  type Dreamina,
+  type Fish,
+  type Flux,
+  type Hailuo,
+  type Happyhorse,
+  type Localization,
+  type Luma,
+  type Maestro,
+  type Minimax,
+  type NanoBanana,
+  type Producer,
+  type QwenImage,
+  type Seedance,
+  type Seedream,
+  type Suno,
+  type Wan,
 } from './resources/providers';
 import type { Tripo } from './resources/providers/tripo';
 import type { Acemusic } from './resources/providers/acemusic';
@@ -67,6 +84,17 @@ export class AceDataCloud {
   declare readonly seedream: Seedream;
   declare readonly suno: Suno;
   declare readonly wan: Wan;
+  declare readonly digitalhuman: Digitalhuman;
+  declare readonly dreamina: Dreamina;
+  declare readonly fish: Fish;
+  declare readonly flux: Flux;
+  declare readonly hailuo: Hailuo;
+  declare readonly localization: Localization;
+  declare readonly luma: Luma;
+  declare readonly maestro: Maestro;
+  declare readonly minimax: Minimax;
+  declare readonly producer: Producer;
+  declare readonly qwenimage: QwenImage;
 
   private transport: Transport;
 

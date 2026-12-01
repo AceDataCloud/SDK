@@ -74,6 +74,11 @@ it('exposes typed media provider requests through both package exports', () => {
       void client.seedance.generate({ model: 'doubao-seedance-2-5-260628', content: [{ type: 'text', text: 'fixture' }] });
       void client.seedream.generate({ model: 'doubao-seedream-5-0-pro-260628', prompt: 'fixture' });
       void client.wan.generate({ model: 'wan2.6-t2v', prompt: 'fixture' });
+      // Every attached media provider must appear in both packed client declarations.
+      void [
+        client.digitalhuman, client.dreamina, client.fish, client.flux, client.hailuo,
+        client.localization, client.luma, client.maestro, client.minimax, client.producer, client.qwenimage,
+      ];
       // @ts-expect-error Nano Banana requires a prompt.
       void client.nanobanana.generate({ action: 'generate' });
       // @ts-expect-error Reference action names remain a closed union.
