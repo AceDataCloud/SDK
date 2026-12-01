@@ -1,8 +1,14 @@
 package acedatacloud
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"mime"
+	"mime/multipart"
+	"net/http"
+	"net/textproto"
 )
 
 // OpenAIImageModel identifies a model supported by OpenAI image endpoints.
@@ -196,6 +202,59 @@ func (i *OpenAIImages) Edit(ctx context.Context, req OpenAIImageRequest) (map[st
 		delete(body, "model")
 	}
 	return i.t.do(ctx, requestOpts{Method: "POST", Path: "/openai/images/edits", Body: body})
+}
+
+// OpenAIImageFile contains an image or mask to upload.
+type OpenAIImageFile struct {
+	Filename string
+	Data     []byte
+}
+
+func (f OpenAIImageFile) writePart(form *multipart.Writer, name string) error {
+	headers := make(textproto.MIMEHeader)
+	headers.Set("Content-Disposition", mime.FormatMediaType("form-data", map[string]string{
+		"name": name, "filename": f.Filename,
+	}))
+	headers.Set("Content-Type", http.DetectContentType(f.Data))
+	part, err := form.CreatePart(headers)
+	if err != nil {
+		return err
+	}
+	_, err = part.Write(f.Data)
+	return err
+}
+
+// EditMultipart edits local image files. Pass non-file options such as prompt and model in fields.
+func (i *OpenAIImages) EditMultipart(ctx context.Context, fields map[string]string, images []OpenAIImageFile, mask *OpenAIImageFile) (map[string]any, error) {
+	if len(images) == 0 {
+		return nil, errors.New("at least one image file is required")
+	}
+	var body bytes.Buffer
+	form := multipart.NewWriter(&body)
+	for name, value := range fields {
+		if err := form.WriteField(name, value); err != nil {
+			return nil, err
+		}
+	}
+	for _, image := range images {
+		if err := image.writePart(form, "image"); err != nil {
+			return nil, err
+		}
+	}
+	if mask != nil {
+		if err := mask.writePart(form, "mask"); err != nil {
+			return nil, err
+		}
+	}
+	if err := form.Close(); err != nil {
+		return nil, err
+	}
+	return i.t.do(ctx, requestOpts{
+		Method:       "POST",
+		Path:         "/openai/images/edits",
+		RawBody:      body.Bytes(),
+		ExtraHeaders: map[string]string{"Content-Type": form.FormDataContentType()},
+	})
 }
 
 // OpenAIChat exposes “/v1/chat/completions“.

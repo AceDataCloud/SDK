@@ -2,6 +2,8 @@
 
 import base64
 import json
+from email import policy
+from email.parser import BytesParser
 from typing import get_args
 from unittest.mock import Mock
 
@@ -1441,6 +1443,47 @@ def test_openai_gif_parameters(client, operation):
         args["image"] = "https://example.com/reference.png"
     getattr(client.openai.images, operation)(**args)
     assert json.loads(route.calls.last.request.content) == args
+
+
+@pytest.mark.parametrize("async_mode", [False, True])
+async def test_openai_multipart_edit_uploads_images_and_mask(client, async_client, async_mode):
+    with respx.mock:
+        route = respx.post("https://api.acedata.cloud/openai/images/edits").mock(
+            return_value=httpx.Response(200, json={"task_id": "existing-fixture-id"})
+        )
+        opts = {
+            "images": [("first.png", b"first"), ("second.png", b"second")],
+            "mask": ("mask.png", b"mask"),
+            "prompt": "Add a hat",
+            "model": "gpt-image-2.6-flare",
+            "n": 2,
+            "async_": True,
+        }
+        if async_mode:
+            result = await async_client.openai.images.edit_multipart(**opts)
+        else:
+            result = client.openai.images.edit_multipart(**opts)
+        assert result["task_id"] == "existing-fixture-id"
+        assert route.call_count == 1
+        request = route.calls.last.request
+        assert request.headers["authorization"] == "Bearer test-token"
+        content_type = request.headers["content-type"]
+        assert content_type.startswith("multipart/form-data; boundary=")
+        mime = BytesParser(policy=policy.default).parsebytes(
+            f"Content-Type: {content_type}\r\n\r\n".encode() + request.content
+        )
+        assert [
+            (part.get_param("name", header="Content-Disposition"), part.get_filename(), part.get_payload(decode=True))
+            for part in mime.iter_parts()
+        ] == [
+            ("prompt", None, b"Add a hat"),
+            ("model", None, b"gpt-image-2.6-flare"),
+            ("n", None, b"2"),
+            ("async", None, b"true"),
+            ("image", "first.png", b"first"),
+            ("image", "second.png", b"second"),
+            ("mask", "mask.png", b"mask"),
+        ]
 
 
 @pytest.mark.parametrize("operation", ["generate", "edit"])

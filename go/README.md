@@ -330,8 +330,17 @@ Both 2.6 models use the existing raster parameters in `OpenAIImageRequest.Extra`
 `output_format` is `png`, `jpeg`, or `webp` (plus GIF for GPT Image 2.6; SVG is not supported), and `size` is `auto`
 or `WIDTHxHEIGHT`. Explicit dimensions must be multiples of 16, with a longest
 side of at most 3840, 655,360–8,294,400 total pixels, and an aspect ratio of at
-most 3:1. Editing uses image URLs through the SDK's JSON interface; Backend
-multipart file upload support is not exposed by these helpers.
+most 3:1. Use `Edit` for image URLs and `EditMultipart` for local files. Pass other form
+options in the string map, the reference files in order, and an optional mask.
+
+```go
+result, err := client.OpenAI().Images().EditMultipart(
+    ctx,
+    map[string]string{"prompt": "Add a hat", "model": "gpt-image-2.6-flare"},
+    []acedatacloud.OpenAIImageFile{{Filename: "reference.png", Data: imageBytes}},
+    nil,
+)
+```
 
 ## Maestro video production
 

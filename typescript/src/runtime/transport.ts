@@ -156,6 +156,7 @@ export class Transport {
     path: string,
     opts: {
       json?: Record<string, unknown>;
+      formData?: FormData;
       params?: Record<string, string>;
       platform?: boolean;
       timeout?: number;
@@ -163,6 +164,11 @@ export class Transport {
     } = {}
   ): Promise<Record<string, unknown>> {
     const headers = { ...this.headers, ...(opts.headers ?? {}) };
+    if (opts.formData) {
+      for (const key of Object.keys(headers)) {
+        if (key.toLowerCase() === 'content-type') delete headers[key];
+      }
+    }
     let base = opts.platform ? this.platformBaseURL : this.baseURL;
     if (!opts.platform && base === 'https://x402.acedata.cloud' && (path.startsWith('/tripo/') || path.startsWith('/acemusic/')) && headers.authorization) {
       base = 'https://api.acedata.cloud';
@@ -189,7 +195,7 @@ export class Transport {
         const resp = await fetch(url, {
           method,
           headers: { ...headers, ...extraHeaders },
-          body: opts.json ? JSON.stringify(opts.json) : undefined,
+          body: opts.formData ?? (opts.json ? JSON.stringify(opts.json) : undefined),
           signal: controller.signal,
         });
         clearTimeout(timer);

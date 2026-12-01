@@ -3,6 +3,7 @@ import { Chat } from '../src/resources/chat';
 import { OpenAI } from '../src/resources/openai';
 import { NanoBanana, NanoBananaGenerateOptions } from '../src/resources/providers/nano-banana';
 import { TaskHandle } from '../src/runtime/tasks';
+import { Transport } from '../src/runtime/transport';
 
 describe('AI Chat conversation actions', () => {
   it.each<Parameters<AiChat['create']>[0]>([
@@ -237,6 +238,41 @@ describe('Nano Banana 2.1', () => {
 });
 
 describe('OpenAI resource', () => {
+  it('sends multipart images and a mask with a generated boundary', async () => {
+    const transport = new Transport({
+      apiToken: 'test-token',
+      baseURL: 'https://api.acedata.cloud',
+      headers: { 'Content-Type': 'application/json' },
+      maxRetries: 0,
+    });
+    const form = new FormData();
+    form.set('prompt', 'Add a hat');
+    form.set('model', 'gpt-image-2.6-flare');
+    form.append('image', new Blob(['first'], { type: 'image/png' }), 'first.png');
+    form.append('image', new Blob(['second'], { type: 'image/png' }), 'second.png');
+    form.set('mask', new Blob(['mask'], { type: 'image/png' }), 'mask.png');
+    const fetch = jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const request = new Request(input, init);
+      expect(request.url).toBe('https://api.acedata.cloud/openai/images/edits');
+      expect(request.headers.get('authorization')).toBe('Bearer test-token');
+      expect(request.headers.get('content-type')).toMatch(/^multipart\/form-data; boundary=/);
+      const parts = await request.formData();
+      expect(parts.get('prompt')).toBe('Add a hat');
+      expect(parts.get('model')).toBe('gpt-image-2.6-flare');
+      const images = parts.getAll('image') as File[];
+      expect(images.map(file => file.name)).toEqual(['first.png', 'second.png']);
+      expect(await Promise.all(images.map(file => file.text()))).toEqual(['first', 'second']);
+      expect(await (parts.get('mask') as File).text()).toBe('mask');
+      return Response.json({ task_id: 'existing-fixture-id' });
+    });
+    try {
+      await expect(new OpenAI(transport).images.edit(form)).resolves.toEqual({ task_id: 'existing-fixture-id' });
+      expect(fetch).toHaveBeenCalledTimes(1);
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
   it.each(['text-embedding-3-small', 'text-embedding-3-large'])(
     'sends supported embedding model %s and optional parameters',
     async (model) => {

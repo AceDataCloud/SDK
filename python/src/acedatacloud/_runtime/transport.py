@@ -151,6 +151,8 @@ class SyncTransport:
         path: str,
         *,
         json: dict[str, Any] | None = None,
+        files: list[tuple[str, tuple[str, bytes]]] | None = None,
+        data: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
         platform: bool = False,
         timeout: float | None = None,
@@ -158,6 +160,10 @@ class SyncTransport:
     ) -> dict[str, Any]:
         base = self._platform_base_url if platform else self._base_url
         headers = {**self._headers, **(extra_headers or {})}
+        payload: dict[str, Any] = {"json": json}
+        if files is not None:
+            headers = {key: value for key, value in headers.items() if key.lower() != "content-type"}
+            payload = {"files": files, "data": data}
         url = f"{_request_base(base, path, headers) if not platform else base}{path}"
         asset_upload = path == "/acemusic/assets" and (json or {}).get("action") != "retrieve"
         may_retry = (
@@ -176,7 +182,7 @@ class SyncTransport:
                 resp = self._client.request(
                     method,
                     url,
-                    json=json,
+                    **payload,
                     params=params,
                     headers={**headers, **extra_auth_headers},
                     timeout=timeout or self._timeout,
@@ -385,6 +391,8 @@ class AsyncTransport:
         path: str,
         *,
         json: dict[str, Any] | None = None,
+        files: list[tuple[str, tuple[str, bytes]]] | None = None,
+        data: dict[str, Any] | None = None,
         params: dict[str, Any] | None = None,
         platform: bool = False,
         timeout: float | None = None,
@@ -394,6 +402,10 @@ class AsyncTransport:
 
         base = self._platform_base_url if platform else self._base_url
         headers = {**self._headers, **(extra_headers or {})}
+        payload: dict[str, Any] = {"json": json}
+        if files is not None:
+            headers = {key: value for key, value in headers.items() if key.lower() != "content-type"}
+            payload = {"files": files, "data": data}
         url = f"{_request_base(base, path, headers) if not platform else base}{path}"
         asset_upload = path == "/acemusic/assets" and (json or {}).get("action") != "retrieve"
         may_retry = (
@@ -412,7 +424,7 @@ class AsyncTransport:
                 resp = await self._client.request(
                     method,
                     url,
-                    json=json,
+                    **payload,
                     params=params,
                     headers={**headers, **extra_auth_headers},
                     timeout=timeout or self._timeout,
