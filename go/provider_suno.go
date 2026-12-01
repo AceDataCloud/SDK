@@ -12,13 +12,13 @@ type Suno struct {
 
 // SunoGenerateRequest is the input to suno.Generate.
 type SunoGenerateRequest struct {
-	// For replace_section, use local new lyrics for the selected interval, not the whole song; matching local lyrics
+	// Lyrics for custom generation, up to 5000 characters. For replace_section, pass the new lyrics for the selected
 	Lyric string
-	// The model used for generating music has a default value of `chirp-v4`.
+	// Select a V6 song model for new integrations. The API defaults to chirp-v6. Existing IDs keep their original pr
 	Model string
-	// Music style description. `chirp-v3-5` and `chirp-v4` up to 200 characters; `chirp-v4-5` and above (including `
+	// Music style description, up to 1000 characters.
 	Style string
-	// Music Title (Custom Mode). `chirp-v3-5` and `chirp-v4` up to 80 characters; `chirp-v4-5` and above (including
+	// Custom song title, up to 100 characters.
 	Title string
 	// Types of operations for generating music. `generate`: Generate audio based on prompts; `extend`: Continue gene
 	Action string
@@ -46,7 +46,7 @@ type SunoGenerateRequest struct {
 	Instrumental bool
 	// Prompts for automatically generating lyrics, effective only when `custom` is `true` and `lyric` is empty.
 	LyricPrompt map[string]any
-	// Voice gender preference, selectable values are `'m'` (male voice) or `'f'` (female voice). Models `chirp-v4-5`
+	// Vocal gender preference, 'm' or 'f'.
 	VocalGender string
 	// Add a default start time for the uploaded audio sample, with a default value of 0.
 	SamplesStart float64
@@ -62,7 +62,7 @@ type SunoGenerateRequest struct {
 	UnderpaintingEnd float64
 	// Set the default start time for the AI voice of the uploaded audio to 0.
 	OverpaintingStart float64
-	// `variation_category` only supports version v5 and above, with only three optional values: `high`, `normal`, `s
+	// Remaster variation intensity. Defaults to normal.
 	VariationCategory string
 	// When `action` is `replace_section`, specify the end time (in seconds) of the segment to be replaced.
 	ReplaceSectionEnd float64

@@ -252,7 +252,7 @@ class SnapshotSyncTests(unittest.TestCase):
         ]
         self.assertEqual(properties["prompt"]["type"], "string")
         self.assertIn("local new lyrics", properties["prompt"]["description"])
-        self.assertIn("not the whole song", properties["lyric"]["description"])
+        self.assertIn("selected interval only", properties["lyric"]["description"])
         mode = properties["replace_section_result_mode"]
         self.assertEqual(mode["enum"], ["candidates", "full_song"])
         self.assertNotIn("default", mode)
