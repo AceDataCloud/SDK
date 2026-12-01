@@ -293,6 +293,29 @@ func TestSunoPersonaAvailability(t *testing.T) {
 	}
 }
 
+func TestSunoModelSelection(t *testing.T) {
+	for _, action := range []string{"generate", "remaster"} {
+		for _, model := range []string{"", "chirp-v6", "chirp-v6-wild", "chirp-v6-mini", "chirp-v5-5", "chirp-v3-0"} {
+			t.Run(action+"/"+model, func(t *testing.T) {
+				request := SunoGenerateRequest{Action: action, Model: model}
+				if action == "generate" {
+					request.Prompt = "A jazz song"
+				} else {
+					request.AudioID = "source-audio"
+				}
+				body := request.toBody()
+				if model == "" {
+					if _, exists := body["model"]; exists {
+						t.Fatal("omitted model must be selected by the server")
+					}
+				} else if body["model"] != model {
+					t.Fatalf("explicit model changed: %#v", body)
+				}
+			})
+		}
+	}
+}
+
 func TestSunoReplacementSerializesLocalLyrics(t *testing.T) {
 	for _, mode := range []string{"", "full_song", "candidates"} {
 		t.Run("mode="+mode, func(t *testing.T) {

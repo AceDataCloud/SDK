@@ -423,6 +423,17 @@ named voice presets or a 32-character hexadecimal voice `reference_id`; pass it 
 
 ## Suno section replacement and charges
 
+For new songs and Studio projects, choose `chirp-v6`, `chirp-v6-wild` or
+`chirp-v6-mini`. If omitted for song generation, the server defaults to
+`chirp-v6`; the SDK leaves the field unset. Existing model IDs remain accepted
+at their original rates. Check [current Suno pricing](https://platform.acedata.cloud/services/suno?tab=pricing)
+and the [song guide](https://platform.acedata.cloud/documents/suno-audios-integration?lang=en).
+
+For `Action: "remaster"`, leave `Model` unset and pass the source `AudioID`.
+`VariationCategory` accepts `subtle`, `normal` (server default), or `high`.
+Remaster results may omit `model`; read the actual result rather than assuming
+V6 was used. Keep the original task ID for queries after a timeout.
+
 Use the completed song's `data[].id`, not the task ID. Listen to the source and
 use `client.Suno().Timing` to choose a complete phrase; replace the example ID
 and 30–50 second interval with your own. Supply only local new lyrics, preferably
@@ -433,7 +444,7 @@ localLyrics := "Evening winds along the quiet lane\nCarry our story home again"
 task, err := client.Suno().Generate(ctx, acedatacloud.SunoGenerateRequest{
     Action: "replace_section",
     AudioID: "YOUR_COMPLETED_AUDIO_ID",
-    Model: "chirp-v5-5",
+    Model: "chirp-v6",
     Lyric: localLyrics,
     Prompt: localLyrics,
     ReplaceSectionStart: 30.0,

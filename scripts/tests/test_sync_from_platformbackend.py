@@ -288,6 +288,17 @@ class SnapshotSyncTests(unittest.TestCase):
         self.assertIn("No fixed character limit", field["description"])
         self.assertIn("keep it concise", field["description"])
 
+    def test_server_default_hint_survives_snapshot_refresh(self):
+        old = {
+            "properties": {"model": {"default": "old", "x-sdk-server-default": True}}
+        }
+        new = {"properties": {"model": {"default": "new"}}}
+        sync.preserve_client_hints(old, new)
+        self.assertEqual(
+            new["properties"]["model"],
+            {"default": "new", "x-sdk-server-default": True},
+        )
+
     def test_go_representation_hint_survives_snapshot_refresh(self):
         old = {
             "properties": {

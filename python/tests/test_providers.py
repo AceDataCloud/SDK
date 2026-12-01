@@ -142,6 +142,30 @@ def test_nano_banana_model_defaults_and_public_variants(client):
     assert "resolution" not in transport.request.call_args.kwargs["json"]
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("action", ["generate", "remaster"])
+@pytest.mark.parametrize("model", [None, "chirp-v6", "chirp-v6-wild", "chirp-v6-mini", "chirp-v5-5", "chirp-v3-0"])
+async def test_suno_model_selection_preserves_omission_and_explicit_ids(asynchronous, action, model):
+    transport = Mock(request=AsyncMock(return_value={}) if asynchronous else Mock(return_value={}))
+    client_type = AsyncAceDataCloud if asynchronous else AceDataCloud
+    client = client_type(api_token="test-token")
+    client.suno._transport = transport
+    options = {
+        "action": action,
+        **({"prompt": "A jazz song"} if action == "generate" else {"audio_id": "source-audio"}),
+    }
+    if model is not None:
+        options["model"] = model
+
+    if asynchronous:
+        await client.suno.generate(**options)
+        transport.request.assert_awaited_once_with("POST", "/suno/audios", json={**options, "async": True})
+    else:
+        client.suno.generate(**options)
+        transport.request.assert_called_once_with("POST", "/suno/audios", json={**options, "async": True})
+
+
 @pytest.mark.parametrize("mode", [None, "full_song", "candidates"])
 def test_suno_replacement_serializes_local_lyrics(client, mode):
     transport = Mock()
