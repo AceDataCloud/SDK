@@ -23,9 +23,16 @@ type TaskHandle struct {
 // so Wait returns immediately instead of polling for something already here.
 func newTaskHandle(id, pollEndpoint string, tr *transport, submitted map[string]any) *TaskHandle {
 	h := &TaskHandle{ID: id, pollEndpoint: pollEndpoint, transport: tr}
-	if submitted != nil && len(ArtifactURLs(map[string]any{"response": submitted})) > 0 {
-		h.last = map[string]any{"response": submitted}
-		h.done = true
+	if submitted != nil {
+		if h.ID == "" {
+			task, _ := submitted["task"].(map[string]any)
+			h.ID, _ = task["id"].(string)
+		}
+		state := map[string]any{"response": submitted}
+		if len(ArtifactURLs(state)) > 0 || hasMinimaxPrompt(state) {
+			h.last = state
+			h.done = true
+		}
 	}
 	return h
 }
@@ -143,7 +150,7 @@ func taskStatus(state map[string]any) string {
 		return "failed"
 	}
 	if doneWords[groupState] {
-		if len(ArtifactURLs(state)) > 0 {
+		if len(ArtifactURLs(state)) > 0 || hasMinimaxPrompt(state) {
 			return "succeeded"
 		}
 		return "failed"
@@ -165,7 +172,7 @@ func taskStatus(state map[string]any) string {
 	for _, w := range words {
 		if doneWords[w] {
 			// A terminal word with no artifact means the job produced nothing.
-			if len(ArtifactURLs(state)) > 0 {
+			if len(ArtifactURLs(state)) > 0 || hasMinimaxPrompt(state) {
 				return "succeeded"
 			}
 			return "failed"
@@ -214,6 +221,20 @@ func taskStatus(state map[string]any) string {
 		return "succeeded"
 	}
 	return ""
+}
+
+func hasMinimaxPrompt(state map[string]any) bool {
+	response, ok := state["response"].(map[string]any)
+	if !ok {
+		response = state
+	}
+	task, _ := response["task"].(map[string]any)
+	if task["task_type"] != "h3_context_ir" || task["status"] != "succeeded" {
+		return false
+	}
+	content, _ := task["content"].(map[string]any)
+	prompt, _ := content["prompt"].(string)
+	return strings.TrimSpace(prompt) != ""
 }
 
 func statusWords(node any, depth int) []string {
