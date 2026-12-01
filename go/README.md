@@ -89,6 +89,16 @@ application balance according to current pricing. The Go client mirrors the
 [Python](../python) and [TypeScript](../typescript) resource design, with functional
 options, task handles and a pluggable x402 payment handler.
 
+## WebExtrator
+
+`client.WebExtrator().Extract` returns structured content from a page. Use
+`client.WebExtrator().Render` when you need the rendered HTML and text. Both methods
+accept typed requests and return a `TaskHandle`. The server defaults to synchronous
+execution. Set `WebExtratorOptions.Async` to a pointer to `true` to request asynchronous
+execution, or supply a callback URL. `Wait` uses the original task ID for an asynchronous
+job and returns an already available result immediately for a synchronous response.
+Read the payload in `result["response"]`. [Public OpenAPI](https://docs.acedata.cloud/openapi/webextrator.json)
+
 ## Streaming
 
 ```go
