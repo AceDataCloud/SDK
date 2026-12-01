@@ -240,6 +240,20 @@ response, err := client.Chat().Messages().Create(ctx, acedatacloud.MessagesReque
 if err != nil { panic(err) }
 ```
 
+## OpenAI embeddings
+
+`client.OpenAI().Embeddings().Create` accepts a string, `[]string`, `[]int`, or
+`[][]int` as `Input`. Use `EncodingFormat` to request `float` or `base64` output.
+
+```go
+dimensions := 256
+embeddings, err := client.OpenAI().Embeddings().Create(ctx, acedatacloud.OpenAIEmbeddingsRequest{
+    Model:      "text-embedding-3-small",
+    Input:      []string{"first passage", "second passage"},
+    Dimensions: &dimensions,
+})
+```
+
 ## Veo video and GPT Image
 
 The provider-specific `client.Veo()` supports text, image frames, ingredients,
@@ -266,6 +280,19 @@ The methods return the API response map. When it contains a `task_id`, pass that
 same ID to `client.Tasks().Get(ctx, "openai", taskID)` or `client.Tasks().Wait`.
 These methods use JSON, including URLs for source images. The API also documents
 a separate multipart form for edits using local files.
+
+`client.OpenAI().Tasks().Retrieve` accepts the returned `task_id` or the original
+custom `trace_id`. `RetrieveBatch` accepts task or trace ID lists and supports
+application, user, type, time-range, and pagination filters.
+
+```go
+task, err := client.OpenAI().Tasks().Retrieve(ctx, acedatacloud.OpenAITaskRetrieveRequest{
+    ID: taskID,
+})
+tasks, err := client.OpenAI().Tasks().RetrieveBatch(ctx, acedatacloud.OpenAITaskBatchRequest{
+    TraceIDs: []string{traceID},
+})
+```
 
 ## Images (task-based)
 
@@ -523,6 +550,18 @@ the `Error` interface. Retrieve an existing task rather than submitting a
 replacement generation just to check its result.
 
 ## Fish voice models
+
+`client.Audio().ListFishModels` looks up models by title, tag, language, or
+author. `GetFishModel` retrieves the model with the supplied ID.
+
+```go
+pageSize := 10
+models, err := client.Audio().ListFishModels(ctx, acedatacloud.FishModelListOptions{
+    PageSize: &pageSize,
+    Language: "en",
+})
+model, err := client.Audio().GetFishModel(ctx, modelID)
+```
 
 `client.Fish().Model(ctx, acedatacloud.FishModelRequest{Title: title, Voices: audioURL})`
 creates a reusable voice from a single publicly downloadable audio URL string,

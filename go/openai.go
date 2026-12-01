@@ -120,6 +120,71 @@ func (o *OpenAIResource) Responses() *OpenAIResponses {
 // Images returns the OpenAI-compatible image sub-namespace.
 func (o *OpenAIResource) Images() *OpenAIImages { return &OpenAIImages{t: o.t} }
 
+// Embeddings returns the OpenAI-compatible embeddings sub-namespace.
+func (o *OpenAIResource) Embeddings() *OpenAIEmbeddings { return &OpenAIEmbeddings{t: o.t} }
+
+// Tasks returns the OpenAI image task sub-namespace.
+func (o *OpenAIResource) Tasks() *OpenAITasks { return &OpenAITasks{t: o.t} }
+
+// OpenAIEmbeddingsRequest holds the inputs for creating embeddings.
+type OpenAIEmbeddingsRequest struct {
+	Model string `json:"model"`
+	// Input accepts text, batches of text, token IDs, or batches of token IDs.
+	Input          any    `json:"input"`
+	EncodingFormat string `json:"encoding_format,omitempty"`
+	Dimensions     *int   `json:"dimensions,omitempty"`
+}
+
+// OpenAIEmbeddings exposes the OpenAI-compatible embeddings endpoint.
+type OpenAIEmbeddings struct{ t *transport }
+
+// Create returns embeddings for the given input.
+func (e *OpenAIEmbeddings) Create(ctx context.Context, req OpenAIEmbeddingsRequest) (map[string]any, error) {
+	return e.t.do(ctx, requestOpts{Method: "POST", Path: "/openai/embeddings", Body: req})
+}
+
+// OpenAITaskRetrieveRequest selects a single image task by its ID or trace ID.
+type OpenAITaskRetrieveRequest struct {
+	ID      string `json:"id,omitempty"`
+	TraceID string `json:"trace_id,omitempty"`
+}
+
+// OpenAITaskBatchRequest selects image tasks and controls pagination.
+type OpenAITaskBatchRequest struct {
+	IDs           []string `json:"ids,omitempty"`
+	TraceIDs      []string `json:"trace_ids,omitempty"`
+	ApplicationID string   `json:"application_id,omitempty"`
+	UserID        string   `json:"user_id,omitempty"`
+	Type          string   `json:"type,omitempty"`
+	Offset        *int     `json:"offset,omitempty"`
+	Limit         *int     `json:"limit,omitempty"`
+	// CreatedAtMin and CreatedAtMax are Unix timestamps in seconds.
+	CreatedAtMin *float64 `json:"created_at_min,omitempty"`
+	CreatedAtMax *float64 `json:"created_at_max,omitempty"`
+	CountMode    string   `json:"count_mode,omitempty"`
+}
+
+// OpenAITasks exposes image task lookup and batch retrieval.
+type OpenAITasks struct{ t *transport }
+
+// Retrieve looks up a single image task by its original ID or trace ID.
+func (t *OpenAITasks) Retrieve(ctx context.Context, req OpenAITaskRetrieveRequest) (map[string]any, error) {
+	body := struct {
+		Action string `json:"action"`
+		OpenAITaskRetrieveRequest
+	}{"retrieve", req}
+	return t.t.do(ctx, requestOpts{Method: "POST", Path: endpointFor("openai"), Body: body})
+}
+
+// RetrieveBatch looks up image tasks with the supplied selectors and filters.
+func (t *OpenAITasks) RetrieveBatch(ctx context.Context, req OpenAITaskBatchRequest) (map[string]any, error) {
+	body := struct {
+		Action string `json:"action"`
+		OpenAITaskBatchRequest
+	}{"retrieve_batch", req}
+	return t.t.do(ctx, requestOpts{Method: "POST", Path: endpointFor("openai"), Body: body})
+}
+
 // OpenAIImageRequest is the JSON input for OpenAI-compatible image endpoints.
 type OpenAIImageRequest struct {
 	Model             OpenAIImageModel `json:"model"`
