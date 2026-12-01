@@ -25,6 +25,7 @@ from acedatacloud._runtime.payment import (
     SyncPaymentHandler,
 )
 from acedatacloud.resources.aichat import AiChatModel
+from acedatacloud.resources.aichat2 import AiChatV2MessagePart, AiChatV2Request, AiChatV2ToolResult
 from acedatacloud.resources.audio import AudioProvider
 from acedatacloud.resources.glm import GlmModel
 from acedatacloud.resources.images import ImageProvider
@@ -41,6 +42,9 @@ __all__ = [
     "AceDataCloud",
     "AsyncAceDataCloud",
     "AiChatModel",
+    "AiChatV2MessagePart",
+    "AiChatV2Request",
+    "AiChatV2ToolResult",
     "AudioProvider",
     "GlmModel",
     "ImageProvider",

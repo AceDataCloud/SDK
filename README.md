@@ -162,6 +162,23 @@ when its ID is available; if it remains without a final state for an extended pe
 provide its `trace_id` to support. This limit does not change trial API availability
 or billing rules: charges are still settled after the request using actual usage.
 
+## AI Chat conversations
+
+Use an application token and configure the calling base URL as
+`https://api.acedata.cloud` for AI Chat conversation requests.
+
+| Conversation API | Python | TypeScript | Go |
+| --- | --- | --- | --- |
+| Production JSON | `client.aichat.create(...)` | `client.aichat.create(...)` | `client.AiChat().Create(...)` |
+| Alpha JSON | `client.aichat2.create(options)` | `client.aichat2.create(options)` | `client.AiChatV2().Create(...)` |
+| Alpha SSE | `client.aichat2.create_stream(options)` | `client.aichat2.createStream(options)` | `client.AiChatV2().CreateStream(...)` |
+
+For asynchronous Alpha requests, use `"async_": True` in Python, `async: true` in
+TypeScript, or `Async: &enabled` in Go. Retrieve the result through the same Alpha
+resource with action `retrieve` and the ID returned by the first call.
+
+[AI Chat conversation contract](https://docs.acedata.cloud/openapi/aichat.json)
+
 ## Paying Per Request with X402
 
 Both SDKs expose a `paymentHandler` / `payment_handler` hook that is

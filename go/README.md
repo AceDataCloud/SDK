@@ -94,6 +94,10 @@ for the JSON conversation API at `/aichat/conversations`. Pass the original
 conversation ID for a follow-up, or select `retrieve`, `retrieve_batch`,
 `update`, or `delete` through `AiChatRequest.Action`.
 
+For `AiChat()` and the Alpha `AiChatV2()` resource, configure an application token and
+`acedatacloud.WithBaseURL("https://api.acedata.cloud")`. `AiChatV2().Create` sends a JSON
+conversation action and `AiChatV2().CreateStream` streams the conversation events.
+
 ## WebExtrator
 
 `client.WebExtrator().Extract` returns structured content from a page. Use
