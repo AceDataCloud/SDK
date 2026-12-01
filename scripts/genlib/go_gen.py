@@ -45,7 +45,8 @@ def _request_struct(svc: Service, ep) -> str:
         lines.append(f"\t// {comment[:110].rstrip()}")
         lines.append(f"\t{_field_name(p.name)} {p.go_type()}")
     if ep.pollable:
-        lines.append("\t// Async submits without blocking; poll the returned handle. Defaults true.")
+        default_note = "The API default applies when omitted." if ep.async_default is None else f"Defaults {_go_literal(ep.async_default)}."
+        lines.append(f"\t// Async submits without blocking; poll the returned handle. {default_note}")
         lines.append("\tAsync *bool")
     if ep.accepts_callback:
         lines.append("\t// CallbackURL optionally receives the completion webhook.")
@@ -111,7 +112,8 @@ def _to_body(struct: str, svc: Service, ep) -> str:
             lines.append(f"\tbody[{key}] = r.{field}")
 
     if ep.pollable:
-        lines.append('\tbody["async"] = true')
+        if ep.async_default is not None:
+            lines.append(f'\tbody["async"] = {_go_literal(ep.async_default)}')
         lines.append("\tif r.Async != nil {")
         lines.append('\t\tbody["async"] = *r.Async')
         lines.append("\t}")
@@ -138,10 +140,16 @@ def _method(svc: Service, ep, struct: str) -> str:
     doc = (ep.summary or f"Call {ep.path}.").replace("\n", " ")
 
     lines = [f"// {method} {doc[:150]}"]
+    key_check = [
+        '\tif strings.TrimSpace(req.IdempotencyKey) == "" {',
+        '\t\treturn nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}',
+        '\t}',
+    ] if ep.requires_idempotency_key else []
     if ep.pollable:
         lines.append(
             f"func (c *{receiver}) {method}(ctx context.Context, req {struct}) (*TaskHandle, error) {{"
         )
+        lines.extend(key_check)
         for p in ep.body_params:
             if p.type == "array" and p.schema.get("items", {}).get("type") == "string" and p.schema.get("minItems") == p.schema.get("maxItems") == 1:
                 field = _field_name(p.name)
@@ -172,6 +180,7 @@ def _method(svc: Service, ep, struct: str) -> str:
         lines.append(
             f"func (c *{receiver}) {method}(ctx context.Context, req {struct}) ({result_type}, error) {{"
         )
+        lines.extend(key_check)
         if ep.result_type:
             lines.append(f"\treturn decodeAcemusicAssetResponse[{ep.result_type}](c.t.do(ctx, requestOpts{{")
         else:
@@ -193,7 +202,10 @@ def _method(svc: Service, ep, struct: str) -> str:
 
 
 def render(svc: Service) -> str:
-    out = [HEADER, ""]
+    header = HEADER
+    if any(ep.requires_idempotency_key for ep in svc.endpoints):
+        header = header.replace('import "context"', 'import (\n\t"context"\n\t"strings"\n)')
+    out = [header, ""]
     out.append(f"// {svc.class_name} is the {svc.alias} provider client.")
     out.append(f"type {svc.class_name} struct {{")
     out.append("\tt *transport")

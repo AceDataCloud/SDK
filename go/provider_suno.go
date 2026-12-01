@@ -3,7 +3,10 @@
 
 package acedatacloud
 
-import "context"
+import (
+	"context"
+	"strings"
+)
 
 // Suno is the suno provider client.
 type Suno struct {
@@ -724,4 +727,954 @@ func (c *Suno) Availability(ctx context.Context, req SunoAvailabilityRequest) (m
 		Path:   "/suno/availability",
 		Body:   req.toBody(),
 	})
+}
+
+// SunoCreateCustomModelRequest is the input to suno.CreateCustomModel.
+type SunoCreateCustomModelRequest struct {
+	// Suno Custom Models Name
+	Name string
+	// Suno Custom Models Audio Urls
+	AudioURLs []string
+	// optional
+	IdempotencyKey string
+	// CallbackURL optionally receives the completion webhook.
+	CallbackURL string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoCreateCustomModelRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["name"] = r.Name
+	body["audio_urls"] = r.AudioURLs
+	body["action"] = "create"
+	if r.CallbackURL != "" {
+		body["callback_url"] = r.CallbackURL
+	}
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// CreateCustomModel Suno Beta create operation on /suno/custom-models.
+func (c *Suno) CreateCustomModel(ctx context.Context, req SunoCreateCustomModelRequest) (map[string]any, error) {
+	return c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/custom-models",
+		Body:   req.toBody(),
+		ExtraHeaders: func() map[string]string {
+			headers := map[string]string{}
+			if req.IdempotencyKey != "" {
+				headers["Idempotency-Key"] = req.IdempotencyKey
+			}
+			return headers
+		}(),
+	})
+}
+
+// SunoGenerateWithCustomModelRequest is the input to suno.GenerateWithCustomModel.
+type SunoGenerateWithCustomModelRequest struct {
+	// Suno Custom Models Id
+	ID string
+	// Suno Custom Models Lyric
+	Lyric string
+	// Suno Custom Models Lyric Prompt
+	LyricPrompt string
+	// Suno Custom Models Style
+	Style string
+	// Suno Custom Models Negative Tags
+	NegativeTags string
+	// Suno Custom Models Title
+	Title string
+	// Suno Custom Models Instrumental
+	Instrumental *bool
+	// optional
+	VocalGender string
+	// optional
+	Weirdness *float64
+	// optional
+	StyleInfluence *float64
+	// optional
+	Duration *int
+	// Async submits without blocking; poll the returned handle. The API default applies when omitted.
+	Async *bool
+	// CallbackURL optionally receives the completion webhook.
+	CallbackURL string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoGenerateWithCustomModelRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	if r.Lyric != "" {
+		body["lyric"] = r.Lyric
+	}
+	if r.LyricPrompt != "" {
+		body["lyric_prompt"] = r.LyricPrompt
+	}
+	if r.Style != "" {
+		body["style"] = r.Style
+	}
+	if r.NegativeTags != "" {
+		body["negative_tags"] = r.NegativeTags
+	}
+	if r.Title != "" {
+		body["title"] = r.Title
+	}
+	if r.Instrumental != nil {
+		body["instrumental"] = *r.Instrumental
+	}
+	if r.VocalGender != "" {
+		body["vocal_gender"] = r.VocalGender
+	}
+	if r.Weirdness != nil {
+		body["weirdness"] = *r.Weirdness
+	}
+	if r.StyleInfluence != nil {
+		body["style_influence"] = *r.StyleInfluence
+	}
+	if r.Duration != nil {
+		body["duration"] = *r.Duration
+	}
+	if r.Async != nil {
+		body["async"] = *r.Async
+	}
+	body["action"] = "generate"
+	if r.CallbackURL != "" {
+		body["callback_url"] = r.CallbackURL
+	}
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// GenerateWithCustomModel Suno Beta generate operation on /suno/custom-models.
+func (c *Suno) GenerateWithCustomModel(ctx context.Context, req SunoGenerateWithCustomModelRequest) (*TaskHandle, error) {
+	result, err := c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/custom-models",
+		Body:   req.toBody(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return newTaskHandle(taskIDFrom(result), "/suno/tasks", c.t, result), nil
+}
+
+// SunoGetCustomModelRequest is the input to suno.GetCustomModel.
+type SunoGetCustomModelRequest struct {
+	// required
+	ID string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoGetCustomModelRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	body["action"] = "retrieve"
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// GetCustomModel Suno Beta retrieve operation on /suno/custom-models.
+func (c *Suno) GetCustomModel(ctx context.Context, req SunoGetCustomModelRequest) (map[string]any, error) {
+	return c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/custom-models",
+		Body:   req.toBody(),
+	})
+}
+
+// SunoListCustomModelsRequest is the input to suno.ListCustomModels.
+type SunoListCustomModelsRequest struct {
+	// optional
+	Limit *int
+	// optional
+	Offset *int
+	// optional
+	Status string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoListCustomModelsRequest) toBody() map[string]any {
+	body := map[string]any{}
+	if r.Limit != nil {
+		body["limit"] = *r.Limit
+	}
+	if r.Offset != nil {
+		body["offset"] = *r.Offset
+	}
+	if r.Status != "" {
+		body["status"] = r.Status
+	}
+	body["action"] = "retrieve_batch"
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// ListCustomModels Suno Beta retrieve_batch operation on /suno/custom-models.
+func (c *Suno) ListCustomModels(ctx context.Context, req SunoListCustomModelsRequest) (map[string]any, error) {
+	return c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/custom-models",
+		Body:   req.toBody(),
+	})
+}
+
+// SunoArchiveCustomModelRequest is the input to suno.ArchiveCustomModel.
+type SunoArchiveCustomModelRequest struct {
+	// required
+	ID string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoArchiveCustomModelRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	body["action"] = "delete"
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// ArchiveCustomModel Suno Beta delete operation on /suno/custom-models.
+func (c *Suno) ArchiveCustomModel(ctx context.Context, req SunoArchiveCustomModelRequest) (map[string]any, error) {
+	return c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/custom-models",
+		Body:   req.toBody(),
+	})
+}
+
+// SunoCreateProjectRequest is the input to suno.CreateProject.
+type SunoCreateProjectRequest struct {
+	// Suno Projects Param Create Title
+	Title string
+	// Caller-supplied key for this project operation. Reuse it with the original payload.
+	IdempotencyKey string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoCreateProjectRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["title"] = r.Title
+	body["action"] = "create"
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// CreateProject Suno Beta create operation on /suno/projects.
+func (c *Suno) CreateProject(ctx context.Context, req SunoCreateProjectRequest) (map[string]any, error) {
+	if strings.TrimSpace(req.IdempotencyKey) == "" {
+		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
+	}
+	return c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/projects",
+		Body:   req.toBody(),
+		ExtraHeaders: func() map[string]string {
+			headers := map[string]string{}
+			if req.IdempotencyKey != "" {
+				headers["Idempotency-Key"] = req.IdempotencyKey
+			}
+			return headers
+		}(),
+	})
+}
+
+// SunoGetProjectRequest is the input to suno.GetProject.
+type SunoGetProjectRequest struct {
+	// Suno Projects Param Id
+	ID string
+	// Caller-supplied key for this project operation. Reuse it with the original payload.
+	IdempotencyKey string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoGetProjectRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	body["action"] = "retrieve"
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// GetProject Suno Beta retrieve operation on /suno/projects.
+func (c *Suno) GetProject(ctx context.Context, req SunoGetProjectRequest) (map[string]any, error) {
+	return c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/projects",
+		Body:   req.toBody(),
+		ExtraHeaders: func() map[string]string {
+			headers := map[string]string{}
+			if req.IdempotencyKey != "" {
+				headers["Idempotency-Key"] = req.IdempotencyKey
+			}
+			return headers
+		}(),
+	})
+}
+
+// SunoSaveProjectRequest is the input to suno.SaveProject.
+type SunoSaveProjectRequest struct {
+	// Suno Projects Param Id
+	ID string
+	// Suno Projects Param State
+	State map[string]any
+	// Caller-supplied key for this project operation. Reuse it with the original payload.
+	IdempotencyKey string
+	// Suno Projects Initial Save
+	VersionID string
+	// Suno Projects Param Save Title
+	Title string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoSaveProjectRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	body["state"] = r.State
+	if r.VersionID != "" {
+		body["version_id"] = r.VersionID
+	}
+	if r.Title != "" {
+		body["title"] = r.Title
+	}
+	body["action"] = "save"
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// SaveProject Suno Beta save operation on /suno/projects.
+func (c *Suno) SaveProject(ctx context.Context, req SunoSaveProjectRequest) (map[string]any, error) {
+	if strings.TrimSpace(req.IdempotencyKey) == "" {
+		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
+	}
+	return c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/projects",
+		Body:   req.toBody(),
+		ExtraHeaders: func() map[string]string {
+			headers := map[string]string{}
+			if req.IdempotencyKey != "" {
+				headers["Idempotency-Key"] = req.IdempotencyKey
+			}
+			return headers
+		}(),
+	})
+}
+
+// SunoUploadProjectAudioRequest is the input to suno.UploadProjectAudio.
+type SunoUploadProjectAudioRequest struct {
+	// Suno Projects Param Id
+	ID string
+	// Suno Projects Param Version Id
+	VersionID string
+	// Suno Projects Param Audio Url
+	AudioURL string
+	// Caller-supplied key for this project operation. Reuse it with the original payload.
+	IdempotencyKey string
+	// Async submits without blocking; poll the returned handle. Defaults true.
+	Async *bool
+	// CallbackURL optionally receives the completion webhook.
+	CallbackURL string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoUploadProjectAudioRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	body["version_id"] = r.VersionID
+	body["audio_url"] = r.AudioURL
+	body["async"] = true
+	if r.Async != nil {
+		body["async"] = *r.Async
+	}
+	body["action"] = "upload"
+	if r.CallbackURL != "" {
+		body["callback_url"] = r.CallbackURL
+	}
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// UploadProjectAudio Suno Beta upload operation on /suno/projects.
+func (c *Suno) UploadProjectAudio(ctx context.Context, req SunoUploadProjectAudioRequest) (*TaskHandle, error) {
+	if strings.TrimSpace(req.IdempotencyKey) == "" {
+		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
+	}
+	result, err := c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/projects",
+		Body:   req.toBody(),
+		ExtraHeaders: func() map[string]string {
+			headers := map[string]string{}
+			if req.IdempotencyKey != "" {
+				headers["Idempotency-Key"] = req.IdempotencyKey
+			}
+			return headers
+		}(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return newTaskHandle(taskIDFrom(result), "/suno/tasks", c.t, result), nil
+}
+
+// SunoAddProjectTrackRequest is the input to suno.AddProjectTrack.
+type SunoAddProjectTrackRequest struct {
+	// Suno Projects Param Id
+	ID string
+	// Suno Projects Param Version Id
+	VersionID string
+	// Suno Projects Param Audio Id
+	AudioID string
+	// Caller-supplied key for this project operation. Reuse it with the original payload.
+	IdempotencyKey string
+	// Suno Projects Param Track Name
+	Name string
+	// Suno Projects Param Add Start Beats
+	StartBeats *float64
+	// Suno Projects Param Add End Beats
+	EndBeats *float64
+	// Suno Projects Param Gain
+	Gain *float64
+	// Suno Projects Param Add Title
+	Title string
+	// Suno Projects Param Color
+	Color string
+	// Async submits without blocking; poll the returned handle. Defaults true.
+	Async *bool
+	// CallbackURL optionally receives the completion webhook.
+	CallbackURL string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoAddProjectTrackRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	body["version_id"] = r.VersionID
+	body["audio_id"] = r.AudioID
+	if r.Name != "" {
+		body["name"] = r.Name
+	}
+	if r.StartBeats != nil {
+		body["start_beats"] = *r.StartBeats
+	}
+	if r.EndBeats != nil {
+		body["end_beats"] = *r.EndBeats
+	}
+	if r.Gain != nil {
+		body["gain"] = *r.Gain
+	}
+	if r.Title != "" {
+		body["title"] = r.Title
+	}
+	if r.Color != "" {
+		body["color"] = r.Color
+	}
+	body["async"] = true
+	if r.Async != nil {
+		body["async"] = *r.Async
+	}
+	body["action"] = "add_track"
+	if r.CallbackURL != "" {
+		body["callback_url"] = r.CallbackURL
+	}
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// AddProjectTrack Suno Beta add_track operation on /suno/projects.
+func (c *Suno) AddProjectTrack(ctx context.Context, req SunoAddProjectTrackRequest) (*TaskHandle, error) {
+	if strings.TrimSpace(req.IdempotencyKey) == "" {
+		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
+	}
+	result, err := c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/projects",
+		Body:   req.toBody(),
+		ExtraHeaders: func() map[string]string {
+			headers := map[string]string{}
+			if req.IdempotencyKey != "" {
+				headers["Idempotency-Key"] = req.IdempotencyKey
+			}
+			return headers
+		}(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return newTaskHandle(taskIDFrom(result), "/suno/tasks", c.t, result), nil
+}
+
+// SunoGenerateProjectTrackRequest is the input to suno.GenerateProjectTrack.
+type SunoGenerateProjectTrackRequest struct {
+	// Suno Projects Param Id
+	ID string
+	// Suno Projects Param Version Id
+	VersionID string
+	// Suno Projects Param Source Audio Id
+	SourceAudioID string
+	// Suno Projects Param Model
+	Model string
+	// Suno Projects Param Start Seconds
+	StartSeconds float64
+	// Suno Projects Param End Seconds
+	EndSeconds float64
+	// Suno Projects Param Render Audio Id
+	RenderAudioID string
+	// Suno Projects Param Stem Control Tags
+	StemControlTags string
+	// Caller-supplied key for this project operation. Reuse it with the original payload.
+	IdempotencyKey string
+	// Suno Projects Param Candidate Title
+	Title string
+	// Suno Projects Param Tags
+	Tags string
+	// Suno Projects Param Generate Prompt
+	Prompt string
+	// Suno Projects Param Negative Tags
+	NegativeTags string
+	// Suno Projects Param Instrumental
+	Instrumental *bool
+	// Suno Projects Param Vocal Gender
+	VocalGender string
+	// Async submits without blocking; poll the returned handle. Defaults true.
+	Async *bool
+	// CallbackURL optionally receives the completion webhook.
+	CallbackURL string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoGenerateProjectTrackRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	body["version_id"] = r.VersionID
+	body["source_audio_id"] = r.SourceAudioID
+	body["model"] = r.Model
+	body["start_seconds"] = r.StartSeconds
+	body["end_seconds"] = r.EndSeconds
+	body["render_audio_id"] = r.RenderAudioID
+	body["stem_control_tags"] = r.StemControlTags
+	if r.Title != "" {
+		body["title"] = r.Title
+	}
+	if r.Tags != "" {
+		body["tags"] = r.Tags
+	}
+	if r.Prompt != "" {
+		body["prompt"] = r.Prompt
+	}
+	if r.NegativeTags != "" {
+		body["negative_tags"] = r.NegativeTags
+	}
+	if r.Instrumental != nil {
+		body["instrumental"] = *r.Instrumental
+	}
+	if r.VocalGender != "" {
+		body["vocal_gender"] = r.VocalGender
+	}
+	body["async"] = true
+	if r.Async != nil {
+		body["async"] = *r.Async
+	}
+	body["action"] = "generate_track"
+	if r.CallbackURL != "" {
+		body["callback_url"] = r.CallbackURL
+	}
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// GenerateProjectTrack Suno Beta generate_track operation on /suno/projects.
+func (c *Suno) GenerateProjectTrack(ctx context.Context, req SunoGenerateProjectTrackRequest) (*TaskHandle, error) {
+	if strings.TrimSpace(req.IdempotencyKey) == "" {
+		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
+	}
+	result, err := c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/projects",
+		Body:   req.toBody(),
+		ExtraHeaders: func() map[string]string {
+			headers := map[string]string{}
+			if req.IdempotencyKey != "" {
+				headers["Idempotency-Key"] = req.IdempotencyKey
+			}
+			return headers
+		}(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return newTaskHandle(taskIDFrom(result), "/suno/tasks", c.t, result), nil
+}
+
+// SunoReplaceProjectSectionRequest is the input to suno.ReplaceProjectSection.
+type SunoReplaceProjectSectionRequest struct {
+	// Suno Projects Param Id
+	ID string
+	// Suno Projects Param Version Id
+	VersionID string
+	// Suno Projects Param Source Audio Id
+	SourceAudioID string
+	// Suno Projects Param Model
+	Model string
+	// Suno Projects Param Start Seconds
+	StartSeconds float64
+	// Suno Projects Param End Seconds
+	EndSeconds float64
+	// Caller-supplied key for this project operation. Reuse it with the original payload.
+	IdempotencyKey string
+	// Suno Projects Param Candidate Title
+	Title string
+	// Suno Projects Param Tags
+	Tags string
+	// Suno Projects Param Replace Prompt
+	Prompt string
+	// Suno Projects Param Replacement Lyrics
+	ReplacementLyrics string
+	// Suno Projects Param Fixed
+	Fixed *bool
+	// Suno Projects Param Negative Tags
+	NegativeTags string
+	// Async submits without blocking; poll the returned handle. Defaults true.
+	Async *bool
+	// CallbackURL optionally receives the completion webhook.
+	CallbackURL string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoReplaceProjectSectionRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	body["version_id"] = r.VersionID
+	body["source_audio_id"] = r.SourceAudioID
+	body["model"] = r.Model
+	body["start_seconds"] = r.StartSeconds
+	body["end_seconds"] = r.EndSeconds
+	if r.Title != "" {
+		body["title"] = r.Title
+	}
+	if r.Tags != "" {
+		body["tags"] = r.Tags
+	}
+	if r.Prompt != "" {
+		body["prompt"] = r.Prompt
+	}
+	if r.ReplacementLyrics != "" {
+		body["replacement_lyrics"] = r.ReplacementLyrics
+	}
+	if r.Fixed != nil {
+		body["fixed"] = *r.Fixed
+	}
+	if r.NegativeTags != "" {
+		body["negative_tags"] = r.NegativeTags
+	}
+	body["async"] = true
+	if r.Async != nil {
+		body["async"] = *r.Async
+	}
+	body["action"] = "replace_section"
+	if r.CallbackURL != "" {
+		body["callback_url"] = r.CallbackURL
+	}
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// ReplaceProjectSection Suno Beta replace_section operation on /suno/projects.
+func (c *Suno) ReplaceProjectSection(ctx context.Context, req SunoReplaceProjectSectionRequest) (*TaskHandle, error) {
+	if strings.TrimSpace(req.IdempotencyKey) == "" {
+		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
+	}
+	result, err := c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/projects",
+		Body:   req.toBody(),
+		ExtraHeaders: func() map[string]string {
+			headers := map[string]string{}
+			if req.IdempotencyKey != "" {
+				headers["Idempotency-Key"] = req.IdempotencyKey
+			}
+			return headers
+		}(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return newTaskHandle(taskIDFrom(result), "/suno/tasks", c.t, result), nil
+}
+
+// SunoCommitProjectCandidateRequest is the input to suno.CommitProjectCandidate.
+type SunoCommitProjectCandidateRequest struct {
+	// Suno Projects Param Id
+	ID string
+	// Suno Projects Param Version Id
+	VersionID string
+	// Suno Projects Param Operation Id
+	OperationID string
+	// Suno Projects Param Candidate Id
+	CandidateID string
+	// Suno Projects Candidate Placement
+	TrackID string
+	// Caller-supplied key for this project operation. Reuse it with the original payload.
+	IdempotencyKey string
+	// Suno Projects Param Commit Start Beats
+	StartBeats *float64
+	// Suno Projects Param Commit End Beats
+	EndBeats *float64
+	// Suno Projects Param Clip Name
+	Name string
+	// Suno Projects Param Gain
+	Gain *float64
+	// Async submits without blocking; poll the returned handle. Defaults true.
+	Async *bool
+	// CallbackURL optionally receives the completion webhook.
+	CallbackURL string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoCommitProjectCandidateRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	body["version_id"] = r.VersionID
+	body["operation_id"] = r.OperationID
+	body["candidate_id"] = r.CandidateID
+	body["track_id"] = r.TrackID
+	if r.StartBeats != nil {
+		body["start_beats"] = *r.StartBeats
+	}
+	if r.EndBeats != nil {
+		body["end_beats"] = *r.EndBeats
+	}
+	if r.Name != "" {
+		body["name"] = r.Name
+	}
+	if r.Gain != nil {
+		body["gain"] = *r.Gain
+	}
+	body["async"] = true
+	if r.Async != nil {
+		body["async"] = *r.Async
+	}
+	body["action"] = "commit_candidate"
+	if r.CallbackURL != "" {
+		body["callback_url"] = r.CallbackURL
+	}
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// CommitProjectCandidate Suno Beta commit_candidate operation on /suno/projects.
+func (c *Suno) CommitProjectCandidate(ctx context.Context, req SunoCommitProjectCandidateRequest) (*TaskHandle, error) {
+	if strings.TrimSpace(req.IdempotencyKey) == "" {
+		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
+	}
+	result, err := c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/projects",
+		Body:   req.toBody(),
+		ExtraHeaders: func() map[string]string {
+			headers := map[string]string{}
+			if req.IdempotencyKey != "" {
+				headers["Idempotency-Key"] = req.IdempotencyKey
+			}
+			return headers
+		}(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return newTaskHandle(taskIDFrom(result), "/suno/tasks", c.t, result), nil
+}
+
+// SunoRemoveProjectTrackRequest is the input to suno.RemoveProjectTrack.
+type SunoRemoveProjectTrackRequest struct {
+	// Suno Projects Param Id
+	ID string
+	// Suno Projects Param Version Id
+	VersionID string
+	// Suno Projects Param Remove Track Id
+	TrackID string
+	// Caller-supplied key for this project operation. Reuse it with the original payload.
+	IdempotencyKey string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoRemoveProjectTrackRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	body["version_id"] = r.VersionID
+	body["track_id"] = r.TrackID
+	body["action"] = "remove_track"
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// RemoveProjectTrack Suno Beta remove_track operation on /suno/projects.
+func (c *Suno) RemoveProjectTrack(ctx context.Context, req SunoRemoveProjectTrackRequest) (map[string]any, error) {
+	if strings.TrimSpace(req.IdempotencyKey) == "" {
+		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
+	}
+	return c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/projects",
+		Body:   req.toBody(),
+		ExtraHeaders: func() map[string]string {
+			headers := map[string]string{}
+			if req.IdempotencyKey != "" {
+				headers["Idempotency-Key"] = req.IdempotencyKey
+			}
+			return headers
+		}(),
+	})
+}
+
+// SunoRenderProjectRequest is the input to suno.RenderProject.
+type SunoRenderProjectRequest struct {
+	// Suno Projects Param Id
+	ID string
+	// Suno Projects Param Version Id
+	VersionID string
+	// Suno Projects Param Render Title
+	Title string
+	// Caller-supplied key for this project operation. Reuse it with the original payload.
+	IdempotencyKey string
+	// Suno Projects Param Render Lyrics
+	Lyrics string
+	// Suno Projects Param Tags
+	Tags string
+	// Suno Projects Param Render Start Beats
+	StartBeats *float64
+	// Suno Projects Param Render End Beats
+	EndBeats *float64
+	// Async submits without blocking; poll the returned handle. Defaults true.
+	Async *bool
+	// CallbackURL optionally receives the completion webhook.
+	CallbackURL string
+	// Extra fields merged into the request body.
+	Extra map[string]any
+}
+
+func (r SunoRenderProjectRequest) toBody() map[string]any {
+	body := map[string]any{}
+	body["id"] = r.ID
+	body["version_id"] = r.VersionID
+	body["title"] = r.Title
+	if r.Lyrics != "" {
+		body["lyrics"] = r.Lyrics
+	}
+	if r.Tags != "" {
+		body["tags"] = r.Tags
+	}
+	if r.StartBeats != nil {
+		body["start_beats"] = *r.StartBeats
+	}
+	if r.EndBeats != nil {
+		body["end_beats"] = *r.EndBeats
+	}
+	body["async"] = true
+	if r.Async != nil {
+		body["async"] = *r.Async
+	}
+	body["action"] = "render"
+	if r.CallbackURL != "" {
+		body["callback_url"] = r.CallbackURL
+	}
+	for k, v := range r.Extra {
+		if _, exists := body[k]; !exists {
+			body[k] = v
+		}
+	}
+	return body
+}
+
+// RenderProject Suno Beta render operation on /suno/projects.
+func (c *Suno) RenderProject(ctx context.Context, req SunoRenderProjectRequest) (*TaskHandle, error) {
+	if strings.TrimSpace(req.IdempotencyKey) == "" {
+		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
+	}
+	result, err := c.t.do(ctx, requestOpts{
+		Method: "POST",
+		Path:   "/suno/projects",
+		Body:   req.toBody(),
+		ExtraHeaders: func() map[string]string {
+			headers := map[string]string{}
+			if req.IdempotencyKey != "" {
+				headers["Idempotency-Key"] = req.IdempotencyKey
+			}
+			return headers
+		}(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return newTaskHandle(taskIDFrom(result), "/suno/tasks", c.t, result), nil
 }

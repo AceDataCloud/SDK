@@ -100,6 +100,32 @@ content and one `base_video` item. Read the regenerated video URL in
 
 [MiniMax H3 service and API definitions](https://platform.acedata.cloud/api/v1/services/minimax/?lang=en)
 
+## Suno Beta custom models and Studio projects
+
+Use the `suno` provider with an application API key and a client base URL of
+`https://api.acedata.cloud`. Custom model creation returns a model `id` and a
+training `task_id` in the same response. Use the model ID to retrieve training
+status and to generate audio after the model reaches `ready`.
+
+| Language | Create and retrieve a custom model | Create and retrieve a project |
+| --- | --- | --- |
+| Python | `create_custom_model`, `get_custom_model` | `create_project`, `get_project` |
+| TypeScript | `createCustomModel`, `getCustomModel` | `createProject`, `getProject` |
+| Go | `CreateCustomModel`, `GetCustomModel` | `CreateProject`, `GetProject` |
+
+Keep the project's `data.id` and latest `version_id` for operations that modify
+the project. Every project write requires a caller-supplied `Idempotency-Key`
+of at most 128 characters. Reuse the same key and payload when recovering a
+write. Reusing the key for the same action with a different payload returns
+HTTP 409. Custom model creation also accepts an optional key.
+
+Custom model generation and project upload, add track, generate track, replace
+section, commit candidate, and render return task handles. Poll the returned
+task ID through the handle to get the final result from `/suno/tasks`.
+The server queues these six project operations even when `async` is false.
+
+[Suno service and API definitions](https://platform.acedata.cloud/api/v1/services/suno/?lang=en)
+
 ## Framework examples
 
 - [LangChain chat](examples/langchain/): use `langchain-openai` with the
