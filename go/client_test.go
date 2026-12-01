@@ -734,6 +734,70 @@ func TestPublicChatModelsPassthrough(t *testing.T) {
 	}
 }
 
+func TestOpenAIImageMultipartFiles(t *testing.T) {
+	first := []byte{137, 80, 78, 71, 13, 10, 26, 10, 1}
+	second := []byte{137, 80, 78, 71, 13, 10, 26, 10, 2}
+	mask := []byte{137, 80, 78, 71, 13, 10, 26, 10, 3}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/openai/images/edits" ||
+			r.Header.Get("Authorization") != "Bearer test-token" {
+			t.Error("unexpected request method, path or authorization")
+		}
+		if err := r.ParseMultipartForm(1 << 20); err != nil {
+			t.Errorf("parse multipart request: %v", err)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		defer r.MultipartForm.RemoveAll()
+		if r.FormValue("prompt") != "Add a hat" || r.FormValue("model") != "gpt-image-2.6-flare" || r.FormValue("n") != "2" {
+			t.Errorf("unexpected form fields: %v", r.MultipartForm.Value)
+		}
+		for field, contents := range map[string]map[string][]byte{
+			"image": {"first.png": first, "second.png": second},
+			"mask":  {"mask.png": mask},
+		} {
+			files := r.MultipartForm.File[field]
+			if len(files) != len(contents) {
+				t.Errorf("%s file count = %d, want %d", field, len(files), len(contents))
+			}
+			for _, file := range files {
+				if file.Header.Get("Content-Type") != "image/png" {
+					t.Errorf("unexpected content type for %s", file.Filename)
+				}
+				part, err := file.Open()
+				if err != nil {
+					t.Error(err)
+					continue
+				}
+				actual, err := io.ReadAll(part)
+				part.Close()
+				if err != nil || !reflect.DeepEqual(actual, contents[file.Filename]) {
+					t.Errorf("unexpected bytes for %s", file.Filename)
+				}
+				delete(contents, file.Filename)
+			}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"task_id":"existing-fixture-id"}`)
+	}))
+	defer server.Close()
+	client, err := NewClient(WithAPIToken("test-token"), WithBaseURL(server.URL))
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := client.OpenAI().Images().EditMultipart(context.Background(),
+		map[string]string{"prompt": "Add a hat", "model": "gpt-image-2.6-flare", "n": "2"},
+		[]OpenAIImageFile{{Filename: "first.png", Data: first}, {Filename: "second.png", Data: second}},
+		&OpenAIImageFile{Filename: "mask.png", Data: mask},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result["task_id"] != "existing-fixture-id" {
+		t.Errorf("unexpected result: %v", result)
+	}
+}
+
 func TestOpenAIImageQualityPassthrough(t *testing.T) {
 	for _, model := range []OpenAIImageModel{
 		OpenAIImageModelGPTImage25Flare, OpenAIImageModelGPTImage25Sunburst,

@@ -344,8 +344,19 @@ Both 2.6 models use the existing raster parameters: `output_format` is `png`,
 `jpeg`, or `webp` (plus GIF for GPT Image 2.6; SVG is not supported), and `size` is `auto` or `WIDTHxHEIGHT`.
 Explicit dimensions must be multiples of 16, with a longest side of at most
 3840, 655,360–8,294,400 total pixels, and an aspect ratio of at most 3:1.
-Editing uses image URLs through the SDK's JSON interface; Backend multipart
-file upload support is not exposed by these helpers.
+Use `edit` for image URLs and `edit_multipart` for local files. The multipart
+method accepts a list of filename and bytes pairs for `images` and an optional
+filename and bytes pair for `mask`. It is also available on the async client.
+
+```python
+from pathlib import Path
+
+result = client.openai.images.edit_multipart(
+    prompt="Add a hat",
+    model="gpt-image-2.6-flare",
+    images=[("reference.png", Path("reference.png").read_bytes())],
+)
+```
 
 ## Maestro Video Production
 

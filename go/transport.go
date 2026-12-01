@@ -89,6 +89,7 @@ type requestOpts struct {
 	Method       string
 	Path         string
 	Body         any
+	RawBody      []byte
 	Query        url.Values
 	Platform     bool
 	ExtraHeaders map[string]string
@@ -101,7 +102,7 @@ func backoff(attempt int) time.Duration {
 	return time.Duration((base + jitter) * float64(time.Second))
 }
 
-// do executes a JSON request and parses a JSON map response.
+// do executes an API request and parses a JSON map response.
 func (t *transport) do(ctx context.Context, r requestOpts) (map[string]any, error) {
 	base := t.opts.baseURL
 	if r.Platform {
@@ -114,8 +115,8 @@ func (t *transport) do(ctx context.Context, r requestOpts) (map[string]any, erro
 		fullURL += "?" + r.Query.Encode()
 	}
 
-	var bodyBytes []byte
-	if r.Body != nil {
+	bodyBytes := r.RawBody
+	if bodyBytes == nil && r.Body != nil {
 		var err error
 		bodyBytes, err = json.Marshal(r.Body)
 		if err != nil {

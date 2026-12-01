@@ -329,8 +329,19 @@ Both 2.6 models use the existing raster parameters: `outputFormat` is `png`,
 `jpeg`, or `webp` (plus GIF for GPT Image 2.6; SVG is not supported), and `size` is `auto` or `WIDTHxHEIGHT`.
 Explicit dimensions must be multiples of 16, with a longest side of at most
 3840, 655,360–8,294,400 total pixels, and an aspect ratio of at most 3:1.
-Editing uses image URLs through the SDK's JSON interface; Backend multipart
-file upload support is not exposed by these helpers.
+Pass image URLs in the JSON options or pass `FormData` to upload local files.
+Add each reference file under `image` and an optional file under `mask`.
+
+```typescript
+import { readFile } from 'node:fs/promises';
+
+const form = new FormData();
+form.set('prompt', 'Add a hat');
+form.set('model', 'gpt-image-2.6-flare');
+const image = new Uint8Array(await readFile('reference.png'));
+form.append('image', new Blob([image], { type: 'image/png' }), 'reference.png');
+const result = await client.openai.images.edit(form);
+```
 
 ## Maestro Video Production
 
