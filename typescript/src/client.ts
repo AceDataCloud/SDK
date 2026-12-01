@@ -3,6 +3,7 @@
 import { Transport, TransportOptions } from './runtime/transport';
 import type { PaymentHandler } from './runtime/payment';
 import { AiChat } from './resources/aichat';
+import { AiChatV2 } from './resources/aichat2';
 import { Chat } from './resources/chat';
 import { Captcha } from './resources/captcha';
 import { Images } from './resources/images';
@@ -59,6 +60,7 @@ export interface AceDataCloudOptions {
 
 export class AceDataCloud {
   readonly aichat: AiChat;
+  readonly aichat2: AiChatV2;
   readonly chat: Chat;
   readonly responses: Responses;
   readonly captcha: Captcha;
@@ -110,6 +112,7 @@ export class AceDataCloud {
     });
 
     this.aichat = new AiChat(this.transport);
+    this.aichat2 = new AiChatV2(this.transport);
     this.chat = new Chat(this.transport);
     this.responses = new Responses(this.transport, '/v1/responses');
     this.captcha = new Captcha(this.transport);
