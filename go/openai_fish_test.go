@@ -67,11 +67,24 @@ func TestOpenAIEmbeddingsPublicContract(t *testing.T) {
 					t.Errorf("request = %s %s", r.Method, r.URL.Path)
 				}
 				assertPublicJSON(t, r, tc.want)
-				_, _ = w.Write([]byte(`{"object":"list","data":[{"embedding":[0.2]}]}`))
+				var vector any = []float64{0.25, 0.125, 0.75}
+				if tc.req.EncodingFormat == "base64" {
+					vector = "AACAPgAAAD4AAEA/"
+				}
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"object": "list", "model": tc.req.Model, "created": 1720000000,
+					"data":  []map[string]any{{"index": 0, "object": "embedding", "embedding": vector}},
+					"usage": map[string]any{"prompt_tokens": 1, "total_tokens": 1},
+				})
 			})
 			result, err := client.OpenAI().Embeddings().Create(context.Background(), tc.req)
-			if err != nil || result["object"] != "list" {
+			if err != nil || result["object"] != "list" || result["model"] != tc.req.Model {
 				t.Fatalf("result = %v, error = %v", result, err)
+			}
+			vector := result["data"].([]any)[0].(map[string]any)["embedding"]
+			_, encoded := vector.(string)
+			if encoded != (tc.req.EncodingFormat == "base64") {
+				t.Errorf("unexpected embedding response type: %T", vector)
 			}
 		})
 	}
@@ -80,6 +93,7 @@ func TestOpenAIEmbeddingsPublicContract(t *testing.T) {
 func TestOpenAIImageTasksPublicContract(t *testing.T) {
 	ctx := context.Background()
 	const imageTaskID, originalTrace = "image-task-fixture", "my-trace-fixture"
+	const complete = `{"id":"image-task-fixture","trace_id":"my-trace-fixture","type":"images_generations","created_at":1720000000,"finished_at":1720000001,"request":{},"response":{"data":[{"url":"https://example.test/fixture.png"}]}}`
 	client := publicContractClient(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			t.Errorf("method = %s", r.Method)
@@ -105,9 +119,9 @@ func TestOpenAIImageTasksPublicContract(t *testing.T) {
 			}
 			switch {
 			case reflect.DeepEqual(body, wantID), reflect.DeepEqual(body, wantTrace):
-				_, _ = w.Write([]byte(`{"id":"image-task-fixture","status":"succeeded"}`))
+				_, _ = w.Write([]byte(complete))
 			case reflect.DeepEqual(body, wantBatch):
-				_, _ = w.Write([]byte(`{"items":[{"id":"image-task-fixture"}],"total":1}`))
+				_, _ = w.Write([]byte(`{"items":[` + complete + `],"count":1,"has_more":false,"count_is_exact":true,"count_relation":"eq"}`))
 			default:
 				t.Errorf("unexpected task body: %#v", body)
 				w.WriteHeader(http.StatusBadRequest)
@@ -127,7 +141,7 @@ func TestOpenAIImageTasksPublicContract(t *testing.T) {
 	}
 	for _, req := range []sdk.OpenAITaskRetrieveRequest{{ID: image["task_id"].(string)}, {TraceID: originalTrace}} {
 		result, err := client.OpenAI().Tasks().Retrieve(ctx, req)
-		if err != nil || result["id"] != imageTaskID || result["status"] != "succeeded" {
+		if err != nil || result["id"] != imageTaskID || result["trace_id"] != originalTrace || result["finished_at"] != float64(1720000001) {
 			t.Fatalf("Retrieve = %v, error = %v", result, err)
 		}
 	}
@@ -142,7 +156,7 @@ func TestOpenAIImageTasksPublicContract(t *testing.T) {
 		UserID: "user-fixture", Type: "images_generations", Offset: &offset, Limit: &limit,
 		CreatedAtMin: &min, CreatedAtMax: &max, CountMode: "exact",
 	})
-	if err != nil || batch["total"] != float64(1) {
+	if err != nil || batch["count"] != float64(1) || batch["count_is_exact"] != true || batch["has_more"] != false {
 		t.Fatalf("RetrieveBatch = %v, error = %v", batch, err)
 	}
 }
@@ -164,15 +178,15 @@ func TestFishModelReadsPublicContract(t *testing.T) {
 				t.Errorf("query = %v, want %v", query, filters)
 			}
 			if len(query) == 0 {
-				_, _ = w.Write([]byte(`{"items":[],"total":0}`))
+				_, _ = w.Write([]byte(`{"items":[],"total":0,"has_more":false}`))
 				return
 			}
-			_, _ = w.Write([]byte(`{"items":[{"id":"model-fixture"}],"total":1}`))
+			_, _ = w.Write([]byte(`{"items":[{"_id":"model/fixture?#"}],"total":1,"has_more":false}`))
 		case "/fish/model/model%2Ffixture%3F%23":
 			if r.URL.RawQuery != "" {
 				t.Errorf("unexpected query: %s", r.URL.RawQuery)
 			}
-			_, _ = w.Write([]byte(`{"id":"model/fixture?#"}`))
+			_, _ = w.Write([]byte(`{"_id":"model/fixture?#","title":"Voice fixture"}`))
 		default:
 			t.Errorf("unexpected path: %s", r.URL.EscapedPath())
 			w.WriteHeader(http.StatusNotFound)
@@ -191,8 +205,9 @@ func TestFishModelReadsPublicContract(t *testing.T) {
 	if err != nil || defaults["total"] != float64(0) {
 		t.Fatalf("ListFishModels defaults = %v, error = %v", defaults, err)
 	}
-	model, err := client.Audio().GetFishModel(ctx, "model/fixture?#")
-	if err != nil || model["id"] != "model/fixture?#" {
+	modelID := models["items"].([]any)[0].(map[string]any)["_id"].(string)
+	model, err := client.Audio().GetFishModel(ctx, modelID)
+	if err != nil || model["_id"] != modelID || model["title"] != "Voice fixture" {
 		t.Fatalf("GetFishModel = %v, error = %v", model, err)
 	}
 }
