@@ -1,6 +1,10 @@
 package acedatacloud
 
-import "context"
+import (
+	"context"
+	"net/url"
+	"strconv"
+)
 
 // AudioGenerateRequest is the input to audio.generate.
 type AudioGenerateRequest struct {
@@ -22,6 +26,51 @@ type AudioGenerateRequest struct {
 
 // AudioResource groups audio/music generation endpoints.
 type AudioResource struct{ t *transport }
+
+// FishModelListOptions contains the filters and pagination for Fish voice models.
+type FishModelListOptions struct {
+	PageSize   *int
+	PageNumber *int
+	Title      string
+	Tag        string
+	// SelfOnly filters for voices created by this account on Ace Data Cloud.
+	SelfOnly      *bool
+	AuthorID      string
+	Language      string
+	TitleLanguage string
+	SortBy        string
+}
+
+// ListFishModels returns Fish voice models matching the supplied filters.
+func (a *AudioResource) ListFishModels(ctx context.Context, opts FishModelListOptions) (map[string]any, error) {
+	query := url.Values{}
+	for key, value := range map[string]string{
+		"title": opts.Title, "tag": opts.Tag, "author_id": opts.AuthorID,
+		"language": opts.Language, "title_language": opts.TitleLanguage, "sort_by": opts.SortBy,
+	} {
+		if value != "" {
+			query.Set(key, value)
+		}
+	}
+	if opts.PageSize != nil {
+		query.Set("page_size", strconv.Itoa(*opts.PageSize))
+	}
+	if opts.PageNumber != nil {
+		query.Set("page_number", strconv.Itoa(*opts.PageNumber))
+	}
+	if opts.SelfOnly != nil {
+		query.Set("self", strconv.FormatBool(*opts.SelfOnly))
+	}
+	return a.t.do(ctx, requestOpts{Method: "GET", Path: "/fish/model", Query: query})
+}
+
+// GetFishModel returns the Fish voice model with the supplied ID.
+func (a *AudioResource) GetFishModel(ctx context.Context, id string) (map[string]any, error) {
+	if id == "" {
+		return nil, &ValidationError{&APIError{Message: "Fish model ID is required", ErrCode: "bad_request"}}
+	}
+	return a.t.do(ctx, requestOpts{Method: "GET", Path: "/fish/model/" + url.PathEscape(id)})
+}
 
 // Generate enqueues an audio task. It returns a TaskHandle for polling
 // when the server responds asynchronously, or the direct result map when
