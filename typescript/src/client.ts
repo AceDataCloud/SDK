@@ -14,6 +14,7 @@ import { Tasks } from './resources/tasks';
 import { Files } from './resources/files';
 import { Platform } from './resources/platform';
 import { OpenAI, Responses } from './resources/openai';
+import { Gemini } from './resources/gemini';
 import { Glm } from './resources/glm';
 import { Veo } from './resources/veo';
 import { Kling } from './resources/kling';
@@ -72,6 +73,7 @@ export class AceDataCloud {
   readonly files: Files;
   readonly platform: Platform;
   readonly openai: OpenAI;
+  readonly gemini: Gemini;
   readonly glm: Glm;
   readonly veo: Veo;
   readonly kling: Kling;
@@ -124,6 +126,7 @@ export class AceDataCloud {
     this.files = new Files(this.transport);
     this.platform = new Platform(this.transport);
     this.openai = new OpenAI(this.transport);
+    this.gemini = new Gemini(this.transport);
     this.glm = new Glm(this.transport);
     this.veo = new Veo(this.transport);
     this.kling = new Kling(this.transport);

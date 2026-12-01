@@ -337,3 +337,35 @@ func (t *transport) stream(ctx context.Context, path string, body any) (<-chan [
 
 	return out, errCh
 }
+
+// streamJSON decodes SSE data and forwards transport, decoding, and cancellation errors.
+func (t *transport) streamJSON(ctx context.Context, path string, body any) (<-chan map[string]any, <-chan error) {
+	ctx, cancel := context.WithCancel(ctx)
+	raw, transportErrors := t.stream(ctx, path, body)
+	events := make(chan map[string]any)
+	errors := make(chan error, 1)
+	go func() {
+		defer close(events)
+		defer close(errors)
+		defer cancel()
+		for data := range raw {
+			var event map[string]any
+			if err := json.Unmarshal(data, &event); err != nil {
+				errors <- err
+				return
+			}
+			select {
+			case events <- event:
+			case <-ctx.Done():
+				errors <- ctx.Err()
+				return
+			}
+		}
+		if err := <-transportErrors; err != nil {
+			errors <- err
+		} else if err := ctx.Err(); err != nil {
+			errors <- err
+		}
+	}()
+	return events, errors
+}

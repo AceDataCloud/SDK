@@ -1,9 +1,6 @@
 package acedatacloud
 
-import (
-	"context"
-	"encoding/json"
-)
+import "context"
 
 const aiChatV2Path = "/aichat2/conversations"
 
@@ -94,32 +91,5 @@ func (a *AiChatV2) Create(ctx context.Context, req AiChatV2Request) (map[string]
 // CreateStream yields structured SSE conversation events until completion or
 // context cancellation. Read the error channel for request or decoding errors.
 func (a *AiChatV2) CreateStream(ctx context.Context, req AiChatV2Request) (<-chan map[string]any, <-chan error) {
-	ctx, cancel := context.WithCancel(ctx)
-	raw, transportErrors := a.t.stream(ctx, aiChatV2Path, req)
-	events := make(chan map[string]any)
-	errors := make(chan error, 1)
-	go func() {
-		defer close(events)
-		defer close(errors)
-		defer cancel()
-		for data := range raw {
-			var event map[string]any
-			if err := json.Unmarshal(data, &event); err != nil {
-				errors <- err
-				return
-			}
-			select {
-			case events <- event:
-			case <-ctx.Done():
-				errors <- ctx.Err()
-				return
-			}
-		}
-		if err := <-transportErrors; err != nil {
-			errors <- err
-		} else if err := ctx.Err(); err != nil {
-			errors <- err
-		}
-	}()
-	return events, errors
+	return a.t.streamJSON(ctx, aiChatV2Path, req)
 }
