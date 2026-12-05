@@ -290,7 +290,9 @@ python3 scripts/generate_providers.py \
 
 Kling, OpenAI, Serp, ShortURL, WebExtrator, and Veo remain hand-written because
 they contain validation or helper behavior that the selected OpenAPI operations
-do not fully express. CI reruns the generator and requires a clean working tree.
+do not fully express. The private Digital Human service is excluded from the
+public provider manifest and all three SDKs. CI reruns the generator and requires
+a clean working tree.
 
 The older files in [spec/overlays](spec/overlays/) are inactive design artifacts;
 they are not generator inputs and cover only the original nine domains.

@@ -22,7 +22,6 @@ func taskIDFrom(result map[string]any) string {
 // providers holds the provider-axis clients, one per service.
 type providers struct {
 	acemusic     *Acemusic
-	digitalhuman *Digitalhuman
 	dreamina     *Dreamina
 	fish         *Fish
 	flux         *Flux
@@ -46,7 +45,6 @@ type providers struct {
 func newProviders(tr *transport) *providers {
 	return &providers{
 		acemusic:     &Acemusic{t: tr},
-		digitalhuman: &Digitalhuman{t: tr},
 		dreamina:     &Dreamina{t: tr},
 		fish:         &Fish{t: tr},
 		flux:         &Flux{t: tr},
@@ -70,9 +68,6 @@ func newProviders(tr *transport) *providers {
 
 // Acemusic returns the acemusic provider client.
 func (c *Client) Acemusic() *Acemusic { return c.providers.acemusic }
-
-// Digitalhuman returns the digitalhuman provider client.
-func (c *Client) Digitalhuman() *Digitalhuman { return c.providers.digitalhuman }
 
 // Dreamina returns the dreamina provider client.
 func (c *Client) Dreamina() *Dreamina { return c.providers.dreamina }

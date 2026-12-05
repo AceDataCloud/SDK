@@ -23,7 +23,6 @@ import { Face } from './resources/face';
 import { ShortUrl } from './resources/shorturl';
 import {
   attachProviders,
-  type Digitalhuman,
   type Dreamina,
   type Fish,
   type Flux,
@@ -88,7 +87,6 @@ export class AceDataCloud {
   declare readonly seedream: Seedream;
   declare readonly suno: Suno;
   declare readonly wan: Wan;
-  declare readonly digitalhuman: Digitalhuman;
   declare readonly dreamina: Dreamina;
   declare readonly fish: Fish;
   declare readonly flux: Flux;

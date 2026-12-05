@@ -324,22 +324,6 @@
   ],
   "tasks": "/luma/tasks"
  },
- "digitalhuman": {
-  "category": "AI Video",
-  "endpoints": [
-   {
-    "id": "5ced04db-8d92-4a6b-b988-91423dcc1f02",
-    "path": "/digital-human/videos",
-    "name": "Digital Human Video API"
-   },
-   {
-    "id": "c334172a-a0b1-451f-8137-d9c9830a15b9",
-    "path": "/digital-human/voices",
-    "name": "Digital Human Voice Clone API"
-   }
-  ],
-  "tasks": "/digital-human/tasks"
- },
  "dreamina": {
   "category": "",
   "endpoints": [
