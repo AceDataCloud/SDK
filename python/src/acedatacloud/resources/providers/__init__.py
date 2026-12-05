@@ -2,8 +2,6 @@
 
 from .acemusic import Acemusic as Acemusic
 from .acemusic import AsyncAcemusic as AsyncAcemusic
-from .digitalhuman import AsyncDigitalhuman as AsyncDigitalhuman
-from .digitalhuman import Digitalhuman as Digitalhuman
 from .dreamina import AsyncDreamina as AsyncDreamina
 from .dreamina import Dreamina as Dreamina
 from .fish import AsyncFish as AsyncFish
@@ -42,8 +40,6 @@ from .wan import Wan as Wan
 __all__ = [
     "Acemusic",
     "AsyncAcemusic",
-    "Digitalhuman",
-    "AsyncDigitalhuman",
     "Dreamina",
     "AsyncDreamina",
     "Fish",

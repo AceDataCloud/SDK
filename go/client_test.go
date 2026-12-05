@@ -30,6 +30,15 @@ func TestMinimaxPromptResultRequiresCompletedTextTask(t *testing.T) {
 	}
 }
 
+func TestPrivateDigitalhumanNotExposed(t *testing.T) {
+	if _, ok := reflect.TypeOf(&Client{}).MethodByName("Digitalhuman"); ok {
+		t.Fatal("private Digital Human service must not be exposed by the client")
+	}
+	if _, ok := reflect.TypeOf(providers{}).FieldByName("digitalhuman"); ok {
+		t.Fatal("private Digital Human service must not be attached")
+	}
+}
+
 func TestNewClient_RequiresTokenOrHandler(t *testing.T) {
 	t.Setenv("ACEDATACLOUD_API_TOKEN", "")
 	_, err := NewClient()

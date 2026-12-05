@@ -2,6 +2,12 @@ import { execFileSync } from 'child_process';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, resolve } from 'path';
+import * as sdk from '../src';
+
+it('does not expose the private Digital Human service', () => {
+  expect(new sdk.AceDataCloud({ apiToken: 'offline' })).not.toHaveProperty('digitalhuman');
+  expect(sdk).not.toHaveProperty('Digitalhuman');
+});
 
 it('exposes typed media provider requests through both package exports', () => {
   const root = resolve(__dirname, '..');
@@ -20,6 +26,8 @@ it('exposes typed media provider requests through both package exports', () => {
       '-xzf', join(temporary, packed.filename), '-C', installed, '--strip-components=1',
     ]);
     const consumerSource = `
+      // @ts-expect-error Digital Human is private, not a public package export.
+      import type { Digitalhuman } from '@acedatacloud/sdk';
       import {
         AceDataCloud, Acemusic,
         type AcemusicGenerateOptions, type AcemusicLyricsOptions, type AcemusicTasksOptions,
@@ -74,9 +82,11 @@ it('exposes typed media provider requests through both package exports', () => {
       void client.seedance.generate({ model: 'doubao-seedance-2-5-260628', content: [{ type: 'text', text: 'fixture' }] });
       void client.seedream.generate({ model: 'doubao-seedream-5-0-pro-260628', prompt: 'fixture' });
       void client.wan.generate({ model: 'wan2.6-t2v', prompt: 'fixture' });
+      // @ts-expect-error Digital Human is private, not an attached provider.
+      void client.digitalhuman;
       // Every attached media provider must appear in both packed client declarations.
       void [
-        client.digitalhuman, client.dreamina, client.fish, client.flux, client.hailuo,
+        client.dreamina, client.fish, client.flux, client.hailuo,
         client.localization, client.luma, client.maestro, client.minimax, client.producer, client.qwenimage,
       ];
       // @ts-expect-error Nano Banana requires a prompt.
