@@ -19,7 +19,8 @@ Use this application key for API requests. SDK account-management methods requir
 ## Installation
 
 ```bash
-pip install acedatacloud
+python -m pip install acedatacloud
+export ACEDATACLOUD_API_TOKEN="YOUR_APPLICATION_API_KEY"
 ```
 
 ## Quick Start
@@ -27,7 +28,7 @@ pip install acedatacloud
 ```python
 from acedatacloud import AceDataCloud
 
-client = AceDataCloud(api_token="YOUR_API_TOKEN", base_url="https://api.acedata.cloud")
+client = AceDataCloud()
 response = client.openai.chat.completions.create(
     model="gpt-5.5",
     messages=[{"role": "user", "content": "Hello!"}],
@@ -89,7 +90,7 @@ from acedatacloud import AsyncAceDataCloud
 
 
 async def main():
-    client = AsyncAceDataCloud(api_token="your-token")
+    client = AsyncAceDataCloud()
     result = await client.search.google(query="Python SDK")
     print(result)
     await client.close()
@@ -221,7 +222,6 @@ client (client headers apply to every request):
 
 ```python
 with AceDataCloud(
-    api_token="your-token",
     headers={"anthropic-beta": "thinking-display-updates-2026-08-18"},
 ) as client:
     response = client.chat.messages.create(
@@ -250,7 +250,7 @@ for account availability and package-dependent prices; model discovery alone doe
 not guarantee a successful generation.
 
 ```python
-with AceDataCloud(api_token="your-token", base_url="https://api.acedata.cloud") as client:
+with AceDataCloud() as client:
     response = client.chat.messages.create(
         model="claude-fable-5-2",
         messages=[{"role": "user", "content": "Explain this code."}],
@@ -609,7 +609,7 @@ Available providers:
 ```python
 from acedatacloud import AceDataCloud, AuthenticationError, RateLimitError
 
-client = AceDataCloud(api_token="your-token")
+client = AceDataCloud()
 try:
     client.search.google(query="test")
 except AuthenticationError:
@@ -622,7 +622,6 @@ except RateLimitError:
 
 ```python
 client = AceDataCloud(
-    api_token="your-token",
     base_url="https://x402.acedata.cloud",  # API gateway (default)
     platform_base_url="https://platform.acedata.cloud",  # Management plane
     timeout=300.0,  # Request timeout in seconds
