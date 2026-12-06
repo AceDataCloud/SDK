@@ -23,9 +23,7 @@ Official Make reference screenshot, downloaded 2026-10-17; its capture date/vers
 
 ![Copy an application API key or open Manage Keys](./_assets/tutorial/get-api-key-en.png)
 
-![Create a separate API key with optional restrictions](./_assets/tutorial/create-api-key-en.png)
-
-These credential-redacted platform screenshots come from the pinned [SunoDify guide](https://github.com/AceDataCloud/SunoDify/tree/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial), recovered 2026-10-18. They show Ace account setup, not Make installation.
+These credential-redacted platform screenshot comes from the pinned [SunoDify guide](https://github.com/AceDataCloud/SunoDify/tree/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial), recovered 2026-10-18. It shows Ace account setup, not Make installation.
 
 3. In the installed Make Suno module, click **Create a connection** and paste the **raw token** into **Ace Data Cloud API token**. Do not add `Bearer ` or use a `platform-...` account-management token. The separate Make developer key is for deployment, not this Connection.
 4. Save. Connection validation calls only `GET https://api.acedata.cloud/v1/models`. A valid token does not prove Suno generation access or sufficient balance. Never put the token in prompts, shared blueprints, screenshots, or request headers in the universal module.

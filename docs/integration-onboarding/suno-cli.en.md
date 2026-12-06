@@ -20,9 +20,7 @@ Check model/service access, expiration, usage limits, balance and [current prici
 
 ![Copy the application key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![Create a dedicated key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-These are historical official screenshots with sensitive values redacted. The original name is Dify tutorial; they show shared key steps, not execution in this host. See assets.json for source and dates.
+This screenshot shows the platform key controls with sensitive values redacted. See assets.json for source and dates.
 
 ## 3. Configure credentials in this host
 

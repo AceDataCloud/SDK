@@ -25,9 +25,9 @@ python3 scripts/render_onboarding.py --profile docs/integration-onboarding/profi
 
 ## 真图与限制
 
-[复制应用Key](assets/get-api-key-en.png) · [创建专用Key](assets/create-api-key-en.png) · [完整出处、日期、SHA](assets.json)
+[复制应用Key](assets/get-api-key-en.png) · 创建专用Key · [完整出处、日期、SHA](assets.json)
 
-两张原图来自 Suno Dify 固定提交 8d3d0357，10-08 已存档；敏感值已遮挡，原拍摄时间/前端版本未核实。Dify tutorial 是原字段示例名，请实际用自己的宿主名。原图只证明共用取密钥步骤，不证明新宿主安装或运行。
+这张原图来自 Suno Dify 固定提交 8d3d0357，10-08 已存档；敏感值已遮挡，原拍摄时间/前端版本未核实。原图只证明共用取密钥步骤，不证明新宿主安装或运行。
 
 宿主图必须有真实来源和日期，缺少时渲染器会拒绝。没有真实图就保留缺证说明，不画假终端/假GUI。官方图编辑预览也必须标“官方原图改编，非实际运行”。
 
