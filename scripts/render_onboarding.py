@@ -89,11 +89,11 @@ Open [Applications]({cta("/console/applications")}), sign in and find the **Gene
 
 Check model/service access, expiration, usage limits, balance and [current pricing]({cta("/models")}). If Allowed APIs is enabled, allow {operations}; task-query permission does not grant generation access. Copy only the raw token, without Bearer, quotation marks or spaces. A platform management token and a Discord proxy credential are different credentials.
 """
-    text += f"\n![Copy the application key]({ASSETS}/get-api-key-en.png)\n\n![Create a dedicated key]({ASSETS}/create-api-key-en.png)\n\n"
+    text += f"\n![Copy the application key]({ASSETS}/get-api-key-en.png)\n\n"
     text += (
-        "以上为官方历史截图，敏感值已遮挡；原字段名 Dify tutorial，仅示意共用 Key 步骤，不是本宿主运行结果。来源/日期见 assets.json。\n"
+        "以上为平台密钥管理截图，敏感值已遮挡。来源/日期见 assets.json。\n"
         if zh
-        else "These are historical official screenshots with sensitive values redacted. The original name is Dify tutorial; they show shared key steps, not execution in this host. See assets.json for source and dates.\n"
+        else "This screenshot shows the platform key controls with sensitive values redacted. See assets.json for source and dates.\n"
     )
     text += f"\n## 3. {'在宿主配置密钥' if zh else 'Configure credentials in this host'}\n\n{profile['credential_location_zh' if zh else 'credential_location']}\n\n"
     if profile.get("host_image_url"):

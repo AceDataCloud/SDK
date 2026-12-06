@@ -30,10 +30,10 @@ The existing UTM contract is preserved: `utm_source`, `utm_medium=referral`, and
 ## Real screenshot assets and their limits
 
 - [Copy an application API key](assets/get-api-key-en.png)
-- [Create a dedicated key](assets/create-api-key-en.png)
+
 - [Source URLs, commit date and SHA-256](assets.json)
 
-These two unmodified redacted images come from the Suno Dify tutorial commit `8d3d03570e73324220f111f7fe343da0792a8071`, archived 2026-10-08. Original capture time/frontend version is not established. The original “Dify tutorial” key name is an example; use the actual host's name. They prove only the shared platform credential step, not installation or execution in another host.
+This redacted image comes from the Suno Dify tutorial commit `8d3d03570e73324220f111f7fe343da0792a8071`, archived 2026-10-08. Original capture time/frontend version is not established. Use the actual host's name. It shows the shared platform credential step, not installation or execution in another host.
 
 A host image must have an original source and date; the renderer refuses an image without them. If there is no real host capture, it prints the missing-evidence note. Do not generate a fake terminal or GUI to fill the gap. An edited official screenshot must be labeled “official screenshot edit, not actual execution”.
 

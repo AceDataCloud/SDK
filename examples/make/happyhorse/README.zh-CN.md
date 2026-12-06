@@ -19,9 +19,7 @@
 
 ![Ace Applications: copy a key or open Manage Keys](../suno/_assets/tutorial/get-api-key-en.png)
 
-![Ace key creation with restrictions](../suno/_assets/tutorial/create-api-key-en.png)
-
-平台真图于2026-10-18从固定SunoDify版本取回，Token已遮挡；图中Dify tutorial仅历史Key名称示例，并非本Make App运行。
+平台真图于2026-10-18从固定SunoDify版本取回，Token已遮挡；
 
 3. 在已安装模块点 **Create a connection**，把原始Token填进 **Ace Data Cloud API token**，不加Bearer，不用platform管理Token或Make开发Key。保存只做免费模型GET；认证不代表生成权限和余额已足够。
 

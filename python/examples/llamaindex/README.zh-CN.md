@@ -50,11 +50,9 @@ API 请求被拦截，未匹配请求会失败。输出标为 `synthetic-offline
    创建后回 Key 列表复制 Token 本体，不加 `Bearer `、引号、空格或截图遮挡字符。
    `platform-...` 管理令牌不能代替本流程的服务 Key；不要把真实 Key 放入 prompt、输出、截图或 Git。
 
-![真实 Ace 控制台：创建独立 Key 和可选权限限制](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
 图片复用固定 SunoDify 提交的真实脱敏控制台截图，**2026-10-19 复用并目视核验**；
-原拍摄日期与控制台版本未知。旧示例名 `Dify tutorial` 应改填 `LlamaIndex search/extraction`。
-这些图只展示账户步骤，不是本示例真实运行证据。
+原拍摄日期与控制台版本未知。
+该图只展示账户步骤，不是本示例真实运行证据。
 
 5. 开启真实调用前核当前权限、用量、余额与价格：
    [Google Search API](https://platform.acedata.cloud/documents/serp-google?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) ·

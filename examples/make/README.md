@@ -31,8 +31,6 @@ Each child directory has its own manifest, complete deployment files, service-sp
 
 ![Copy an application API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-![Create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/create-api-key-en.png)
-
 These links carry Make source tags. They provide an acquisition entry point; a successful click alone does not prove registration, installation, or first-use attribution.
 
 ## Set up a private testing app

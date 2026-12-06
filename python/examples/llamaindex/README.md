@@ -62,12 +62,9 @@ The output contains retrieved `text`, `url`, `title`, `task_id`, and `trace_id`.
    and copy the raw token. Do not add `Bearer `, quotes, whitespace or the screenshot's
    redacted characters; a `platform-...` management token cannot replace this key.
 
-![Real Ace console: create a separately named key with optional restrictions](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-These are real, redacted Ace console screenshots from the linked fixed SunoDify
+This is a real, redacted Ace console screenshot from the linked fixed SunoDify
 commit, reused and visually checked on **2026-10-19**; capture date/console version
-is unknown. The historical `Dify tutorial` example name should be replaced by
-`LlamaIndex search/extraction`. These show account setup, not this example running.
+is unknown. Name the key `LlamaIndex search/extraction`. These show account setup, not this example running.
 Never put a real token in a prompt, notebook output, screenshot or Git.
 
 5. Check your current permissions, quota, balance and prices before live calls:

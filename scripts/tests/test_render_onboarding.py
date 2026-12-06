@@ -45,7 +45,8 @@ class OnboardingTests(unittest.TestCase):
             self.assertIn(
                 "not an official" if language == "en" else "不是模型方官方", text
             )
-            self.assertIn("Dify tutorial", text)
+            self.assertIn("get-api-key-en.png", text)
+            self.assertNotIn("create-api-key-en.png", text)
 
     def test_source_is_existing_contract_and_all_three_tags_are_present(self):
         import re

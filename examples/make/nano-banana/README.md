@@ -23,9 +23,7 @@ Official Make Geocodify screenshot, downloaded 2026-10-17; original capture date
 
 ![Ace Applications: copy a key or open Manage Keys](../suno/_assets/tutorial/get-api-key-en.png)
 
-![Ace key creation with restrictions](../suno/_assets/tutorial/create-api-key-en.png)
-
-These are existing, credential-redacted Ace platform screenshots recovered 2026-10-18 from the pinned SunoDify guide; they are not Make installation evidence. The historical `Dify tutorial` key name is an example; use your own name.
+This is an existing, credential-redacted Ace platform screenshot recovered 2026-10-18 from the pinned SunoDify guide; it is not Make installation evidence. Use your own name.
 
 3. In the installed Make app, click **Create a connection** and paste the raw value into **Ace Data Cloud API token**. Do not add `Bearer `, use a `platform-...` management token, or confuse it with the Make deployment key.
 4. Save. Only the model-list GET runs for validation; this does not prove paid service access. Keep tokens out of prompts, blueprints, screenshots and universal-module custom headers.

@@ -23,8 +23,6 @@
 
 ![复制 API Key 或打开 Manage Keys](./_assets/tutorial/get-api-key-en.png)
 
-![创建带可选权限和用量限制的 Key](./_assets/tutorial/create-api-key-en.png)
-
 截图复用固定版本的 SunoDify 图文教程，2026-10-18 取回，凭据已遮挡；它们是 Ace 控制台界面，不是 Make 安装证据。
 
 3. 在已安装的 Make Suno 模块中点 **Create a connection**，把原始 Token 粘到 **Ace Data Cloud API token**，不加 `Bearer `，不用 `platform-...` 管理 Token，也不用 Make 开发 Key。
