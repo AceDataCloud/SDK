@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 import unittest
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -19,6 +20,21 @@ class OnboardingTests(unittest.TestCase):
         self.profile = json.loads(
             (ROOT / "docs/integration-onboarding/profiles/suno-cli.json").read_text()
         )
+
+    def test_github_overview_keeps_the_language_quickstarts(self):
+        for overview in (ROOT / "README.md", ROOT / ".github/README.md"):
+            with self.subTest(overview=overview):
+                intro = overview.read_text().split(
+                    "## Get your Ace Data Cloud API key", 1
+                )[0]
+                self.assertIn("## Quickstart\n", intro)
+                for language in ("python", "typescript", "go"):
+                    guide = ROOT / language / "README.md"
+                    target = os.path.relpath(guide, overview.parent)
+                    self.assertIn(f"]({target}#quick-start)", intro)
+                    self.assertIn(
+                        "## quick start", guide.read_text().lower().splitlines()
+                    )
 
     def test_bilingual_guides_keep_host_specific_key_and_same_task_steps(self):
         for language in ("en", "zh-CN"):
