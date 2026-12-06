@@ -21,6 +21,28 @@ func TestSeedance25RequestUsesPublicFields(t *testing.T) {
 	}
 }
 
+func TestSeedanceAudioPreservesServerDefaultAndExplicitChoice(t *testing.T) {
+	for _, model := range []string{"doubao-seedance-1-5-pro-251215", "doubao-seedance-2-0-260128"} {
+		for _, audio := range []*bool{nil, boolPtr(false), boolPtr(true)} {
+			body := (SeedanceGenerateRequest{
+				Model:         model,
+				Content:       []map[string]any{{"type": "text", "text": "A scene"}},
+				GenerateAudio: audio,
+			}).toBody()
+			if _, exists := body["resolution"]; exists {
+				t.Fatalf("unexpected resolution default: %#v", body)
+			}
+			if value, exists := body["generate_audio"]; audio == nil {
+				if exists {
+					t.Fatalf("unexpected audio default: %#v", body)
+				}
+			} else if !exists || value != *audio {
+				t.Fatalf("explicit audio choice lost: %#v", body)
+			}
+		}
+	}
+}
+
 func TestSeedance20OmitsSeedance25Defaults(t *testing.T) {
 	body := (SeedanceGenerateRequest{
 		Model:   "doubao-seedance-2-0-260128",

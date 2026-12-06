@@ -348,6 +348,32 @@ def test_seedance_20_does_not_receive_25_defaults(client):
     assert "output_format" not in transport.request.call_args.kwargs["json"]
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("generate_audio", [None, False, True])
+@pytest.mark.parametrize("model", ["doubao-seedance-1-5-pro-251215", "doubao-seedance-2-0-260128"])
+async def test_seedance_audio_preserves_server_default_and_explicit_choice(asynchronous, generate_audio, model):
+    transport = Mock(request=AsyncMock(return_value={}) if asynchronous else Mock(return_value={}))
+    client_type = AsyncAceDataCloud if asynchronous else AceDataCloud
+    client = client_type(api_token="test-token")
+    client.seedance._transport = transport
+    options = {"model": model, "content": [{"type": "text", "text": "A scene"}]}
+    if generate_audio is not None:
+        options["generate_audio"] = generate_audio
+
+    if asynchronous:
+        await client.seedance.generate(**options)
+    else:
+        client.seedance.generate(**options)
+
+    body = transport.request.call_args.kwargs["json"]
+    assert "resolution" not in body
+    if generate_audio is None:
+        assert "generate_audio" not in body
+    else:
+        assert body["generate_audio"] is generate_audio
+
+
 def test_seedream_omits_example_only_size(client):
     transport = Mock()
     transport.request.return_value = {

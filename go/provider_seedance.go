@@ -31,7 +31,7 @@ type SeedanceGenerateRequest struct {
 	// $t(seedance_videos_watermark)
 	Watermark bool
 	// $t(seedance_videos_generate_audio)
-	GenerateAudio bool
+	GenerateAudio *bool
 	// $t(seedance_videos_return_last_frame)
 	ReturnLastFrame bool
 	// $t(seedance_videos_execution_expires_after)
@@ -77,7 +77,9 @@ func (r SeedanceGenerateRequest) toBody() map[string]any {
 	}
 	body["camerafixed"] = r.Camerafixed
 	body["watermark"] = r.Watermark
-	body["generate_audio"] = r.GenerateAudio
+	if r.GenerateAudio != nil {
+		body["generate_audio"] = *r.GenerateAudio
+	}
 	body["return_last_frame"] = r.ReturnLastFrame
 	if r.ExecutionExpiresAfter != 0 {
 		body["execution_expires_after"] = r.ExecutionExpiresAfter

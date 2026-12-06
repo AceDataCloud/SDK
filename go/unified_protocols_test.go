@@ -14,6 +14,7 @@ func TestUnifiedProtocols(t *testing.T) {
 		{"completions", "/v1/chat/completions", "gemini-4-argon"},
 		{"completions", "/v1/chat/completions", "gpt-4o-image"},
 		{"responses", "/v1/responses", "gpt-5-pro"},
+		{"completions", "/v1/chat/completions", "claude-sonnet-5-5"},
 		{"messages", "/v1/messages", "claude-sonnet-5-5"},
 		{"messages", "/v1/messages", "claude-opus-5-5"},
 	}

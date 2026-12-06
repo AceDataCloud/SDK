@@ -78,7 +78,7 @@ export class Seedance {
     if (options.seed !== undefined) body["seed"] = options.seed;
     if (options.camerafixed !== undefined) body["camerafixed"] = options.camerafixed;
     if (options.watermark !== undefined) body["watermark"] = options.watermark;
-    body["generate_audio"] = options.generateAudio ?? false;
+    if (options.generateAudio !== undefined) body["generate_audio"] = options.generateAudio;
     body["return_last_frame"] = options.returnLastFrame ?? false;
     body["execution_expires_after"] = options.executionExpiresAfter ?? 172800;
     if (options.omniReferenceTaskType !== undefined) body["omni_reference_task_type"] = options.omniReferenceTaskType;

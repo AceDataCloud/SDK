@@ -210,6 +210,14 @@ long-context pricing; the advertised context size does not override request limi
 
 ## Native Claude Messages
 
+`claude-sonnet-5-5` also supports `client.chat.completions.create(...)` at
+`/v1/chat/completions`, including streaming. Use `base_url="https://api.acedata.cloud"`
+and an application API key. Read Chat Completions text from
+`response["choices"][0]["message"]["content"]`; use Messages for native thinking
+blocks, signatures and tool semantics. See the
+[Chat Completions guide](https://platform.acedata.cloud/documents/claude-chat-completions?lang=en)
+and [Messages guide](https://platform.acedata.cloud/documents/claude-messages?lang=en).
+
 For structured output, pass
 `output_config={"format": {"type": "json_schema", "schema": your_schema}}` to
 `client.chat.messages.create(...)`. Read the generated JSON from Messages `content`
