@@ -189,6 +189,14 @@ advertised context size does not override request limits.
 
 ## Native Claude Messages
 
+`claude-sonnet-5-5` also supports `client.Chat().Completions().Create(...)` and
+`CreateStream(...)` at `/v1/chat/completions`. Use
+`WithBaseURL("https://api.acedata.cloud")` and an application API key. The returned
+map contains Chat Completions `choices[].message.content`; use Messages for native
+thinking blocks, signatures and tool semantics. See the
+[Chat Completions guide](https://platform.acedata.cloud/documents/claude-chat-completions?lang=en)
+and [Messages guide](https://platform.acedata.cloud/documents/claude-messages?lang=en).
+
 For structured output, set `MessagesRequest.Extra["output_config"]` to
 `map[string]any{"format": map[string]any{"type": "json_schema", "schema": yourSchema}}`.
 Read the generated JSON from Messages `content` text blocks; this does not change

@@ -101,7 +101,8 @@ class Seedance:
             body["camerafixed"] = camerafixed
         if watermark is not None:
             body["watermark"] = watermark
-        body["generate_audio"] = generate_audio if generate_audio is not None else False
+        if generate_audio is not None:
+            body["generate_audio"] = generate_audio
         body["return_last_frame"] = return_last_frame if return_last_frame is not None else False
         body["execution_expires_after"] = execution_expires_after if execution_expires_after is not None else 172800
         if omni_reference_task_type is not None:
@@ -174,7 +175,8 @@ class AsyncSeedance:
             body["camerafixed"] = camerafixed
         if watermark is not None:
             body["watermark"] = watermark
-        body["generate_audio"] = generate_audio if generate_audio is not None else False
+        if generate_audio is not None:
+            body["generate_audio"] = generate_audio
         body["return_last_frame"] = return_last_frame if return_last_frame is not None else False
         body["execution_expires_after"] = execution_expires_after if execution_expires_after is not None else 172800
         if omni_reference_task_type is not None:

@@ -833,7 +833,7 @@
                   },
                   "generate_audio": {
                     "type": "boolean",
-                    "default": false,
+                    "x-go-optional-pointer": true,
                     "description": "$t(seedance_videos_generate_audio)"
                   },
                   "callback_url": {

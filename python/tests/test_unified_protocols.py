@@ -29,6 +29,7 @@ CASES = [
             "gpt-6.2-sol",
         ]
     ],
+    ("completions", "/v1/chat/completions", "claude-sonnet-5-5"),
     ("messages", "/v1/messages", "claude-sonnet-5-5"),
     ("messages", "/v1/messages", "claude-opus-5-5"),
 ]

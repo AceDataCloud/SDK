@@ -29,6 +29,18 @@ describe('Seedance provider', () => {
     expect((request.mock.calls[0][2].json as Record<string, unknown>).camera_fixed).toBeUndefined();
   });
 
+  it.each([undefined, false, true])('preserves the server audio default or explicit %s', async generateAudio => {
+    for (const model of ['doubao-seedance-1-5-pro-251215', 'doubao-seedance-2-0-260128'] as const) {
+      const request = jest.fn().mockResolvedValue({ task_id: 'seedance-audio' });
+      const seedance = new Seedance({ request } as any);
+      await seedance.generate({ model, content: [{ type: 'text', text: 'A scene' }], generateAudio });
+      const body = request.mock.calls[0][2].json;
+      expect(body).not.toHaveProperty('resolution');
+      if (generateAudio === undefined) expect(body).not.toHaveProperty('generate_audio');
+      else expect(body.generate_audio).toBe(generateAudio);
+    }
+  });
+
   it('does not send Seedance 2.5 defaults to 2.0', async () => {
     const request = jest.fn().mockResolvedValue({ task_id: 'seedance-20' });
     const seedance = new Seedance({ request } as any);

@@ -7,6 +7,7 @@ const cases = [
   ...(['completions', 'responses', 'messages'] as const).flatMap(protocol =>
     ['gemini-3.8-flash', 'gemini-4-argon', 'gemini-4-carbon', 'gemini-4-hydrogen', 'gemini-4-neon', 'gpt-6.2-astra', 'gpt-6.2-sol'].map(model =>
       [protocol, protocol === 'completions' ? '/v1/chat/completions' : `/v1/${protocol}`, model] as const)),
+  ['completions', '/v1/chat/completions', 'claude-sonnet-5-5'],
   ['messages', '/v1/messages', 'claude-sonnet-5-5'],
   ['messages', '/v1/messages', 'claude-opus-5-5'],
 ] as const;

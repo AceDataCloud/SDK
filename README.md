@@ -55,9 +55,40 @@ Unified chat entrypoints use the public `/v1` protocols and accept explicit mode
 | Responses | `client.responses.create(...)` | `client.Responses().Create(...)` |
 | Messages | `client.chat.messages.create(...)` | `client.Chat().Messages().Create(...)` |
 
-Use the protocol published for the selected model. For example, `claude-sonnet-5-5` uses Messages, while `gpt-4o-image` is also a Chat Completions model. These methods preserve the model ID; they do not substitute another model or fall back to a different protocol. Per-API enum counts are not the complete cross-protocol catalog. Existing `client.openai` methods retain their current routes.
+Use the protocol published for the selected model. For example, `claude-sonnet-5-5` supports both Chat Completions and Messages, while `gpt-4o-image` is also a Chat Completions model. These methods preserve the model ID; they do not substitute another model or fall back to a different protocol. Per-API enum counts are not the complete cross-protocol catalog. Existing `client.openai` methods retain their current routes.
 
 Native Messages examples for `claude-fable-5-2`: [Python](python/README.md#claude-fable-52), [TypeScript](typescript/README.md#claude-fable-52), and [Go](go/README.md#claude-fable-52). All three SDKs accept the exact model ID without a new client release.
+
+## Seedance audio and cost estimates
+
+The Seedance provider omits `generate_audio` when unspecified so the server can
+apply the selected model's default. Seedance 1.5 Pro defaults to audio; pass
+`generate_audio=False` in Python, `generateAudio: false` in TypeScript, or a pointer
+to `false` in Go's `SeedanceGenerateRequest.GenerateAudio` for silent video.
+The Go field is now `*bool`: replace explicit boolean values with pointers; `nil`
+leaves the choice to the server. Seedance 2.0 and 2.5 also accept this parameter.
+
+When resolution is omitted, estimates use 1080p for 1.0 Pro / Pro Fast and 720p
+for 1.0 Lite / 1.5 Pro. For 1.0, `frames` takes precedence over `duration` and is
+estimated as `frames / 24` seconds. For 2.x, only video references use the
+video-reference pricing tier; image and audio references use the ordinary tier.
+See the [Seedance guide](https://platform.acedata.cloud/documents/seedance-videos?lang=en)
+and [current pricing](https://platform.acedata.cloud/services/seedance?tab=pricing).
+
+## Seedream output and reference-image billing
+
+Seedream 5.0 Pro's first reference image is free; each additional reference costs
+0.03 Credits. Ordinary output costs 0.51 / 1.02 Credits per successful image by
+pixel tier, with layer outputs at half the corresponding rate. One low-tier output
+with 1, 2 or 7 references costs 0.51, 0.54 or 0.69 Credits respectively.
+
+Lite, 4.5 and 4.0 sequential-image estimates use the requested maximum output
+count, with at most 15 input and output images combined. Pro layer decomposition
+estimates allow up to 17 outputs including the base image. Final settlement uses
+successful outputs and their pixel tiers; applicable reference-image charges are
+counted only once. The SDK returns usage unchanged, not a local price estimate.
+See the [Seedream guide](https://platform.acedata.cloud/documents/seedream-images?lang=en)
+and [current pricing](https://platform.acedata.cloud/services/seedream?tab=pricing).
 
 ## Gemini native GenerateContent
 
