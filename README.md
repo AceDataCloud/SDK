@@ -2,6 +2,11 @@
 
 Official SDK clients for the [AceDataCloud API](https://platform.acedata.cloud?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen).
 
+## Quickstart
+
+[Get an application API key](#get-your-ace-data-cloud-api-key), then send your first chat request with
+[Python](python/README.md#quick-start), [TypeScript](typescript/README.md#quick-start), or [Go](go/README.md#quick-start).
+
 ## Get your Ace Data Cloud API key
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
@@ -15,12 +20,6 @@ See the [detailed API key guide](https://platform.acedata.cloud/documents/platfo
 Save the key in the client's credential store or the environment variable shown below. Never put it in a prompt, shared workflow, screenshot, or Git commit. If authentication fails, check the full copied value, application/service access, expiration, usage limit, and balance before creating another key.
 
 Use this application key for API requests. SDK account-management methods require the separate credential described in their management documentation; do not interchange it with the API key. The optional x402 payment flow below is a separate way to pay for supported requests.
-
-## Quickstart
-
-Install a client, send a chat message and read its response:
-[Python](python/README.md#quick-start), [TypeScript](typescript/README.md#quick-start),
-or [Go](go/README.md#quick-start). Each example uses a General application key.
 
 ## Optional project keys
 

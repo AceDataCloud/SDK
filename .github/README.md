@@ -4,6 +4,11 @@
 
 Official SDK clients for the [AceDataCloud API](https://platform.acedata.cloud?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
+## Quickstart
+
+[Get an application API key](#get-your-ace-data-cloud-api-key), then send your first chat request with
+[Python](../python/README.md#quick-start), [TypeScript](../typescript/README.md#quick-start), or [Go](../go/README.md#quick-start).
+
 ## Get your Ace Data Cloud API key
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
