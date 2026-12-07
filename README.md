@@ -77,6 +77,12 @@ and [current pricing](https://platform.acedata.cloud/services/seedance?tab=prici
 
 ## Seedream output and reference-image billing
 
+Seedream 5.5 charges 0.226 Credits per successful output at no more than
+2,610,000 pixels, or 0.400 Credits at supported higher pixel tiers, plus
+0.087 Credits per input reference image. Seedream 5.0 Flash charges 0.209 Credits
+per successful output; reference images are free. Layer decomposition is billed
+by successful output count, including the base image.
+
 Seedream 5.0 Pro's first reference image is free; each additional reference costs
 0.03 Credits. Ordinary output costs 0.51 / 1.02 Credits per successful image by
 pixel tier, with layer outputs at half the corresponding rate. One low-tier output
