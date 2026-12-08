@@ -39,6 +39,59 @@ func TestPrivateDigitalhumanNotExposed(t *testing.T) {
 	}
 }
 
+func TestSearchGoogleResolveLinks(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		resolve *bool
+		extra   map[string]any
+		want    map[string]any
+	}{
+		{name: "omitted", want: map[string]any{}},
+		{name: "false", resolve: new(bool), want: map[string]any{"resolve_links": false}},
+		{name: "true", resolve: func() *bool { v := true; return &v }(), want: map[string]any{"resolve_links": true}},
+		{name: "extra", extra: map[string]any{"resolve_links": true}, want: map[string]any{"resolve_links": true}},
+		{name: "typed wins", resolve: new(bool), extra: map[string]any{"resolve_links": true}, want: map[string]any{"resolve_links": false}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				if r.Method != http.MethodPost || r.URL.Path != "/serp/google" {
+					t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+				}
+				var body map[string]any
+				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+					t.Errorf("decode request: %v", err)
+				}
+				want := map[string]any{"query": "example", "type": "search", "country": "US", "page": float64(2), "number": float64(10)}
+				for k, v := range tc.want {
+					want[k] = v
+				}
+				if !reflect.DeepEqual(body, want) {
+					t.Errorf("unexpected body: %#v", body)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(`{"organic":[]}`))
+			}))
+			defer srv.Close()
+			client, err := NewClient(WithAPIToken("test-token"), WithBaseURL(srv.URL), WithMaxRetries(0))
+			if err != nil {
+				t.Fatal(err)
+			}
+			extra := map[string]any{"number": 10}
+			for k, v := range tc.extra {
+				extra[k] = v
+			}
+			result, err := client.Search().Google(context.Background(), SearchRequest{
+				Query: "example", Country: "US", Page: 2, ResolveLinks: tc.resolve, Extra: extra,
+			})
+			if err != nil || calls != 1 || !reflect.DeepEqual(result, map[string]any{"organic": []any{}}) {
+				t.Fatalf("unexpected search result: %#v, calls=%d, err=%v", result, calls, err)
+			}
+		})
+	}
+}
+
 func TestNewClient_RequiresTokenOrHandler(t *testing.T) {
 	t.Setenv("ACEDATACLOUD_API_TOKEN", "")
 	_, err := NewClient()

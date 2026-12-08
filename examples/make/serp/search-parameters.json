@@ -160,6 +160,13 @@
     }
   },
   {
+    "name": "resolve_links",
+    "label": "Resolve Google redirect links",
+    "type": "boolean",
+    "default": false,
+    "help": "Resolve result link fields to destination web addresses. Each page waits at most 2 seconds; unresolved results keep their original links."
+  },
+  {
     "name": "page",
     "label": "Page number",
     "type": "integer",

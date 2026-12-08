@@ -211,7 +211,7 @@
                     },
                     "usage": {
                       "type": "object",
-                      "description": "Seedream Images Response 200 Usage",
+                      "description": "Final usage for this request. Only successful images count toward generated_images. Sequential generation and layer decomposition are estimated using the maximum output count before submission and settled by successful outputs. Seedream 5.0 Pro ordinary outputs cost 0.53 Credits per image at no more than 2,610,000 pixels or 1.06 Credits above that threshold; layer outputs cost half the corresponding rate. The first reference image is free; each additional reference costs 0.035 Credits. Seedream 5.5 successful outputs cost 0.226 or 0.400 Credits by pixel tier, plus 0.087 Credits per input reference. Seedream 5.0 Flash successful outputs cost 0.209 Credits; input references are free.",
                       "properties": {
                         "generated_images": {
                           "type": "integer",

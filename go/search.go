@@ -12,7 +12,8 @@ type SearchRequest struct {
 	Country  string
 	Language string
 	// Page is the optional 1-based result page.
-	Page int
+	Page         int
+	ResolveLinks *bool
 	// Extra fields merged into the request body.
 	Extra map[string]any
 }
@@ -35,6 +36,9 @@ func (s *SearchResource) Google(ctx context.Context, req SearchRequest) (map[str
 	}
 	if req.Page > 0 {
 		body["page"] = req.Page
+	}
+	if req.ResolveLinks != nil {
+		body["resolve_links"] = *req.ResolveLinks
 	}
 	for k, v := range req.Extra {
 		if _, exists := body[k]; !exists {

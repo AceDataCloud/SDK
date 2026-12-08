@@ -19,6 +19,7 @@ class Search:
         country: str | None = None,
         language: str | None = None,
         page: int | None = None,
+        resolve_links: bool | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
         body: dict[str, Any] = {"query": query, "type": type, **kwargs}
@@ -28,6 +29,8 @@ class Search:
             body["language"] = language
         if page is not None:
             body["page"] = page
+        if resolve_links is not None:
+            body["resolve_links"] = resolve_links
         return self._transport.request("POST", "/serp/google", json=body)
 
 
@@ -45,6 +48,7 @@ class AsyncSearch:
         country: str | None = None,
         language: str | None = None,
         page: int | None = None,
+        resolve_links: bool | None = None,
         **kwargs: Any,
     ) -> dict[str, Any]:
         body: dict[str, Any] = {"query": query, "type": type, **kwargs}
@@ -54,4 +58,6 @@ class AsyncSearch:
             body["language"] = language
         if page is not None:
             body["page"] = page
+        if resolve_links is not None:
+            body["resolve_links"] = resolve_links
         return await self._transport.request("POST", "/serp/google", json=body)

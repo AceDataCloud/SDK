@@ -97,6 +97,10 @@ class MakeSerpTests(unittest.TestCase):
         )
         self.assertEqual(fields["page"]["default"], 1)
         self.assertEqual(fields["number"]["default"], 10)
+        self.assertEqual(fields["resolve_links"]["type"], "boolean")
+        self.assertIs(fields["resolve_links"]["default"], False)
+        self.assertFalse(fields["resolve_links"].get("required", False))
+        self.assertIn('"resolve_links"', request["body"]["{{...}}"])
         interface = {
             field["name"]: field for field in read("serp", "search-interface.json")
         }

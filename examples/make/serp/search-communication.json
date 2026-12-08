@@ -3,7 +3,7 @@
   "method": "POST",
   "type": "json",
   "body": {
-    "{{...}}": "{{omit(pick(parameters, \"query\", \"type\", \"country\", \"language\", \"range\", \"image_size\", \"number\", \"page\"), if(ifempty(parameters.country, \"\") === \"\", \"country\", \"\"), if(ifempty(parameters.language, \"\") === \"\", \"language\", \"\"), if(ifempty(parameters.range, \"\") === \"\", \"range\", \"\"), if(parameters.type !== \"images\" || ifempty(parameters.image_size, \"\") === \"\", \"image_size\", \"\"))}}"
+    "{{...}}": "{{omit(pick(parameters, \"query\", \"type\", \"country\", \"language\", \"range\", \"image_size\", \"number\", \"page\", \"resolve_links\"), if(ifempty(parameters.country, \"\") === \"\", \"country\", \"\"), if(ifempty(parameters.language, \"\") === \"\", \"language\", \"\"), if(ifempty(parameters.range, \"\") === \"\", \"range\", \"\"), if(parameters.type !== \"images\" || ifempty(parameters.image_size, \"\") === \"\", \"image_size\", \"\"))}}"
   },
   "response": {
     "valid": {
