@@ -11,4 +11,6 @@ This standalone Make Apps Editor app returns one page of Google web, image, news
 
 The action makes one `POST /serp/google` request per execution. It is billable under the [current Ace Data Cloud price](https://platform.acedata.cloud/models?utm_source=make&utm_medium=integration&utm_campaign=evergreen); Make operations have separate costs. Check request history before manually retrying an uncertain request. The Make install link and listing are pending.
 
-[Google SERP API reference](https://docs.acedata.cloud/openapi/serp.json) · [Publication packet](PUBLICATION.md)
+Enable **Resolve Google redirect links** only when you need destination web addresses in result `link` fields. It defaults to `false`. Resolution runs in parallel and waits at most 2 seconds per page; timed-out or unresolved entries keep their original links. This does not fetch further result pages.
+
+[Google SERP guide](https://platform.acedata.cloud/documents/serp-google?lang=en) · [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) · [Publication packet](PUBLICATION.md)

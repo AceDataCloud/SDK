@@ -1175,15 +1175,27 @@ def test_video_generate(client):
 # ── Search ────────────────────────────────────────────────────────────
 
 
+@pytest.mark.parametrize("resolve_links", [None, False, True])
 @respx.mock
-def test_search_google(client):
+def test_search_google(client, resolve_links):
     mock_response = {
         "organic": [{"title": "Example", "link": "https://example.com", "snippet": "An example", "position": 1}],
     }
-    respx.post("https://api.acedata.cloud/serp/google").mock(return_value=httpx.Response(200, json=mock_response))
-
-    result = client.search.google(query="example")
-    assert result["organic"][0]["title"] == "Example"
+    route = respx.post("https://api.acedata.cloud/serp/google").mock(
+        return_value=httpx.Response(200, json=mock_response)
+    )
+    options = {} if resolve_links is None else {"resolve_links": resolve_links}
+    result = client.search.google(query="example", country="US", page=2, number=10, **options)
+    assert result == mock_response
+    assert len(route.calls) == 1
+    assert json.loads(route.calls[0].request.content) == {
+        "query": "example",
+        "type": "search",
+        "country": "US",
+        "page": 2,
+        "number": 10,
+        **options,
+    }
 
 
 # ── Tasks ─────────────────────────────────────────────────────────────
@@ -1388,15 +1400,26 @@ async def test_async_openai_completions(async_client):
     await async_client.close()
 
 
+@pytest.mark.parametrize("resolve_links", [None, False, True])
 @respx.mock
 @pytest.mark.asyncio
-async def test_async_search(async_client):
+async def test_async_search(async_client, resolve_links):
     mock_response = {"organic": [{"title": "Async Example", "link": "https://example.com"}]}
-    respx.post("https://api.acedata.cloud/serp/google").mock(return_value=httpx.Response(200, json=mock_response))
-
-    result = await async_client.search.google(query="async test")
-    assert result["organic"][0]["title"] == "Async Example"
-    await async_client.close()
+    route = respx.post("https://api.acedata.cloud/serp/google").mock(
+        return_value=httpx.Response(200, json=mock_response)
+    )
+    options = {} if resolve_links is None else {"resolve_links": resolve_links}
+    async with async_client:
+        result = await async_client.search.google(query="async test", language="en", range="w", **options)
+    assert result == mock_response
+    assert len(route.calls) == 1
+    assert json.loads(route.calls[0].request.content) == {
+        "query": "async test",
+        "type": "search",
+        "language": "en",
+        "range": "w",
+        **options,
+    }
 
 
 @respx.mock

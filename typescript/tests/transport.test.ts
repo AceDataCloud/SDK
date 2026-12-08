@@ -28,6 +28,42 @@ describe('Suno retry permission', () => {
     });
 });
 
+describe('Google SERP link resolution', () => {
+  afterEach(() => { jest.restoreAllMocks(); });
+
+  it.each([undefined, false, true])('preserves resolveLinks=%p on the wire', async (resolveLinks) => {
+    const response = { organic: [{ title: 'Fixture', link: 'https://example.com' }] };
+    const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(response), { headers: { 'content-type': 'application/json' } })
+    );
+    const client = new AceDataCloud({ apiToken: 'test-token', maxRetries: 0 });
+    const result = await client.search.google({
+      query: 'example', country: 'US', page: 2, number: 10,
+      ...(resolveLinks === undefined ? {} : { resolveLinks }),
+    });
+    expect(result).toEqual(response);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe('https://x402.acedata.cloud/serp/google');
+    const request = fetchMock.mock.calls[0][1]!;
+    expect(request.method).toBe('POST');
+    expect(JSON.parse(request.body as string)).toEqual({
+      query: 'example', type: 'search', country: 'US', page: 2, number: 10,
+      ...(resolveLinks === undefined ? {} : { resolve_links: resolveLinks }),
+    });
+  });
+
+  it.each([false, true])('preserves the existing snake-case extra parameter (%p)', async (resolve_links) => {
+    const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(
+      new Response('{"organic":[]}', { headers: { 'content-type': 'application/json' } })
+    );
+    const client = new AceDataCloud({ apiToken: 'test-token', maxRetries: 0 });
+    await client.search.google({ query: 'example', resolve_links });
+    expect(JSON.parse(fetchMock.mock.calls[0][1]!.body as string)).toEqual({
+      query: 'example', type: 'search', resolve_links,
+    });
+  });
+});
+
 describe('Transport API base URL', () => {
   afterEach(() => {
     jest.restoreAllMocks();

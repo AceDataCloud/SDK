@@ -84,9 +84,10 @@ per successful output; reference images are free. Layer decomposition is billed
 by successful output count, including the base image.
 
 Seedream 5.0 Pro's first reference image is free; each additional reference costs
-0.03 Credits. Ordinary output costs 0.51 / 1.02 Credits per successful image by
-pixel tier, with layer outputs at half the corresponding rate. One low-tier output
-with 1, 2 or 7 references costs 0.51, 0.54 or 0.69 Credits respectively.
+0.035 Credits. Ordinary output costs 0.53 Credits per successful image at no more
+than 2,610,000 pixels, or 1.06 Credits above that threshold, with layer outputs at
+half the corresponding rate (0.265 / 0.53 Credits). One low-tier output with 1, 2
+or 7 references costs 0.53, 0.565 or 0.74 Credits respectively.
 
 Lite, 4.5 and 4.0 sequential-image estimates use the requested maximum output
 count, with at most 15 input and output images combined. Pro layer decomposition
@@ -95,6 +96,21 @@ successful outputs and their pixel tiers; applicable reference-image charges are
 counted only once. The SDK returns usage unchanged, not a local price estimate.
 See the [Seedream guide](https://platform.acedata.cloud/documents/seedream-images?lang=en)
 and [current pricing](https://platform.acedata.cloud/services/seedream?tab=pricing).
+
+## Google SERP destination links
+
+Google SERP can resolve Google redirects in result `link` fields to destination
+web addresses. Set `resolve_links=True` in Python (sync or async),
+`resolveLinks: true` in TypeScript, or `SearchRequest.ResolveLinks` to a pointer
+to `true` in Go. The option is omitted when unspecified; the server defaults to
+`false`. Explicit `false` is preserved, and existing extra-field parameters remain
+supported.
+
+Resolution runs in parallel with a maximum wait of 2 seconds per page. Unresolved
+or timed-out entries retain their original links; the SDK returns the response
+unchanged and does not resolve links locally. See the
+[Google SERP guide](https://platform.acedata.cloud/documents/serp-google?lang=en)
+and [current pricing](https://platform.acedata.cloud/services/serp?tab=pricing).
 
 ## Gemini native GenerateContent
 

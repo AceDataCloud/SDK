@@ -11,4 +11,6 @@
 
 每次执行发送一条 `POST /serp/google` 请求并按 [Ace Data Cloud 现行价格](https://platform.acedata.cloud/models?utm_source=make&utm_medium=integration&utm_campaign=evergreen)计费。Make 操作额度单独计算。请求状态不明时，先查调用记录再决定是否重试。Make 安装入口和目录发布仍待确认。
 
-[公开接口](https://docs.acedata.cloud/openapi/serp.json) · [送审材料](PUBLICATION.md)
+需要结果 `link` 中的目标网页地址时，开启 **Resolve Google redirect links**，默认值为 `false`。解析并行进行，每页最多等待 2 秒；超时或无法解析的条目保留原链接。这不会自动获取后续结果页。
+
+[Google SERP 指南](https://platform.acedata.cloud/documents/serp-google?lang=zh-CN) · [详细密钥指南](https://platform.acedata.cloud/documents/platform-credential-create?lang=zh-CN) · [送审材料](PUBLICATION.md)

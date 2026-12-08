@@ -102,6 +102,34 @@ class SnapshotSyncTests(unittest.TestCase):
         self.run_sync()
         self.assertEqual(json.loads((self.snapshots / f"{A}.json").read_text()), spec)
 
+    def test_serp_link_resolution_is_optional_and_disabled_by_default(self):
+        path = SCRIPT.parent / "specs/7753ed09-1046-46d3-ad80-cd7ff19676b5.json"
+        schema = json.loads(path.read_text())["paths"]["/serp/google"]["post"][
+            "requestBody"
+        ]["content"]["application/json"]["schema"]
+        field = schema["properties"]["resolve_links"]
+        self.assertEqual(field["type"], "boolean")
+        self.assertIs(field["default"], False)
+        self.assertNotIn("resolve_links", schema.get("required", []))
+        self.assertIn("2 seconds", field["description"])
+        self.assertIn("original links", field["description"])
+
+    def test_seedream_pro_usage_documents_current_output_and_reference_rates(self):
+        path = SCRIPT.parent / "specs/86ad30f3-0bc8-4b9b-b019-b9fa5b05672e.json"
+        usage = json.loads(path.read_text())["paths"]["/seedream/images"]["post"][
+            "responses"
+        ]["200"]["content"]["application/json"]["schema"]["properties"]["usage"]
+        for text in (
+            "0.53 Credits",
+            "1.06 Credits",
+            "2,610,000",
+            "half",
+            "0.035 Credits",
+        ):
+            self.assertIn(text, usage["description"])
+        self.assertIn("first reference image is free", usage["description"])
+        self.assertIn("generated_images", usage["properties"])
+
     def test_maestro_pinned_contract_has_one_language_and_no_quality_tier(self):
         path = SCRIPT.parent / "specs/ab512c42-324c-42e6-8d79-49a5042f3548.json"
         spec = json.loads(path.read_text(encoding="utf-8"))
