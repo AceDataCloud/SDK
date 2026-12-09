@@ -19,9 +19,9 @@ Official Make Geocodify screenshot, downloaded 2026-10-17; original capture date
 ## 2. Register, sign in and obtain a service-enabled API token
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=make&utm_medium=integration&utm_campaign=evergreen), sign in and open **General Application**.
-2. Open General application or a Nano Banana-enabled application. Copy its API key, or choose **Manage Keys → Create** for a separately named `Make Nano Banana` key. Review expiration, usage limit, service access, balance and current pricing. Allowed APIs must cover `/nano-banana/images` for generation, `/nano-banana/tasks` for task lookup, and the Connection's free `GET /v1/models`; do not broaden permissions blindly.
+2. On **General Application**, select **Create API Key** if no key exists, then copy **API KEY**. Check service access, balance and [current pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing). A `platform-...` account token cannot replace this generation key.
 
-![Ace Applications: copy a key or open Manage Keys](../suno/_assets/tutorial/get-api-key-en.png)
+![Copy the General application API key](../suno/_assets/tutorial/get-api-key-en.png)
 
 This is an existing, credential-redacted Ace platform screenshot recovered 2026-10-18 from the pinned SunoDify guide; it is not Make installation evidence. Use your own name.
 
@@ -30,7 +30,7 @@ This is an existing, credential-redacted Ace platform screenshot recovered 2026-
 
 ## 3. Generate once and retrieve the same task
 
-One generated image only: `action=generate`, `count=1`, Nano Banana 2 / 2.1 / Pro, aspect ratio and 1K/2K/4K resolution. The Lite model is excluded from this module because it supports only 1K. Image editing/reference inputs are not exposed. Its result uses image_url, not the GPT Image url field.
+One generated image only: `action=generate`, `count=1`, Nano Banana 2 / 2.1 / 3 / Pro, aspect ratio and 1K/2K/4K resolution. The Lite model is excluded from this module because it supports only 1K. Image editing/reference inputs are not exposed. Its result uses image_url, not the GPT Image url field.
 
 After checking the selected model's current restrictions/prices and obtaining an execution budget:
 
@@ -39,14 +39,29 @@ After checking the selected model's current restrictions/prices and obtaining an
 | Make field | Offered values / meaning |
 | --- | --- |
 | Image description | Describe one image. Reference-image editing is not exposed. |
-| Nano Banana model | Nano Banana 2, Nano Banana 2.1, Nano Banana Pro |
-| Aspect ratio | 1:1, 16:9, 9:16, 4:3, 3:4 |
+| Nano Banana model | Nano Banana 2, Nano Banana 2.1, Nano Banana 3, Nano Banana Pro |
+| Aspect ratio | 1:1, 16:9, 9:16, 4:3, 3:4, 21:9, 5:4, 4:5, 1:4, 4:1, 1:8, 8:1 (model-dependent) |
 | Resolution | 1K, 2K, 4K |
 
 2. Run creation **once**. It sends `/nano-banana/images` with `async=true`, no callback placeholder, no automatic model fallback or application-error retry, and returns `task_id`, `status=pending`, `success=false`. An accepted task is not finished media.
 3. Add **Get a Nano Banana task**. Map the creation module's **Task ID** with Make's variable picker; it posts `{"action":"retrieve","id":"<same-task-id>"}` to `/nano-banana/tasks`. Query that ID in a lookup-only scenario if pending; do not replay the generation route.
 4. Use **Completed image URL** only when **Status=succeeded** and **Terminal success=true**. The module requires: finished_at exists, response.success=true, exactly one data item has image_url. Pending/failed/unknown/string response envelopes and unsupported cardinality do not produce final media. Only safe task/trace/status fields and the media URL are mapped; internal request/user/credential data is not returned.
 5. Check the one generation's usage record and current account package conversion; Make operation credits and Ace API Credits are separate. Scenario/transport replay may duplicate a billed request, so inspect [request history](https://platform.acedata.cloud/console/usages?utm_source=make&utm_medium=integration&utm_campaign=evergreen) before any resubmission.
+
+## Optional project keys and model choices
+
+For a separately revocable `Make Nano Banana` key, use **Manage Keys → Create**
+and the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
+Review expiration, usage limit and allowed APIs: generation needs
+`/nano-banana/images`, lookup needs `/nano-banana/tasks`, and the connection uses
+free `GET /v1/models`. Task lookup permission does not grant generation permission.
+
+Nano Banana 3 supports 1K, 2K and 4K: 1K / 2K cost 0.28 Credits per successful
+image, and 4K costs 0.44 Credits. Ratios depend on the selected model; Nano Banana 3
+supports the long `1:4`, `4:1`, `1:8` and `8:1` frames. Consult the
+[English Nano Banana guide](https://platform.acedata.cloud/documents/nano-banana-images?lang=en)
+and [current pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing).
+No model or frame fallback is performed.
 
 ## 4. Free verification and troubleshooting
 

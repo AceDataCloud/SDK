@@ -991,51 +991,55 @@ func TestOpenAIImageOfficialVariants(t *testing.T) {
 	}
 }
 
-func TestNanoBanana21Requests(t *testing.T) {
-	for _, action := range []string{"generate", "edit"} {
-		for _, resolution := range []string{"1K", "2K", "4K"} {
-			t.Run(action+"_"+resolution, func(t *testing.T) {
-				expected := map[string]any{
-					"action": action, "model": "nano-banana-2.1", "prompt": "A vase",
-					"resolution": resolution, "aspect_ratio": "1:1", "count": float64(1), "async": true,
+func TestNanoBananaRequests(t *testing.T) {
+	for _, model := range []string{"nano-banana-2.1", "nano-banana-3"} {
+		for _, action := range []string{"generate", "edit"} {
+			for _, resolution := range []string{"1K", "2K", "4K"} {
+				for _, ratio := range []string{"1:1", "auto", "21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"} {
+					t.Run(model+"_"+action+"_"+resolution+"_"+ratio, func(t *testing.T) {
+						expected := map[string]any{
+							"action": action, "model": model, "prompt": "A vase",
+							"resolution": resolution, "aspect_ratio": ratio, "count": float64(1), "async": true,
+						}
+						req := NanoBananaGenerateRequest{
+							Action: action, Model: model, Prompt: "A vase",
+							Resolution: resolution, AspectRatio: ratio,
+						}
+						if action == "edit" {
+							req.ImageURLs = []string{"https://example.com/vase.png"}
+							expected["image_urls"] = []any{"https://example.com/vase.png"}
+						}
+						calls := 0
+						srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+							calls++
+							if r.Method != http.MethodPost || r.URL.Path != "/nano-banana/images" {
+								t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+							}
+							var body map[string]any
+							if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+								t.Errorf("decode request: %v", err)
+							}
+							if !reflect.DeepEqual(body, expected) {
+								t.Errorf("body = %+v, want %+v", body, expected)
+							}
+							w.Header().Set("Content-Type", "application/json")
+							_, _ = w.Write([]byte(`{}`))
+						}))
+						defer srv.Close()
+						client, err := NewClient(WithAPIToken("test-token"), WithBaseURL(srv.URL), WithMaxRetries(0))
+						if err != nil {
+							t.Fatalf("NewClient: %v", err)
+						}
+						handle, err := client.NanoBanana().Generate(context.Background(), req)
+						if err != nil || handle == nil {
+							t.Fatalf("Generate: handle=%v err=%v", handle, err)
+						}
+						if calls != 1 {
+							t.Errorf("got %d calls, want 1", calls)
+						}
+					})
 				}
-				req := NanoBananaGenerateRequest{
-					Action: action, Model: "nano-banana-2.1", Prompt: "A vase",
-					Resolution: resolution, AspectRatio: "1:1",
-				}
-				if action == "edit" {
-					req.ImageURLs = []string{"https://example.com/vase.png"}
-					expected["image_urls"] = []any{"https://example.com/vase.png"}
-				}
-				calls := 0
-				srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-					calls++
-					if r.Method != http.MethodPost || r.URL.Path != "/nano-banana/images" {
-						t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
-					}
-					var body map[string]any
-					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-						t.Errorf("decode request: %v", err)
-					}
-					if !reflect.DeepEqual(body, expected) {
-						t.Errorf("body = %+v, want %+v", body, expected)
-					}
-					w.Header().Set("Content-Type", "application/json")
-					_, _ = w.Write([]byte(`{}`))
-				}))
-				defer srv.Close()
-				client, err := NewClient(WithAPIToken("test-token"), WithBaseURL(srv.URL), WithMaxRetries(0))
-				if err != nil {
-					t.Fatalf("NewClient: %v", err)
-				}
-				handle, err := client.NanoBanana().Generate(context.Background(), req)
-				if err != nil || handle == nil {
-					t.Fatalf("Generate: handle=%v err=%v", handle, err)
-				}
-				if calls != 1 {
-					t.Errorf("got %d calls, want 1", calls)
-				}
-			})
+			}
 		}
 	}
 }

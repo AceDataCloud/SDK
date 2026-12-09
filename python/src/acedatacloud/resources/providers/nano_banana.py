@@ -16,6 +16,7 @@ NanoBananaModel = Literal[
     "nano-banana-2-lite",
     "nano-banana-2",
     "nano-banana-2.1",
+    "nano-banana-3",
     "nano-banana-pro",
     "nano-banana:official",
     "nano-banana-2-lite:official",
@@ -31,6 +32,13 @@ NanoBananaAspectRatio = Literal[
     "9:16",
     "4:3",
     "3:4",
+    "21:9",
+    "5:4",
+    "4:5",
+    "1:4",
+    "4:1",
+    "1:8",
+    "8:1",
 ]
 
 
@@ -70,7 +78,7 @@ class NanoBanana:
         **extra: Any,
     ) -> TaskHandle:
         """Nano Banana image generation and editing. Models: nano-banana, nano-banana-2, nano-banana-2.1,
-        nano-banana-pro.
+        nano-banana-3, nano-banana-pro.
         """
         body: dict[str, Any] = {}
         body["action"] = action
@@ -119,7 +127,7 @@ class AsyncNanoBanana:
         **extra: Any,
     ) -> AsyncTaskHandle:
         """Nano Banana image generation and editing. Models: nano-banana, nano-banana-2, nano-banana-2.1,
-        nano-banana-pro.
+        nano-banana-3, nano-banana-pro.
         """
         body: dict[str, Any] = {}
         body["action"] = action

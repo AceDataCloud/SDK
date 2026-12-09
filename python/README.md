@@ -294,6 +294,27 @@ print(result["image_url"])
 flux_task = client.images.generate(prompt="A sunset over mountains", provider="flux")
 ```
 
+### Nano Banana 3
+
+The native `client.nano_banana.generate` also accepts `model="nano-banana-3"`
+for generation and reference-image editing at 1K, 2K, or 4K. It has no
+`:official` variant. Use `aspect_ratio` for the frame: the expanded choices are
+`21:9`, `5:4`, `4:5`, `1:4`, `4:1`, `1:8`, and `8:1`; support depends on the
+model, and Nano Banana 3 supports the four long ratios. For square images,
+1K / 2K / 4K produce 1024 / 2048 / 4096 pixel sides.
+
+Nano Banana 3 costs 0.28 Credits per successful image at 1K or 2K, and
+0.44 Credits at 4K. `count` requests 1–4 images (default 1); settlement uses
+successful outputs, not the requested count. See the
+[English Nano Banana guide](https://platform.acedata.cloud/documents/nano-banana-images?lang=en)
+and [current pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing).
+Use your [General application API key](#get-your-ace-data-cloud-api-key), not an account token;
+see the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
+
+The returned handle polls `/nano-banana/tasks` for the original task ID.
+After `task.wait()`, `task.urls()` exposes completed `data[].image_url` values;
+the synchronous and asynchronous clients use the same native request fields.
+
 ### Nano Banana 2.1
 
 Use `aspect_ratio="auto"` to let Nano Banana select the aspect ratio; explicit

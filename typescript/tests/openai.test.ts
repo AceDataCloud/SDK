@@ -177,7 +177,7 @@ describe('Public Chat Completions models', () => {
   });
 });
 
-describe('Nano Banana 2.1', () => {
+describe.each(['nano-banana-2.1', 'nano-banana-3'] as const)('%s native images', (model) => {
   it.each(['generate', 'edit'] as const)(
     'serializes %s at every supported resolution',
     async (action) => {
@@ -186,7 +186,7 @@ describe('Nano Banana 2.1', () => {
         const nanoBanana = new NanoBanana({ request } as any);
         const options: NanoBananaGenerateOptions = {
           action,
-          model: 'nano-banana-2.1',
+          model,
           prompt: 'A vase',
           resolution,
           aspectRatio: '1:1',
@@ -200,7 +200,7 @@ describe('Nano Banana 2.1', () => {
         expect(request).toHaveBeenCalledWith('POST', '/nano-banana/images', {
           json: {
             action,
-            model: 'nano-banana-2.1',
+            model,
             prompt: 'A vase',
             resolution,
             aspect_ratio: '1:1',
@@ -213,20 +213,24 @@ describe('Nano Banana 2.1', () => {
     }
   );
 
-  it('preserves automatic aspect ratio selection', async () => {
-    const request = jest.fn().mockResolvedValue({});
-    const options: NanoBananaGenerateOptions = {
-      action: 'generate', model: 'nano-banana-2.1', prompt: 'A vase', aspectRatio: 'auto',
-    };
-    await new NanoBanana({ request } as any).generate(options);
-    expect(request.mock.calls[0][2].json.aspect_ratio).toBe('auto');
-  });
+  it.each(['auto', '21:9', '5:4', '4:5', '1:4', '4:1', '1:8', '8:1'] as const)(
+    'preserves aspect ratio %s', async (aspectRatio) => {
+      const request = jest.fn().mockResolvedValue({});
+      const options: NanoBananaGenerateOptions = {
+        action: 'generate', model, prompt: 'A vase', aspectRatio,
+      };
+      await new NanoBanana({ request } as any).generate(options);
+      expect(request.mock.calls[0][2].json.aspect_ratio).toBe(aspectRatio);
+    },
+  );
 
   it('preserves backend defaults and only advertises published variants', async () => {
     type Model = NanoBananaGenerateOptions['model'];
     const official21IsSupported: 'nano-banana-2.1:official' extends Model ? true : false = false;
+    const official3IsSupported: 'nano-banana-3:official' extends Model ? true : false = false;
     const official2: Model = 'nano-banana-2:official';
     expect(official21IsSupported).toBe(false);
+    expect(official3IsSupported).toBe(false);
     expect(official2).toBe('nano-banana-2:official');
     const request = jest.fn().mockResolvedValue({});
 

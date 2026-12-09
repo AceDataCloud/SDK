@@ -24,7 +24,7 @@ type NanoBananaGenerateRequest struct {
 	ImageURLs []string
 	// Resolution of generated images. Supported values are `1K`, `2K`, `4K`, with a default of `1K`. If this paramet
 	Resolution string
-	// Aspect ratio for generating images. Supported values are `1:1`, `3:2`, `2:3`, `16:9`, `9:16`, `4:3`, `3:4`. If
+	// Output image aspect ratio. Explicit `auto` selects the closest preset from the prompt's ratio, orientation or
 	AspectRatio string
 	// Async submits without blocking; poll the returned handle. Defaults true.
 	Async *bool
@@ -70,7 +70,7 @@ func (r NanoBananaGenerateRequest) toBody() map[string]any {
 	return body
 }
 
-// Generate Nano Banana image generation and editing. Models: nano-banana, nano-banana-2, nano-banana-2.1, nano-banana-pro.
+// Generate Nano Banana image generation and editing. Models: nano-banana, nano-banana-2, nano-banana-2.1, nano-banana-3, nano-banana-pro.
 func (c *NanoBanana) Generate(ctx context.Context, req NanoBananaGenerateRequest) (*TaskHandle, error) {
 	result, err := c.t.do(ctx, requestOpts{
 		Method: "POST",
