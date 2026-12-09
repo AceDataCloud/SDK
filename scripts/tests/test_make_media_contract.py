@@ -117,6 +117,35 @@ class MakeMediaTests(unittest.TestCase):
                     all(option["value"] in supported for option in model["options"])
                 )
 
+    def test_nano_banana_choices_match_the_current_native_snapshot(self):
+        snapshot = json.loads(
+            (
+                ROOT / "scripts/specs/9d8a117e-31ca-4322-a0fd-1771296ec610.json"
+            ).read_text()
+        )
+        schema = snapshot["paths"]["/nano-banana/images"]["post"]["requestBody"][
+            "content"
+        ]["application/json"]["schema"]
+        fields = read("nano-banana", "generate-parameters.json")
+        for field in fields:
+            if field["type"] != "select":
+                continue
+            offered = {item["value"] for item in field["options"]}
+            supported = set(schema["properties"][field["name"]]["enum"])
+            self.assertLessEqual(offered, supported)
+            self.assertEqual(
+                CONTRACTS["nano-banana"]["schema"]["properties"][field["name"]]["enum"],
+                schema["properties"][field["name"]]["enum"],
+            )
+            if field["name"] == "model":
+                self.assertIn("nano-banana-3", offered)
+                self.assertNotIn("nano-banana-3:official", offered)
+                self.assertNotIn("nano-banana-2-lite", offered)
+            if field["name"] == "aspect_ratio":
+                self.assertLessEqual(
+                    {"21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"}, offered
+                )
+
     def test_seedance_content_and_resolution_are_not_suno_or_happyhorse_fields(self):
         request = read("seedance", "generate-communication.json")
         self.assertEqual(

@@ -21,11 +21,15 @@
         "value": "nano-banana-2.1"
       },
       {
+        "label": "Nano Banana 3",
+        "value": "nano-banana-3"
+      },
+      {
         "label": "Nano Banana Pro",
         "value": "nano-banana-pro"
       }
     ],
-    "help": "Choose explicitly after checking current access and price. This module offers 2/2.1/Pro; Lite is excluded because it supports only 1K."
+    "help": "Choose explicitly after checking current access and price. This module offers 2/2.1/3/Pro; Lite is excluded because it supports only 1K."
   },
   {
     "name": "aspect_ratio",
@@ -52,9 +56,16 @@
       {
         "label": "3:4",
         "value": "3:4"
-      }
+      },
+      { "label": "21:9", "value": "21:9" },
+      { "label": "5:4", "value": "5:4" },
+      { "label": "4:5", "value": "4:5" },
+      { "label": "1:4", "value": "1:4" },
+      { "label": "4:1", "value": "4:1" },
+      { "label": "1:8", "value": "1:8" },
+      { "label": "8:1", "value": "8:1" }
     ],
-    "help": "Select explicitly after checking current model access and pricing; no automatic fallback."
+    "help": "Available ratios depend on the model. Nano Banana 3 supports 1:4, 4:1, 1:8 and 8:1. Check model support; no automatic fallback."
   },
   {
     "name": "resolution",

@@ -90,16 +90,17 @@ async def test_async_generation_returns_an_async_handle():
     assert isinstance(await client.flux.generate(action="generate", prompt="a cat", size="1024x1024"), AsyncTaskHandle)
 
 
+@pytest.mark.parametrize("model", ["nano-banana-2.1", "nano-banana-3"])
 @pytest.mark.parametrize("action", ["generate", "edit"])
 @pytest.mark.parametrize("resolution", ["1K", "2K", "4K"])
-@pytest.mark.parametrize("aspect_ratio", ["1:1", "auto"])
-def test_nano_banana_21_serializes_public_contract(client, action, resolution, aspect_ratio):
+@pytest.mark.parametrize("aspect_ratio", ["1:1", "auto", "21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"])
+def test_nano_banana_serializes_public_contract(client, model, action, resolution, aspect_ratio):
     transport = Mock()
     transport.request.return_value = {}
     client.nano_banana._transport = transport
     params = {
         "action": action,
-        "model": "nano-banana-2.1",
+        "model": model,
         "prompt": "A vase",
         "resolution": resolution,
         "aspect_ratio": aspect_ratio,
@@ -114,15 +115,23 @@ def test_nano_banana_21_serializes_public_contract(client, action, resolution, a
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("model", ["nano-banana-2.1", "nano-banana-3"])
 @pytest.mark.parametrize("action", ["generate", "edit"])
 @pytest.mark.parametrize("resolution", ["1K", "2K", "4K"])
-async def test_async_nano_banana_21_serializes_public_contract(action, resolution):
+@pytest.mark.parametrize("aspect_ratio", ["auto", "21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"])
+async def test_async_nano_banana_serializes_public_contract(model, action, resolution, aspect_ratio):
     from unittest.mock import AsyncMock
 
     async with AsyncAceDataCloud(api_token="test-token") as client:
         transport = Mock(request=AsyncMock(return_value={}))
         client.nano_banana._transport = transport
-        params = {"action": action, "model": "nano-banana-2.1", "prompt": "A vase", "resolution": resolution}
+        params = {
+            "action": action,
+            "model": model,
+            "prompt": "A vase",
+            "resolution": resolution,
+            "aspect_ratio": aspect_ratio,
+        }
         if action == "edit":
             params["image_urls"] = ["https://example.com/vase.png"]
 
@@ -137,9 +146,11 @@ async def test_async_nano_banana_21_serializes_public_contract(action, resolutio
 def test_nano_banana_model_defaults_and_public_variants(client):
     from acedatacloud.resources.providers.nano_banana import NanoBananaAspectRatio, NanoBananaModel
 
-    assert "auto" in typing.get_args(NanoBananaAspectRatio)
+    assert {"auto", "21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"} <= set(typing.get_args(NanoBananaAspectRatio))
     models = typing.get_args(NanoBananaModel)
     assert "nano-banana-2.1" in models
+    assert "nano-banana-3" in models
+    assert "nano-banana-3:official" not in models
     assert "nano-banana-2.1:official" not in models
     assert "nano-banana-2:official" in models
     transport = Mock()
