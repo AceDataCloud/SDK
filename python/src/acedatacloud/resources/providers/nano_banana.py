@@ -68,7 +68,9 @@ class NanoBanana:
         count: int | None = None,
         model: NanoBananaModel | None = None,
         image_urls: list[str] | None = None,
-        resolution: Literal["1K", "2K", "4K"] | None = None,
+        background: Literal["auto", "opaque", "transparent"] | None = None,
+        layers: bool | None = None,
+        resolution: Literal["1K", "2K", "4K", "8K"] | None = None,
         aspect_ratio: NanoBananaAspectRatio | None = None,
         async_: bool | None = None,
         wait: bool = False,
@@ -88,6 +90,10 @@ class NanoBanana:
             body["model"] = model
         if image_urls is not None:
             body["image_urls"] = image_urls
+        if background is not None:
+            body["background"] = background
+        if layers is not None:
+            body["layers"] = layers
         if resolution is not None:
             body["resolution"] = resolution
         if aspect_ratio is not None:
@@ -117,7 +123,9 @@ class AsyncNanoBanana:
         count: int | None = None,
         model: NanoBananaModel | None = None,
         image_urls: list[str] | None = None,
-        resolution: Literal["1K", "2K", "4K"] | None = None,
+        background: Literal["auto", "opaque", "transparent"] | None = None,
+        layers: bool | None = None,
+        resolution: Literal["1K", "2K", "4K", "8K"] | None = None,
         aspect_ratio: NanoBananaAspectRatio | None = None,
         async_: bool | None = None,
         wait: bool = False,
@@ -137,6 +145,10 @@ class AsyncNanoBanana:
             body["model"] = model
         if image_urls is not None:
             body["image_urls"] = image_urls
+        if background is not None:
+            body["background"] = background
+        if layers is not None:
+            body["layers"] = layers
         if resolution is not None:
             body["resolution"] = resolution
         if aspect_ratio is not None:

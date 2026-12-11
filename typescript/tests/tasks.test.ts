@@ -1,5 +1,38 @@
 import { TaskHandle, taskStatus } from '../src/runtime/tasks';
 import { Maestro } from '../src/resources/providers/maestro';
+import { NanoBanana } from '../src/resources/providers/nano-banana';
+
+describe('Nano Banana layers', () => {
+  it('queries the original task to completion and preserves layer indices', async () => {
+    const completed = {
+      id: 'layer-task', finished_at: 1784362571,
+      response: {
+        success: true, task_id: 'layer-task',
+        data: [
+          { prompt: 'Base', image_url: 'https://example.com/base.png', z_index: 0 },
+          { prompt: 'Subject', image_url: 'https://example.com/subject.png', z_index: 1 },
+          { prompt: 'Text', image_url: 'https://example.com/text.png', z_index: 2 },
+        ],
+      },
+    };
+    const request = jest.fn()
+      .mockResolvedValueOnce({ task_id: 'layer-task' })
+      .mockResolvedValueOnce({ id: 'layer-task', response: null })
+      .mockResolvedValueOnce(completed);
+    const handle = await new NanoBanana({ request } as any).generate({
+      action: 'edit', model: 'nano-banana-3', prompt: 'Separate the background, subject and text',
+      imageUrls: ['https://example.com/poster.png'], layers: true, count: 1,
+    });
+    expect(handle.done).toBe(false);
+    expect(await handle.wait({ pollInterval: 0, maxWait: 1000 })).toEqual(completed);
+    expect(handle.done).toBe(true);
+    expect(handle.urls()).toEqual(completed.response.data.map(item => item.image_url));
+    expect(request).toHaveBeenCalledTimes(3);
+    for (const call of request.mock.calls.slice(1)) {
+      expect(call).toEqual(['POST', '/nano-banana/tasks', { json: { id: 'layer-task', action: 'retrieve' } }]);
+    }
+  });
+});
 
 describe('Maestro tasks', () => {
   it.each([undefined, ['en']])('submits one language without a quality tier: %p', async (langs) => {

@@ -145,6 +145,9 @@ class MakeMediaTests(unittest.TestCase):
                 self.assertLessEqual(
                     {"21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"}, offered
                 )
+            if field["name"] == "resolution":
+                self.assertEqual({"1K", "2K", "4K", "8K"}, offered)
+                self.assertIn("Only Nano Banana 3 supports 8K", field["help"])
 
     def test_seedance_content_and_resolution_are_not_suno_or_happyhorse_fields(self):
         request = read("seedance", "generate-communication.json")

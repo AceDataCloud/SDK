@@ -84,8 +84,12 @@
       {
         "label": "4K",
         "value": "4K"
+      },
+      {
+        "label": "8K (Nano Banana 3 only)",
+        "value": "8K"
       }
     ],
-    "help": "Select explicitly after checking current model access and pricing; no automatic fallback."
+    "help": "Only Nano Banana 3 supports 8K. Select explicitly after checking current model access and pricing; no automatic fallback."
   }
 ]

@@ -161,6 +161,52 @@ def test_nano_banana_model_defaults_and_public_variants(client):
 
     assert "model" not in transport.request.call_args.kwargs["json"]
     assert "resolution" not in transport.request.call_args.kwargs["json"]
+    assert "background" not in transport.request.call_args.kwargs["json"]
+    assert "layers" not in transport.request.call_args.kwargs["json"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("action", ["generate", "edit"])
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"resolution": "8K"},
+        {"background": "auto", "layers": False},
+        {"background": "opaque", "layers": False},
+        {"background": "transparent", "layers": False},
+        {"layers": True},
+        {"background": "auto", "layers": True},
+        {"background": "opaque", "layers": True},
+    ],
+)
+async def test_nano_banana_3_background_layers_and_8k(asynchronous, action, options):
+    transport = Mock(request=AsyncMock(return_value={}) if asynchronous else Mock(return_value={}))
+    client_type = AsyncAceDataCloud if asynchronous else AceDataCloud
+    client = client_type(api_token="test-token")
+    client.nano_banana._transport = transport
+    params = {"action": action, "model": "nano-banana-3", "prompt": "A vase", **options}
+    if action == "edit":
+        params["image_urls"] = ["https://example.com/vase.png"]
+    hints = typing.get_type_hints(client.nano_banana.generate)
+    assert "8K" in typing.get_args(typing.get_args(hints["resolution"])[0])
+    assert set(typing.get_args(typing.get_args(hints["background"])[0])) == {"auto", "opaque", "transparent"}
+    assert hints["layers"] == bool | None
+
+    if asynchronous:
+        await client.nano_banana.generate(**params)
+        transport.request.assert_awaited_once_with(
+            "POST", "/nano-banana/images", json={**params, "count": 1, "async": True}
+        )
+    else:
+        client.nano_banana.generate(**params)
+        transport.request.assert_called_once_with(
+            "POST", "/nano-banana/images", json={**params, "count": 1, "async": True}
+        )
+    if asynchronous:
+        await client.close()
+    else:
+        client.close()
 
 
 @pytest.mark.asyncio

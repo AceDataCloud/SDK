@@ -327,14 +327,15 @@ res, err := handle.Wait(ctx, 3*time.Second, 5*time.Minute)
 ### Nano Banana 3
 
 The native `client.NanoBanana().Generate` also accepts `Model: "nano-banana-3"`
-for generation and reference-image editing at 1K, 2K, or 4K. It has no
-`:official` variant. Use `AspectRatio` for the frame: the expanded choices are
+for generation and reference-image editing at 1K, 2K, 4K, or 8K. Only
+Nano Banana 3 supports `Resolution: "8K"`; it has no `:official` variant.
+Use `AspectRatio` for the frame: the expanded choices are
 `21:9`, `5:4`, `4:5`, `1:4`, `4:1`, `1:8`, and `8:1`; support depends on the
 model, and Nano Banana 3 supports the four long ratios. For square images,
-1K / 2K / 4K produce 1024 / 2048 / 4096 pixel sides.
+1K / 2K / 4K / 8K produce 1024 / 2048 / 4096 / 8192 pixel sides.
 
-Nano Banana 3 costs 0.28 Credits per successful image at 1K or 2K, and
-0.44 Credits at 4K. `Count` requests 1–4 images (default 1); settlement uses
+Nano Banana 3 costs 0.28 Credits per successful image at 1K or 2K,
+0.44 Credits at 4K, and 0.71 Credits at 8K. `Count` requests 1–4 images (default 1); settlement uses
 successful outputs, not the requested count. See the
 [English Nano Banana guide](https://platform.acedata.cloud/documents/nano-banana-images?lang=en)
 and [current pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing).
@@ -343,6 +344,18 @@ see the [detailed key guide](https://platform.acedata.cloud/documents/platform-c
 
 The returned handle polls `/nano-banana/tasks` for the original task ID.
 After `handle.Wait` completes, `handle.URLs()` exposes completed `data[].image_url` values.
+
+Only Nano Banana 3 accepts `Background: "auto"`, `"opaque"`, or `"transparent"`;
+transparent output is a PNG with an Alpha channel. For reference-image layer
+splitting, call the native method with `Action: "edit"`, `Model: "nano-banana-3"`,
+your `ImageURLs` and `Prompt`, `Layers` pointing to `true`, and `Count: 1`.
+Omit `Background` or use `"auto"` or `"opaque"`, not `"transparent"`.
+Wait on that same handle; read `response.data` in the returned task state and
+composite its `image_url` values in ascending `z_index` order. Index 0 is the
+opaque base with occluded areas filled in; later PNGs are transparent foregrounds
+sharing the same canvas. One successful layer set is billed once at the selected
+resolution, not per layer. `Layers: nil` omits the field; a pointer to `false`
+preserves explicit false.
 
 ### Nano Banana 2.1
 
