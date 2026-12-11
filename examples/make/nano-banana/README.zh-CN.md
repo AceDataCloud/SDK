@@ -27,7 +27,7 @@
 
 本服务首版范围（精确字段见英文参数表）：
 
-One generated image only: `action=generate`, `count=1`, Nano Banana 2 / 2.1 / 3 / Pro, aspect ratio and 1K/2K/4K resolution. The Lite model is excluded from this module because it supports only 1K. Image editing/reference inputs are not exposed. Its result uses image_url, not the GPT Image url field.
+每次仅生成一张图片：`action=generate`、`count=1`，可选 Nano Banana 2 / 2.1 / 3 / Pro、画幅和 1K/2K/4K 分辨率；8K 仅支持 Nano Banana 3。Lite 仅支持 1K，未在此模块中提供。此生成模块不提供参考图编辑、透明背景或图层拆分字段。结果使用 image_url，而非 GPT Image 的 url 字段。
 
 获准预算后只运行一次生成，返回task_id/pending，不代表完成。把Task ID用变量选择器映射到 **Get a Nano Banana task**；它只调用`/nano-banana/tasks`的retrieve，不生成。pending时使用仅查询场景读同ID，不重跑生成。只有Status=succeeded、Terminal success=true时使用 **Completed image URL**。模型/尺寸/时长受当前账户与模型约束，不能把其他服务字段照搬。
 
@@ -40,7 +40,7 @@ One generated image only: `action=generate`, `count=1`, Nano Banana 2 / 2.1 / 3 
 核有效期、限额与权限：需覆盖生成 `/nano-banana/images`、查询 `/nano-banana/tasks` 和连接读取
 `GET /v1/models`；只有查询权限并不代表允许提交生成。
 
-Nano Banana 3 支持 1K、2K、4K，1K / 2K 每张成功图片 0.28 Credits，4K 每张 0.44 Credits。
+Nano Banana 3 支持 1K、2K、4K、8K，1K / 2K 每张成功图片 0.28 Credits，4K 每张 0.44 Credits，8K 每张 0.71 Credits。8K 仅支持 Nano Banana 3。
 新增画幅为 `21:9`、`5:4`、`4:5`、`1:4`、`4:1`、`1:8`、`8:1`，是否可用取决于模型；
 Nano Banana 3 支持后四种长画幅。查看[当前生图指南](https://platform.acedata.cloud/documents/nano-banana-images?lang=zh)
 和[当前定价](https://platform.acedata.cloud/services/nano-banana?tab=pricing)，不自动替换模型或画幅。

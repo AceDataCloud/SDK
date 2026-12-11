@@ -238,6 +238,38 @@ describe.each(['nano-banana-2.1', 'nano-banana-3'] as const)('%s native images',
 
     expect(request.mock.calls[0][2].json).not.toHaveProperty('model');
     expect(request.mock.calls[0][2].json).not.toHaveProperty('resolution');
+    expect(request.mock.calls[0][2].json).not.toHaveProperty('background');
+    expect(request.mock.calls[0][2].json).not.toHaveProperty('layers');
+  });
+});
+
+describe('Nano Banana 3 backgrounds, layers and 8K', () => {
+  it.each(['generate', 'edit'] as const)('serializes %s options without substitution', async (action) => {
+    const choices: Pick<NanoBananaGenerateOptions, 'resolution' | 'background' | 'layers'>[] = [
+      { resolution: '8K' },
+      { background: 'auto', layers: false },
+      { background: 'opaque', layers: false },
+      { background: 'transparent', layers: false },
+      { layers: true },
+      { background: 'auto', layers: true },
+      { background: 'opaque', layers: true },
+    ];
+    for (const choice of choices) {
+      const request = jest.fn().mockResolvedValue({});
+      const options: NanoBananaGenerateOptions = {
+        action, model: 'nano-banana-3', prompt: 'A vase', ...choice,
+        ...(action === 'edit' ? { imageUrls: ['https://example.com/vase.png'] } : {}),
+      };
+      await new NanoBanana({ request } as any).generate(options);
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(request).toHaveBeenCalledWith('POST', '/nano-banana/images', {
+        json: {
+          action, model: options.model, prompt: options.prompt, ...choice,
+          ...(action === 'edit' ? { image_urls: options.imageUrls } : {}),
+          count: 1, async: true,
+        },
+      });
+    }
   });
 });
 

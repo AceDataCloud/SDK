@@ -22,7 +22,11 @@ type NanoBananaGenerateRequest struct {
 	Model string
 	// Link to the image that needs to be edited. It can be an accessible http or https URL, or a Base64 encoded imag
 	ImageURLs []string
-	// Resolution of generated images. Supported values are `1K`, `2K`, `4K`, with a default of `1K`. If this paramet
+	// Only nano-banana-3 supports this parameter. auto lets the model choose the background, opaque uses an opaque b
+	Background string
+	// Only nano-banana-3 supports this parameter. When true, request one layer set (count=1). data returns the base
+	Layers *bool
+	// Resolution of generated images. Defaults to `1K`; available resolutions depend on the model. If this parameter
 	Resolution string
 	// Output image aspect ratio. Explicit `auto` selects the closest preset from the prompt's ratio, orientation or
 	AspectRatio string
@@ -48,6 +52,12 @@ func (r NanoBananaGenerateRequest) toBody() map[string]any {
 	}
 	if r.ImageURLs != nil {
 		body["image_urls"] = r.ImageURLs
+	}
+	if r.Background != "" {
+		body["background"] = r.Background
+	}
+	if r.Layers != nil {
+		body["layers"] = *r.Layers
 	}
 	if r.Resolution != "" {
 		body["resolution"] = r.Resolution

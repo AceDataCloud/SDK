@@ -1051,9 +1051,103 @@ func TestNanoBananaAutoAspectRatio(t *testing.T) {
 	}
 }
 
+func TestNanoBanana3Options(t *testing.T) {
+	for _, action := range []string{"generate", "edit"} {
+		for _, background := range []string{"", "auto", "opaque", "transparent"} {
+			for _, layers := range []*bool{nil, boolPtr(false), boolPtr(true)} {
+				if background == "transparent" && layers != nil && *layers {
+					continue
+				}
+				req := NanoBananaGenerateRequest{
+					Action: action, Model: "nano-banana-3", Prompt: "A vase", Count: 1,
+					Resolution: "8K", Background: background, Layers: layers,
+				}
+				expected := map[string]any{
+					"action": action, "model": "nano-banana-3", "prompt": "A vase",
+					"count": 1, "resolution": "8K", "async": true,
+				}
+				if action == "edit" {
+					req.ImageURLs = []string{"https://example.com/vase.png"}
+					expected["image_urls"] = req.ImageURLs
+				}
+				if background != "" {
+					expected["background"] = background
+				}
+				if layers != nil {
+					expected["layers"] = *layers
+				}
+				if body := req.toBody(); !reflect.DeepEqual(body, expected) {
+					t.Errorf("body = %#v, want %#v", body, expected)
+				}
+			}
+		}
+	}
+}
+
+func TestNanoBanana3LayerTask(t *testing.T) {
+	completed := map[string]any{
+		"id": "layer-task", "finished_at": float64(1784362571),
+		"response": map[string]any{
+			"success": true, "task_id": "layer-task",
+			"data": []any{
+				map[string]any{"prompt": "Base", "image_url": "https://example.com/base.png", "z_index": float64(0)},
+				map[string]any{"prompt": "Subject", "image_url": "https://example.com/subject.png", "z_index": float64(1)},
+				map[string]any{"prompt": "Text", "image_url": "https://example.com/text.png", "z_index": float64(2)},
+			},
+		},
+	}
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		w.Header().Set("Content-Type", "application/json")
+		if calls == 1 {
+			if r.Method != http.MethodPost || r.URL.Path != "/nano-banana/images" {
+				t.Errorf("unexpected submission: %s %s", r.Method, r.URL.Path)
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"task_id": "layer-task"})
+			return
+		}
+		var body map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode query: %v", err)
+		}
+		if r.Method != http.MethodPost || r.URL.Path != "/nano-banana/tasks" ||
+			!reflect.DeepEqual(body, map[string]any{"id": "layer-task", "action": "retrieve"}) {
+			t.Errorf("unexpected query: %s %s %#v", r.Method, r.URL.Path, body)
+		}
+		if calls == 2 {
+			_ = json.NewEncoder(w).Encode(map[string]any{"id": "layer-task", "response": nil})
+		} else {
+			_ = json.NewEncoder(w).Encode(completed)
+		}
+	}))
+	defer srv.Close()
+	client, err := NewClient(WithAPIToken("test-token"), WithBaseURL(srv.URL), WithMaxRetries(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	handle, err := client.NanoBanana().Generate(context.Background(), NanoBananaGenerateRequest{
+		Action: "edit", Model: "nano-banana-3", Prompt: "Separate the background, subject and text",
+		ImageURLs: []string{"https://example.com/poster.png"}, Layers: boolPtr(true), Count: 1,
+	})
+	if err != nil || handle.Done() {
+		t.Fatalf("submission: handle=%+v err=%v", handle, err)
+	}
+	if _, err = handle.Get(context.Background()); err != nil || handle.Done() {
+		t.Fatalf("pending: done=%v err=%v", handle.Done(), err)
+	}
+	result, err := handle.Wait(context.Background(), time.Millisecond, time.Second)
+	if err != nil || !reflect.DeepEqual(result, completed) {
+		t.Fatalf("completed: result=%+v err=%v", result, err)
+	}
+	if !reflect.DeepEqual(handle.URLs(), []string{"https://example.com/base.png", "https://example.com/subject.png", "https://example.com/text.png"}) || calls != 3 {
+		t.Fatalf("urls=%v calls=%d", handle.URLs(), calls)
+	}
+}
+
 func TestNanoBananaDefaults(t *testing.T) {
 	body := (NanoBananaGenerateRequest{Action: "generate", Prompt: "A vase"}).toBody()
-	for _, field := range []string{"model", "resolution"} {
+	for _, field := range []string{"model", "resolution", "background", "layers"} {
 		if _, exists := body[field]; exists {
 			t.Errorf("backend default overridden: %+v", body)
 		}

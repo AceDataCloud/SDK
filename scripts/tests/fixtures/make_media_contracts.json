@@ -754,6 +754,18 @@
           "default": 1,
           "description": "$t(nano_banana_images_count)"
         },
+        "background": {
+          "rank": 34,
+          "type": "string",
+          "enum": ["auto", "opaque", "transparent"],
+          "description": "$t(nano_banana_images_background)"
+        },
+        "layers": {
+          "rank": 36,
+          "type": "boolean",
+          "default": false,
+          "description": "$t(nano_banana_images_layers)"
+        },
         "aspect_ratio": {
           "rank": 40,
           "type": "string",
@@ -783,7 +795,8 @@
           "enum": [
             "1K",
             "2K",
-            "4K"
+            "4K",
+            "8K"
           ],
           "description": "$t(nano_banana_images_resolution)"
         },
@@ -799,7 +812,7 @@
         }
       }
     },
-    "source_sha": "a9d59313c8a39c907285f66b24bb8417cb156228",
-    "source_url": "https://github.com/AceDataCloud/PlatformBackend/blob/a9d59313c8a39c907285f66b24bb8417cb156228/openapi/9d8a117e-31ca-4322-a0fd-1771296ec610.json"
+    "source_sha": "0304474e3c3aae094bee7514b84df8e72dd364da",
+    "source_url": "https://github.com/AceDataCloud/PlatformBackend/blob/0304474e3c3aae094bee7514b84df8e72dd364da/openapi/9d8a117e-31ca-4322-a0fd-1771296ec610.json"
   }
 }

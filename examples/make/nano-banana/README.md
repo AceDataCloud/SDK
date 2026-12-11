@@ -30,7 +30,7 @@ This is an existing, credential-redacted Ace platform screenshot recovered 2026-
 
 ## 3. Generate once and retrieve the same task
 
-One generated image only: `action=generate`, `count=1`, Nano Banana 2 / 2.1 / 3 / Pro, aspect ratio and 1K/2K/4K resolution. The Lite model is excluded from this module because it supports only 1K. Image editing/reference inputs are not exposed. Its result uses image_url, not the GPT Image url field.
+One generated image only: `action=generate`, `count=1`, Nano Banana 2 / 2.1 / 3 / Pro, aspect ratio and 1K/2K/4K resolution; 8K is available only with Nano Banana 3. The Lite model is excluded from this module because it supports only 1K. Image editing/reference inputs, transparent backgrounds and layer splitting are not exposed by this generation module. Its result uses image_url, not the GPT Image url field.
 
 After checking the selected model's current restrictions/prices and obtaining an execution budget:
 
@@ -41,7 +41,7 @@ After checking the selected model's current restrictions/prices and obtaining an
 | Image description | Describe one image. Reference-image editing is not exposed. |
 | Nano Banana model | Nano Banana 2, Nano Banana 2.1, Nano Banana 3, Nano Banana Pro |
 | Aspect ratio | 1:1, 16:9, 9:16, 4:3, 3:4, 21:9, 5:4, 4:5, 1:4, 4:1, 1:8, 8:1 (model-dependent) |
-| Resolution | 1K, 2K, 4K |
+| Resolution | 1K, 2K, 4K; 8K only with Nano Banana 3 |
 
 2. Run creation **once**. It sends `/nano-banana/images` with `async=true`, no callback placeholder, no automatic model fallback or application-error retry, and returns `task_id`, `status=pending`, `success=false`. An accepted task is not finished media.
 3. Add **Get a Nano Banana task**. Map the creation module's **Task ID** with Make's variable picker; it posts `{"action":"retrieve","id":"<same-task-id>"}` to `/nano-banana/tasks`. Query that ID in a lookup-only scenario if pending; do not replay the generation route.
@@ -56,8 +56,8 @@ Review expiration, usage limit and allowed APIs: generation needs
 `/nano-banana/images`, lookup needs `/nano-banana/tasks`, and the connection uses
 free `GET /v1/models`. Task lookup permission does not grant generation permission.
 
-Nano Banana 3 supports 1K, 2K and 4K: 1K / 2K cost 0.28 Credits per successful
-image, and 4K costs 0.44 Credits. Ratios depend on the selected model; Nano Banana 3
+Nano Banana 3 supports 1K, 2K, 4K and 8K: 1K / 2K cost 0.28 Credits per successful
+image, 4K costs 0.44 Credits, and 8K costs 0.71 Credits. Ratios depend on the selected model; Nano Banana 3
 supports the long `1:4`, `4:1`, `1:8` and `8:1` frames. Consult the
 [English Nano Banana guide](https://platform.acedata.cloud/documents/nano-banana-images?lang=en)
 and [current pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing).
