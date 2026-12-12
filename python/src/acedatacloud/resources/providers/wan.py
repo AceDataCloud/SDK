@@ -11,7 +11,6 @@ from typing import Any, Literal  # noqa: F401
 
 from ..._runtime.tasks import AsyncTaskHandle, TaskHandle
 
-
 WanModel = Literal[
     "wan2.6-i2v",
     "wan2.6-r2v",
