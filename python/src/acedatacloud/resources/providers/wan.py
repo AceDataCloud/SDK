@@ -11,12 +11,14 @@ from typing import Any, Literal  # noqa: F401
 
 from ..._runtime.tasks import AsyncTaskHandle, TaskHandle
 
+
 WanModel = Literal[
     "wan2.6-i2v",
     "wan2.6-r2v",
     "wan2.6-i2v-flash",
     "wan2.6-t2v",
     "wan3.0-video",
+    "happywan",
 ]
 WanRatio = Literal[
     "adaptive",
@@ -25,6 +27,13 @@ WanRatio = Literal[
     "1:1",
     "3:4",
     "9:16",
+    "21:9",
+]
+WanReferenceTaskType = Literal[
+    "auto",
+    "reference",
+    "edit",
+    "extend",
 ]
 
 
@@ -66,6 +75,9 @@ class Wan:
         ratio: WanRatio | None = None,
         seed: int | None = None,
         watermark: bool | None = None,
+        reference_task_type: WanReferenceTaskType | None = None,
+        return_last_frame: bool | None = None,
+        output_format: Literal["mp4", "mov"] | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -73,7 +85,7 @@ class Wan:
         callback_url: str | None = None,
         **extra: Any,
     ) -> TaskHandle:
-        """Generate videos based on prompt and image frames"""
+        """Wan Videos"""
         body: dict[str, Any] = {}
         body["model"] = model
         body["audio"] = audio if audio is not None else False
@@ -104,6 +116,11 @@ class Wan:
         if seed is not None:
             body["seed"] = seed
         body["watermark"] = watermark if watermark is not None else False
+        if reference_task_type is not None:
+            body["reference_task_type"] = reference_task_type
+        body["return_last_frame"] = return_last_frame if return_last_frame is not None else False
+        if output_format is not None:
+            body["output_format"] = output_format
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
@@ -141,6 +158,9 @@ class AsyncWan:
         ratio: WanRatio | None = None,
         seed: int | None = None,
         watermark: bool | None = None,
+        reference_task_type: WanReferenceTaskType | None = None,
+        return_last_frame: bool | None = None,
+        output_format: Literal["mp4", "mov"] | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -148,7 +168,7 @@ class AsyncWan:
         callback_url: str | None = None,
         **extra: Any,
     ) -> AsyncTaskHandle:
-        """Generate videos based on prompt and image frames"""
+        """Wan Videos"""
         body: dict[str, Any] = {}
         body["model"] = model
         body["audio"] = audio if audio is not None else False
@@ -179,6 +199,11 @@ class AsyncWan:
         if seed is not None:
             body["seed"] = seed
         body["watermark"] = watermark if watermark is not None else False
+        if reference_task_type is not None:
+            body["reference_task_type"] = reference_task_type
+        body["return_last_frame"] = return_last_frame if return_last_frame is not None else False
+        if output_format is not None:
+            body["output_format"] = output_format
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
