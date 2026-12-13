@@ -10,7 +10,7 @@ from acedatacloud import AceDataCloud, AsyncAceDataCloud
 
 CASES = [
     ("completions", "/v1/chat/completions", "gemini-4-argon"),
-    ("completions", "/v1/chat/completions", "gpt-4o-image"),
+    ("completions", "/v1/chat/completions", "gpt-4o"),
     ("responses", "/v1/responses", "gpt-5-pro"),
     *[
         (protocol, path, model)

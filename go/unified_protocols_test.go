@@ -12,7 +12,7 @@ import (
 func TestUnifiedProtocols(t *testing.T) {
 	cases := []struct{ protocol, path, model string }{
 		{"completions", "/v1/chat/completions", "gemini-4-argon"},
-		{"completions", "/v1/chat/completions", "gpt-4o-image"},
+		{"completions", "/v1/chat/completions", "gpt-4o"},
 		{"responses", "/v1/responses", "gpt-5-pro"},
 		{"completions", "/v1/chat/completions", "claude-sonnet-5-5"},
 		{"messages", "/v1/messages", "claude-sonnet-5-5"},
