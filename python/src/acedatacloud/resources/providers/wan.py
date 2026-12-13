@@ -18,6 +18,8 @@ WanModel = Literal[
     "wan2.6-t2v",
     "wan3.0-video",
     "happywan",
+    "happywan-prime",
+    "wan3.0-video-prime",
 ]
 WanRatio = Literal[
     "adaptive",

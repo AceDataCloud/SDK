@@ -18,7 +18,7 @@ function taskId(result: Record<string, unknown>): string {
 
 export interface WanGenerateOptions {
   /** Wan Videos Model */
-  model: "wan2.6-i2v" | "wan2.6-r2v" | "wan2.6-i2v-flash" | "wan2.6-t2v" | "wan3.0-video" | "happywan";
+  model: "wan2.6-i2v" | "wan2.6-r2v" | "wan2.6-i2v-flash" | "wan2.6-t2v" | "wan3.0-video" | "happywan" | "happywan-prime" | "wan3.0-video-prime";
   /** Wan Videos Audio */
   audio?: boolean;
   /** Wan Videos Prompt Extend */
