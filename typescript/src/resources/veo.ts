@@ -2,7 +2,7 @@
 
 import { Transport } from '../runtime/transport';
 
-export type VeoModel = 'veo3' | 'veo3-fast' | 'veo31-fast' | 'veo31' | 'veo31-fast-ingredients' | (string & {});
+export type VeoModel = 'veo31-lite' | 'veo3' | 'veo3-fast' | 'veo31-fast' | 'veo31' | 'veo31-fast-ingredients' | (string & {});
 
 export class Veo {
   constructor(private transport: Transport) {}
@@ -11,7 +11,7 @@ export class Veo {
     action: 'text2video' | 'image2video' | 'ingredients2video' | 'get1080p';
     prompt?: string;
     model?: VeoModel;
-    resolution?: '4k' | '1080p' | 'gif';
+    resolution?: '720p' | '1080p';
     videoId?: string;
     translation?: boolean;
     aspectRatio?: '16:9' | '9:16';
