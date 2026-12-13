@@ -535,7 +535,9 @@
                       "wan2.6-i2v-flash",
                       "wan2.6-t2v",
                       "wan3.0-video",
-                      "happywan"
+                      "happywan",
+                      "happywan-prime",
+                      "wan3.0-video-prime"
                     ],
                     "type": "string",
                     "description": "Wan Videos Model"
@@ -639,7 +641,8 @@
                           "wan2.6-r2v",
                           "wan2.6-i2v-flash",
                           "wan2.6-t2v",
-                          "wan3.0-video"
+                          "wan3.0-video",
+                          "wan3.0-video-prime"
                         ]
                       },
                       "duration": {
@@ -664,7 +667,8 @@
                     "properties": {
                       "model": {
                         "enum": [
-                          "happywan"
+                          "happywan",
+                          "happywan-prime"
                         ]
                       },
                       "prompt": {
@@ -772,6 +776,14 @@
           },
           "video_count": {
             "type": "integer"
+          },
+          "served_model": {
+            "type": "string",
+            "enum": [
+              "wan3.0-video",
+              "wan3.0-video-prime"
+            ],
+            "description": "Wan Videos Served Model"
           }
         }
       }
