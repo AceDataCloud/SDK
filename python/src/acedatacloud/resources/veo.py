@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-VeoModel = Literal["veo3", "veo3-fast", "veo31-fast", "veo31", "veo31-fast-ingredients"]
+VeoModel = Literal["veo31-lite", "veo3", "veo3-fast", "veo31-fast", "veo31", "veo31-fast-ingredients"]
 
 
 class Veo:
@@ -19,7 +19,7 @@ class Veo:
         action: Literal["text2video", "image2video", "ingredients2video", "get1080p"],
         prompt: str | None = None,
         model: str | None = None,
-        resolution: Literal["4k", "1080p", "gif"] | None = None,
+        resolution: Literal["720p", "1080p"] | None = None,
         video_id: str | None = None,
         translation: bool | None = None,
         aspect_ratio: Literal["16:9", "9:16"] | None = None,
@@ -139,7 +139,7 @@ class AsyncVeo:
         action: Literal["text2video", "image2video", "ingredients2video", "get1080p"],
         prompt: str | None = None,
         model: str | None = None,
-        resolution: Literal["4k", "1080p", "gif"] | None = None,
+        resolution: Literal["720p", "1080p"] | None = None,
         video_id: str | None = None,
         translation: bool | None = None,
         aspect_ratio: Literal["16:9", "9:16"] | None = None,
