@@ -262,7 +262,7 @@ const embeddings = await client.openai.embeddings.create({
 ```
 
 Supported models are `text-embedding-3-small` and `text-embedding-3-large`.
-`text-embedding-ada-002` is no longer available. When migrating an existing index,
+When migrating an existing index,
 regenerate its vectors and rebuild the index; do not mix old and new model vectors.
 
 ## Image Generation (with Task Polling)

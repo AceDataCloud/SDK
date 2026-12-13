@@ -55,7 +55,7 @@ Unified chat entrypoints use the public `/v1` protocols and accept explicit mode
 | Responses | `client.responses.create(...)` | `client.Responses().Create(...)` |
 | Messages | `client.chat.messages.create(...)` | `client.Chat().Messages().Create(...)` |
 
-Use the protocol published for the selected model. For example, `claude-sonnet-5-5` supports both Chat Completions and Messages, while `gpt-4o-image` is also a Chat Completions model. These methods preserve the model ID; they do not substitute another model or fall back to a different protocol. Per-API enum counts are not the complete cross-protocol catalog. Existing `client.openai` methods retain their current routes.
+Use the protocol published for the selected model. For example, `claude-sonnet-5-5` supports both Chat Completions and Messages. These methods preserve the model ID; they do not substitute another model or fall back to a different protocol. Per-API enum counts are not the complete cross-protocol catalog. Existing `client.openai` methods retain their current routes.
 
 Native Messages examples for `claude-fable-5-2`: [Python](python/README.md#claude-fable-52), [TypeScript](typescript/README.md#claude-fable-52), and [Go](go/README.md#claude-fable-52). All three SDKs accept the exact model ID without a new client release.
 

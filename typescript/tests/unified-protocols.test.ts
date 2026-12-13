@@ -2,7 +2,7 @@ import { AceDataCloud } from '../src/client';
 
 const cases = [
   ['completions', '/v1/chat/completions', 'gemini-4-argon'],
-  ['completions', '/v1/chat/completions', 'gpt-4o-image'],
+  ['completions', '/v1/chat/completions', 'gpt-4o'],
   ['responses', '/v1/responses', 'gpt-5-pro'],
   ...(['completions', 'responses', 'messages'] as const).flatMap(protocol =>
     ['gemini-3.8-flash', 'gemini-4-argon', 'gemini-4-carbon', 'gemini-4-hydrogen', 'gemini-4-neon', 'gpt-6.2-astra', 'gpt-6.2-sol'].map(model =>
