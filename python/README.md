@@ -188,11 +188,11 @@ passes model-specific fields through without rewriting model IDs or enforcing a 
 Check current account access and prices before calling. A model's advertised
 context size does not guarantee the platform's per-request limit.
 
-## Gemini and GPT-6.2 protocols
+## Gemini and GPT-6.2 / GPT-6.3 protocols
 
 The unified Chat Completions, Responses and Messages methods accept
 `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`,
-`gemini-4-neon`, `gpt-6.2-astra` and `gpt-6.2-sol` without rewriting their IDs.
+`gemini-4-neon`, `gpt-6.3-astra`, `gpt-6.2-astra` and `gpt-6.2-sol` without rewriting their IDs.
 Account access and current model prices still apply.
 
 For Gemini Responses, omit `store` or set `store=False`, omit
@@ -203,7 +203,7 @@ append `function_call_output` with the matching `call_id`. Read ordinary text fr
 `response.output_text.delta` events. See the
 [Responses guide](https://platform.acedata.cloud/documents/openai-responses?lang=en).
 
-For GPT-6.2, start with `reasoning_effort="low"` in Chat Completions or
+For GPT-6.2 and GPT-6.3 Astra, start with `reasoning_effort="low"` in Chat Completions or
 `reasoning={"effort": "low"}` in Responses. Supported levels are `low`, `medium`,
 `high`, `xhigh` and `max`, not `none` or `minimal`. Inputs over 272,000 tokens use
 long-context pricing; the advertised context size does not override request limits.
