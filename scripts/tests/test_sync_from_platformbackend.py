@@ -182,9 +182,27 @@ class SnapshotSyncTests(unittest.TestCase):
                 models = spec["paths"][path]["post"]["requestBody"]["content"][
                     "application/json"
                 ]["schema"]["properties"]["model"]["enum"]
-                for model in ("gpt-5.6-sol-fast", "gpt-6.2-astra", "gpt-6.2-sol"):
+                for model in (
+                    "gpt-5.6-sol-fast",
+                    "gpt-6.3-astra",
+                    "gpt-6.2-astra",
+                    "gpt-6.2-sol",
+                ):
                     self.assertEqual(models.count(model), 1)
                 self.assertIn("gpt-5.6-sol", models)
+
+    def test_veo_lite_preserves_legacy_models_and_current_resolutions(self):
+        path = SCRIPT.parent / "specs/52a0fa83-3c78-4793-b45a-c1a5c869ae46.json"
+        media = json.loads(path.read_text())["paths"]["/veo/videos"]["post"][
+            "requestBody"
+        ]["content"]["application/json"]
+        properties = media["schema"]["properties"]
+        legacy = ["veo3", "veo3-fast", "veo31-fast", "veo31", "veo31-fast-ingredients"]
+        self.assertEqual(properties["model"]["enum"], ["veo31-lite", *legacy])
+        self.assertEqual(properties["model"]["x-deprecated-enum"], legacy)
+        self.assertEqual(properties["resolution"]["enum"], ["720p", "1080p"])
+        self.assertEqual(properties["resolution"]["default"], "720p")
+        self.assertEqual(media["example"]["model"], "veo31-lite")
 
     def test_suno_availability_checks_audio_or_persona_synchronously(self):
         path = SCRIPT.parent / "specs/fba10618-85c5-498e-904e-11db87b49954.json"

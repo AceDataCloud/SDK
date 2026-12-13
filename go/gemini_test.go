@@ -74,6 +74,62 @@ func TestGeminiNativeContract(t *testing.T) {
 	}
 }
 
+func TestOmniVideoOriginalTask(t *testing.T) {
+	for _, generationType := range []string{"frame", "reference", "edit", "extend"} {
+		t.Run(generationType, func(t *testing.T) {
+			queries := 0
+			client := publicContractClient(t, func(w http.ResponseWriter, r *http.Request) {
+				switch r.URL.Path {
+				case "/gemini/videos":
+					if generationType == "edit" {
+						assertPublicJSON(t, r, `{"model":"omni-1.2-flash","prompt":"Fixture","async":true,"resolution":"4K","generation_type":"edit","video_urls":["https://example.test/input.mp4"]}`)
+					} else if generationType == "extend" {
+						assertPublicJSON(t, r, `{"model":"omni-1.2-flash","prompt":"Fixture","async":true,"resolution":"4K","duration":3,"generation_type":"extend","video_urls":["https://example.test/input.mp4"]}`)
+					} else {
+						assertPublicJSON(t, r, `{"model":"omni-1.2-flash","prompt":"Fixture","async":true,"resolution":"4K","duration":3,"generation_type":"`+generationType+`","image_urls":["https://example.test/frame.png"]}`)
+					}
+					_, _ = w.Write([]byte(`{"task_id":"omni-task"}`))
+				case "/gemini/tasks":
+					assertPublicJSON(t, r, `{"action":"retrieve","id":"omni-task"}`)
+					queries++
+					if queries == 1 {
+						_, _ = w.Write([]byte(`{"id":"omni-task","response":{"data":[{"state":"pending","video_url":null}]}}`))
+					} else {
+						_, _ = w.Write([]byte(`{"id":"omni-task","response":{"success":true,"data":[{"state":"succeeded","video_url":"https://example.test/out.mp4"}]}}`))
+					}
+				default:
+					t.Errorf("unexpected route: %s", r.URL.Path)
+				}
+			})
+			extra := map[string]any{"resolution": "4K", "generation_type": generationType}
+			if generationType != "edit" {
+				extra["duration"] = 3
+			}
+			if generationType == "edit" || generationType == "extend" {
+				extra["video_urls"] = []string{"https://example.test/input.mp4"}
+			} else {
+				extra["image_urls"] = []string{"https://example.test/frame.png"}
+			}
+			ctx := context.Background()
+			handle, _, err := client.Video().Generate(ctx, sdk.VideoGenerateRequest{
+				Provider: "gemini", Model: "omni-1.2-flash", Prompt: "Fixture", Async: true, Extra: extra,
+			})
+			if err != nil || handle == nil || handle.ID != "omni-task" {
+				t.Fatalf("submission = %v, %v", handle, err)
+			}
+			if _, err := handle.Get(ctx); err != nil || handle.Done() {
+				t.Fatalf("expected pending task: %v", err)
+			}
+			if _, err := handle.Get(ctx); err != nil || !handle.Done() || queries != 2 {
+				t.Fatalf("expected completed original task: %v", err)
+			}
+			if urls := handle.URLs(); len(urls) != 1 || urls[0] != "https://example.test/out.mp4" {
+				t.Fatalf("video URLs = %v", urls)
+			}
+		})
+	}
+}
+
 func TestGeminiNativeStreamHonorsCancellation(t *testing.T) {
 	client := publicContractClient(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/event-stream")
