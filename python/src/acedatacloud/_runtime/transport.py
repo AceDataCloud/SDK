@@ -96,10 +96,10 @@ _TRIPO_SUBMISSIONS = {"/tripo/generations", "/tripo/models", "/tripo/animations"
 
 
 def _request_base(base: str, path: str, headers: dict[str, str]) -> str:
-    # Tripo and ACE Music accept application tokens on the API gateway.
+    # These services accept application tokens on the API gateway.
     if (
         base == "https://x402.acedata.cloud"
-        and path.startswith(("/tripo/", "/acemusic/"))
+        and path.startswith(("/tripo/", "/acemusic/", "/magi/"))
         and headers.get("authorization")
     ):
         return "https://api.acedata.cloud"
@@ -168,7 +168,7 @@ class SyncTransport:
         asset_upload = path == "/acemusic/assets" and (json or {}).get("action") != "retrieve"
         may_retry = (
             not asset_upload
-            and path not in {"/acemusic/audios", "/acemusic/lyrics"}
+            and path not in {"/acemusic/audios", "/acemusic/lyrics", "/magi/videos"}
             and (
                 path not in _TRIPO_SUBMISSIONS or any(k.lower() == "idempotency-key" and v for k, v in headers.items())
             )
@@ -410,7 +410,7 @@ class AsyncTransport:
         asset_upload = path == "/acemusic/assets" and (json or {}).get("action") != "retrieve"
         may_retry = (
             not asset_upload
-            and path not in {"/acemusic/audios", "/acemusic/lyrics"}
+            and path not in {"/acemusic/audios", "/acemusic/lyrics", "/magi/videos"}
             and (
                 path not in _TRIPO_SUBMISSIONS or any(k.lower() == "idempotency-key" and v for k, v in headers.items())
             )

@@ -59,6 +59,18 @@ Use the protocol published for the selected model. For example, `claude-sonnet-5
 
 Native Messages examples for `claude-fable-5-2`: [Python](python/README.md#claude-fable-52), [TypeScript](typescript/README.md#claude-fable-52), and [Go](go/README.md#claude-fable-52). All three SDKs accept the exact model ID without a new client release.
 
+## MAGI-2 video
+
+Use the MAGI provider with an Ace Data Cloud application token. Generation returns a task handle. Save its ID before waiting. A four-second clip costs 3.52 Credits at list price. Task lookups are free.
+
+| Language | Submit a four-second clip | Resume an existing task |
+| --- | --- | --- |
+| Python | `client.magi.generate(prompt="A paper boat", duration=4, generate_audio=False)` | `client.magi.tasks(id=task_id)` |
+| TypeScript | `await client.magi.generate({prompt: "A paper boat", duration: 4, generateAudio: false})` | `await client.magi.tasks({id: taskId})` |
+| Go | `client.Magi().Generate(ctx, acedatacloud.MagiGenerateRequest{Prompt: "A paper boat", Duration: 4, GenerateAudio: &audio})` with `audio := false` | `client.Magi().Tasks(ctx, acedatacloud.MagiTasksRequest{ID: taskID})` |
+
+Read `response.data.video_url` once `response.success` is true. To look up multiple tasks, use `action="retrieve_batch"` and supply 1–100 IDs. [Input modes and response examples](https://platform.acedata.cloud/documents/magi-videos-integration?lang=en)
+
 ## Seedance audio and cost estimates
 
 The Seedance provider omits `generate_audio` when unspecified so the server can

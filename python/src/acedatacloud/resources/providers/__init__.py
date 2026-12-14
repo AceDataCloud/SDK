@@ -18,6 +18,8 @@ from .luma import AsyncLuma as AsyncLuma
 from .luma import Luma as Luma
 from .maestro import AsyncMaestro as AsyncMaestro
 from .maestro import Maestro as Maestro
+from .magi import AsyncMagi as AsyncMagi
+from .magi import Magi as Magi
 from .minimax import AsyncMinimax as AsyncMinimax
 from .minimax import Minimax as Minimax
 from .nano_banana import AsyncNanoBanana as AsyncNanoBanana
@@ -56,6 +58,8 @@ __all__ = [
     "AsyncLuma",
     "Maestro",
     "AsyncMaestro",
+    "Magi",
+    "AsyncMagi",
     "Minimax",
     "AsyncMinimax",
     "NanoBanana",

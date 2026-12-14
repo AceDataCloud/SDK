@@ -360,7 +360,7 @@ class Endpoint:
         self.pollable = "async" in props or pollable
         self.async_default: bool | None = True
         self.fixed_action: str | None = None
-        self.accepts_callback = True
+        self.accepts_callback = "callback_url" in props if path == "/magi/tasks" else True
         self.result_type: str | None = None
 
     @property

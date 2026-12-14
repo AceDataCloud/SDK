@@ -28,6 +28,7 @@ import {
   type Flux,
   type Hailuo,
   type Happyhorse,
+  type Magi,
   type Localization,
   type Luma,
   type Maestro,
@@ -82,6 +83,7 @@ export class AceDataCloud {
   declare readonly tripo: Tripo;
   declare readonly acemusic: Acemusic;
   declare readonly happyhorse: Happyhorse;
+  declare readonly magi: Magi;
   declare readonly nanobanana: NanoBanana;
   declare readonly seedance: Seedance;
   declare readonly seedream: Seedream;

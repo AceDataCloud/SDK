@@ -17,6 +17,8 @@ export {
 } from './runtime/errors';
 
 export { TaskHandle, TaskHandleOptions } from './runtime/tasks';
+export { Magi } from './resources/providers/magi';
+export type { MagiGenerateOptions, MagiTasksOptions } from './resources/providers/magi';
 export { Acemusic } from './resources/providers/acemusic';
 export type { AcemusicAsset, AcemusicAssetResult, AcemusicAssetList } from './resources/acemusic-assets';
 export type {
