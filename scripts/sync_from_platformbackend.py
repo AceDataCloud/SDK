@@ -46,7 +46,7 @@ def preserve_client_hints(current: object, incoming: object) -> None:
                 incoming[hint] = current[hint]
         if (
             current.get("x-go-optional-pointer") is True
-            and incoming.get("type") == "boolean"
+            and incoming.get("type") in {"boolean", "integer", "number"}
         ):
             incoming["x-go-optional-pointer"] = True
         for key in current.keys() & incoming.keys():

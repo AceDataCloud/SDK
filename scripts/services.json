@@ -472,5 +472,22 @@
    }
   ],
   "tasks": "/tripo/tasks"
+ },
+ "magi": {
+  "category": "AI Video",
+  "endpoints": [
+   {
+    "id": "67d2da31-a9c2-54c0-8a81-2b0406966f58",
+    "path": "/magi/videos",
+    "name": "MAGI Videos API",
+    "pollable": true
+   },
+   {
+    "id": "d17746ec-12bd-5e2c-ba32-bb3d7ab337a1",
+    "path": "/magi/tasks",
+    "name": "MAGI Tasks API"
+   }
+  ],
+  "tasks": "/magi/tasks"
  }
 }
