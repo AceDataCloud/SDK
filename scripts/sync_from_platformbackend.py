@@ -44,10 +44,11 @@ def preserve_client_hints(current: object, incoming: object) -> None:
         for hint in ("x-python-type-alias", "x-sdk-server-default"):
             if hint in current:
                 incoming[hint] = current[hint]
-        if (
-            current.get("x-go-optional-pointer") is True
-            and incoming.get("type") in {"boolean", "integer", "number"}
-        ):
+        if current.get("x-go-optional-pointer") is True and incoming.get("type") in {
+            "boolean",
+            "integer",
+            "number",
+        }:
             incoming["x-go-optional-pointer"] = True
         for key in current.keys() & incoming.keys():
             preserve_client_hints(current[key], incoming[key])
