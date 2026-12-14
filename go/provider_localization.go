@@ -18,7 +18,7 @@ type LocalizationTranslateRequest struct {
 	Locale string
 	// The file type of the input text (such as `json` or `md`).
 	Extension string
-	// The large language model used for translation is `gpt-3.5` by default.
+	// The large language model used for translation. Supports `gpt-4o-mini`, also used when omitted.
 	Model string
 	// CallbackURL optionally receives the completion webhook.
 	CallbackURL string
@@ -33,6 +33,8 @@ func (r LocalizationTranslateRequest) toBody() map[string]any {
 	body["extension"] = r.Extension
 	if r.Model != "" {
 		body["model"] = r.Model
+	} else {
+		body["model"] = "gpt-4o-mini"
 	}
 	if r.CallbackURL != "" {
 		body["callback_url"] = r.CallbackURL

@@ -2,6 +2,7 @@ import { AiChat, AiChatModel } from '../src/resources/aichat';
 import { Chat } from '../src/resources/chat';
 import { OpenAI } from '../src/resources/openai';
 import { NanoBanana, NanoBananaGenerateOptions } from '../src/resources/providers/nano-banana';
+import { Localization } from '../src/resources/providers/localization';
 import { TaskHandle } from '../src/runtime/tasks';
 import { Transport } from '../src/runtime/transport';
 
@@ -241,6 +242,32 @@ describe.each(['nano-banana-2.1', 'nano-banana-3'] as const)('%s native images',
     expect(request.mock.calls[0][2].json).not.toHaveProperty('background');
     expect(request.mock.calls[0][2].json).not.toHaveProperty('layers');
   });
+});
+
+describe('Localization current public model', () => {
+  it.each([undefined, 'gpt-4o-mini'] as const)('uses the public default with model=%s', async (model) => {
+    const request = jest.fn().mockResolvedValue({});
+    const input = { title: 'Hello' };
+    await new Localization({ request } as any).translate({ input, locale: 'en', extension: 'json', model });
+    expect(request).toHaveBeenCalledWith('POST', '/localization/translate', {
+      json: { input, locale: 'en', extension: 'json', model: 'gpt-4o-mini' },
+    });
+  });
+});
+
+describe('Nano Banana reference-image framing', () => {
+  it.each(['nano-banana', 'nano-banana-2-lite', 'nano-banana-2', 'nano-banana-2.1', 'nano-banana-3', 'nano-banana-pro'] as const)(
+    'leaves edit aspect ratio omitted for %s', async (model) => {
+      const request = jest.fn().mockResolvedValue({});
+      const imageUrls = ['https://example.test/input.png'];
+      await new NanoBanana({ request } as any).generate({
+        action: 'edit', model, prompt: 'Sharpen the image', imageUrls, resolution: '1K',
+      });
+      expect(request).toHaveBeenCalledWith('POST', '/nano-banana/images', {
+        json: { action: 'edit', model, prompt: 'Sharpen the image', image_urls: imageUrls, resolution: '1K', count: 1, async: true },
+      });
+    },
+  );
 });
 
 describe('Nano Banana 3 backgrounds, layers and 8K', () => {

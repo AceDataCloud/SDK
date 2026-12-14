@@ -266,7 +266,9 @@ class SnapshotSyncTests(unittest.TestCase):
                     )
                     self.assertIn("actual token usage", quality["description"])
 
-    def test_image_reverse_aliases_preserve_existing_models_and_edit_default(self):
+    def test_image_reverse_aliases_preserve_public_models_without_retired_defaults(
+        self,
+    ):
         for api_id, route in (
             ("8f01fe72-8a3e-4872-8d8d-330cde179b3a", "/openai/images/generations"),
             ("fb74083e-bb68-48d5-8ba6-b5a224400cd3", "/openai/images/edits"),
@@ -285,10 +287,65 @@ class SnapshotSyncTests(unittest.TestCase):
                         for suffix in ("", ":reverse", ":official"):
                             self.assertEqual(model["enum"].count(family + suffix), 1)
                     self.assertIn("gpt-image-2:reverse", model["enum"])
-                    if route.endswith("edits"):
-                        self.assertEqual(model["default"], "dall-e-3")
-                    else:
+                    self.assertTrue(
+                        {
+                            "dall-e-2",
+                            "dall-e-3",
+                            "gpt-image-1",
+                            "gpt-image-1.5",
+                        }.isdisjoint(model["enum"])
+                    )
+                    self.assertNotIn("default", model)
+                    if not route.endswith("edits"):
                         self.assertIn("model", media["schema"]["required"])
+                        examples = media["examples"].values()
+                        for example in examples:
+                            self.assertIn(example["value"]["model"], model["enum"])
+                            self.assertNotIn("style", example["value"])
+
+    def test_retired_chat_models_are_removed_but_public_aliases_remain(self):
+        for api_id, route in (
+            ("c9969b66-effb-4753-b504-a82c4d16f83f", "/openai/chat/completions"),
+            ("ed972a38-ecef-4fcb-af33-750de42d25dc", "/openai/responses"),
+        ):
+            spec = json.loads((SCRIPT.parent / "specs" / f"{api_id}.json").read_text())
+            models = spec["paths"][route]["post"]["requestBody"]["content"][
+                "application/json"
+            ]["schema"]["properties"]["model"]["enum"]
+            self.assertTrue(
+                {
+                    "gpt-5",
+                    "gpt-5-pro",
+                    "gpt-5-mini",
+                    "gpt-5-nano",
+                    "gpt-4",
+                    "gpt-4.1-nano",
+                    "o1",
+                    "o1-mini",
+                    "o1-pro",
+                    "o3",
+                    "o3-mini",
+                    "o3-pro",
+                    "o4-mini",
+                }.isdisjoint(models)
+            )
+            self.assertIn("gpt-4.1", models)
+            self.assertIn("gpt-4o-mini", models)
+            if route.endswith("responses"):
+                self.assertIn("gpt-4-all", models)
+                self.assertIn("o1-all", models)
+                self.assertIn("o4-mini-high-all", models)
+            else:
+                self.assertIn("gpt-5:free", models)
+
+    def test_localization_uses_current_public_model_and_default(self):
+        path = SCRIPT.parent / "specs/f7322d41-51dc-48b2-8584-dabc632b5031.json"
+        schema = json.loads(path.read_text())["paths"]["/localization/translate"][
+            "post"
+        ]["requestBody"]["content"]["application/json"]["schema"]
+        self.assertEqual(schema["properties"]["model"]["enum"], ["gpt-4o-mini"])
+        self.assertEqual(schema["properties"]["model"]["default"], "gpt-4o-mini")
+        self.assertNotIn("model", schema["required"])
 
     def test_suno_replacement_uses_local_lyrics_and_server_default(self):
         path = SCRIPT.parent / "specs/09a26295-5972-4392-9318-dcd9b218f90d.json"

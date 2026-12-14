@@ -59,6 +59,28 @@ Use the protocol published for the selected model. For example, `claude-sonnet-5
 
 Native Messages examples for `claude-fable-5-2`: [Python](python/README.md#claude-fable-52), [TypeScript](typescript/README.md#claude-fable-52), and [Go](go/README.md#claude-fable-52). All three SDKs accept the exact model ID without a new client release.
 
+## GLM and Localization models
+
+`glm-5.4`, `glm-5.3-flash`, and `glm-5.3-flashx` are public model IDs for the
+existing GLM and AI Chat clients. The unified Chat Completions, Responses and
+Messages clients also preserve these IDs without selecting a fallback; Go uses
+these unified clients. See the [GLM guide](https://platform.acedata.cloud/documents/glm-chat-completions?lang=en)
+and [current pricing](https://platform.acedata.cloud/services/glm?tab=pricing).
+
+Localization's existing `translate` / `Translate` method now accepts
+`gpt-4o-mini` as its model, also used when omitted. `gpt-3.5` and `gpt-4` are no
+longer offered for translation. See the
+[Localization guide](https://platform.acedata.cloud/documents/localization-translation-integration?lang=en)
+and [current pricing](https://platform.acedata.cloud/services/localization?tab=pricing).
+
+OpenAI image generation and editing require an explicit current model selection
+in SDK examples, such as `gpt-image-2`; the retired DALL·E and GPT Image 1 / 1.5
+models are no longer offered, and edits no longer have a retired model default.
+Public `:reverse`, `:official`, `:free` and legacy chat aliases remain unchanged
+where listed by their API. Use a [General application API key](#get-your-ace-data-cloud-api-key)
+with the required service access; see the
+[detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
+
 ## MAGI-2 video
 
 Use the MAGI provider with an Ace Data Cloud application token. Generation returns a task handle. Save its ID before waiting. A four-second clip costs 3.52 Credits at list price. Task lookups are free.

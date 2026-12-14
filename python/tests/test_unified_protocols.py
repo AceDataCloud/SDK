@@ -11,7 +11,7 @@ from acedatacloud import AceDataCloud, AsyncAceDataCloud
 CASES = [
     ("completions", "/v1/chat/completions", "gemini-4-argon"),
     ("completions", "/v1/chat/completions", "gpt-4o"),
-    ("responses", "/v1/responses", "gpt-5-pro"),
+    ("responses", "/v1/responses", "gpt-5.4-pro"),
     ("completions", "/v1/chat/completions", "MiniMax-M4"),
     *[
         (protocol, path, model)
@@ -29,6 +29,9 @@ CASES = [
             "gpt-6.3-astra",
             "gpt-6.2-astra",
             "gpt-6.2-sol",
+            "glm-5.4",
+            "glm-5.3-flash",
+            "glm-5.3-flashx",
         ]
     ],
     ("completions", "/v1/chat/completions", "claude-sonnet-5-5"),

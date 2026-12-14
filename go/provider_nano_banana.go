@@ -28,7 +28,7 @@ type NanoBananaGenerateRequest struct {
 	Layers *bool
 	// Resolution of generated images. Defaults to `1K`; available resolutions depend on the model. If this parameter
 	Resolution string
-	// Output image aspect ratio. Explicit `auto` selects the closest preset from the prompt's ratio, orientation or
+	// Output image aspect ratio. For edits on every Nano Banana model, omit this field to let the model use the refe
 	AspectRatio string
 	// Async submits without blocking; poll the returned handle. Defaults true.
 	Async *bool

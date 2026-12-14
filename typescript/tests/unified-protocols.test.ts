@@ -3,10 +3,10 @@ import { AceDataCloud } from '../src/client';
 const cases = [
   ['completions', '/v1/chat/completions', 'gemini-4-argon'],
   ['completions', '/v1/chat/completions', 'gpt-4o'],
-  ['responses', '/v1/responses', 'gpt-5-pro'],
+  ['responses', '/v1/responses', 'gpt-5.4-pro'],
   ['completions', '/v1/chat/completions', 'MiniMax-M4'],
   ...(['completions', 'responses', 'messages'] as const).flatMap(protocol =>
-    ['gemini-3.8-flash', 'gemini-4-argon', 'gemini-4-carbon', 'gemini-4-hydrogen', 'gemini-4-neon', 'gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol'].map(model =>
+    ['gemini-3.8-flash', 'gemini-4-argon', 'gemini-4-carbon', 'gemini-4-hydrogen', 'gemini-4-neon', 'gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol', 'glm-5.4', 'glm-5.3-flash', 'glm-5.3-flashx'].map(model =>
       [protocol, protocol === 'completions' ? '/v1/chat/completions' : `/v1/${protocol}`, model] as const)),
   ['completions', '/v1/chat/completions', 'claude-sonnet-5-5'],
   ['messages', '/v1/messages', 'claude-sonnet-5-5'],
