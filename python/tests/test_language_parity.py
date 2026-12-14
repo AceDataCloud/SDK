@@ -9,6 +9,7 @@ production traffic.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import get_args
@@ -87,3 +88,24 @@ def test_aichat_deepseek_model_suggestions_match():
     assert [model for model in get_args(AiChatModel) if model.startswith("deepseek-")] == expected
     ts_source = (TS_PROVIDERS.parent / "aichat.ts").read_text()
     assert re.findall(r"^  \| '(deepseek-[^']+)'$", ts_source, re.MULTILINE) == expected
+
+
+def test_public_model_suggestions_match_across_languages():
+    from acedatacloud.resources.glm import GlmModel
+    from acedatacloud.resources.openai_compat import OpenAIImageModel
+
+    for alias, filename in ((AiChatModel, "aichat.ts"), (GlmModel, "glm.ts"), (OpenAIImageModel, "openai.ts")):
+        source = (TS_PROVIDERS.parent / filename).read_text()
+        suggestions = set(re.findall(r"^  \| '([^']+)'$", source, re.MULTILINE))
+        assert suggestions == set(get_args(alias))
+    for alias in (AiChatModel, GlmModel):
+        assert {"glm-5.4", "glm-5.3-flash", "glm-5.3-flashx"} <= set(get_args(alias))
+    assert {"gpt-5", "gpt-4", "gpt-4.1-nano", "o1", "o3", "o4-mini"}.isdisjoint(get_args(AiChatModel))
+    assert {"gpt-4-all", "o1-all", "o4-mini-high-all"} <= set(get_args(AiChatModel))
+    snapshot = json.loads((REPO / "scripts/specs/8f01fe72-8a3e-4872-8d8d-330cde179b3a.json").read_text())
+    models = snapshot["paths"]["/openai/images/generations"]["post"]["requestBody"]["content"]["application/json"][
+        "schema"
+    ]["properties"]["model"]["enum"]
+    assert set(get_args(OpenAIImageModel)) == set(models)
+    go_source = (GO_ROOT / "openai.go").read_text()
+    assert set(re.findall(r'OpenAIImageModel = "([^"]+)"', go_source)) == set(models)

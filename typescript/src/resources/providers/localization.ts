@@ -15,8 +15,8 @@ export interface LocalizationTranslateOptions {
   locale: "en" | "de" | "pt" | "es" | "fr" | "zh-CN" | "zh-TW" | "it" | "ko" | "ja" | "ru" | "pl" | "fi" | "sv" | "el" | "uk" | "ar" | "sr";
   /** The file type of the input text (such as `json` or `md`). */
   extension: "json" | "md";
-  /** The large language model used for translation is `gpt-3.5` by default. */
-  model?: "gpt-3.5" | "gpt-4";
+  /** The large language model used for translation. Supports `gpt-4o-mini`, also used when omitted. */
+  model?: "gpt-4o-mini";
   callbackUrl?: string;
   /** Any parameter added upstream before the SDK is regenerated. */
   [key: string]: unknown;
@@ -32,7 +32,7 @@ export class Localization {
     body["input"] = options.input;
     body["locale"] = options.locale;
     body["extension"] = options.extension;
-    if (options.model !== undefined) body["model"] = options.model;
+    body["model"] = options.model ?? "gpt-4o-mini";
     for (const [key, value] of Object.entries(options)) {
       if (!["async", "callbackUrl", "extension", "input", "locale", "maxWait", "model", "pollInterval", "wait"].includes(key) && value !== undefined) {
         body[key] = value;

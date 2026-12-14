@@ -13,13 +13,13 @@ func TestUnifiedProtocols(t *testing.T) {
 	cases := []struct{ protocol, path, model string }{
 		{"completions", "/v1/chat/completions", "gemini-4-argon"},
 		{"completions", "/v1/chat/completions", "gpt-4o"},
-		{"responses", "/v1/responses", "gpt-5-pro"},
+		{"responses", "/v1/responses", "gpt-5.4-pro"},
 		{"completions", "/v1/chat/completions", "MiniMax-M4"},
 		{"completions", "/v1/chat/completions", "claude-sonnet-5-5"},
 		{"messages", "/v1/messages", "claude-sonnet-5-5"},
 		{"messages", "/v1/messages", "claude-opus-5-5"},
 	}
-	for _, model := range []string{"gemini-3.8-flash", "gemini-4-argon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon", "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol"} {
+	for _, model := range []string{"gemini-3.8-flash", "gemini-4-argon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon", "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "glm-5.4", "glm-5.3-flash", "glm-5.3-flashx"} {
 		for _, protocol := range []string{"completions", "responses", "messages"} {
 			path := "/v1/" + protocol
 			if protocol == "completions" {

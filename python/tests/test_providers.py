@@ -143,6 +143,53 @@ async def test_async_nano_banana_serializes_public_contract(model, action, resol
         )
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("model", [None, "gpt-4o-mini"])
+async def test_localization_current_model_default(asynchronous, model):
+    transport = Mock(request=AsyncMock(return_value={}) if asynchronous else Mock(return_value={}))
+    client = AsyncAceDataCloud(api_token="test-token") if asynchronous else AceDataCloud(api_token="test-token")
+    client.localization._transport = transport
+    params = {"input": {"title": "Hello"}, "locale": "en", "extension": "json"}
+    if model is not None:
+        params["model"] = model
+    result = client.localization.translate(**params)
+    if asynchronous:
+        await result
+        await client.close()
+    else:
+        client.close()
+    transport.request.assert_called_once_with(
+        "POST", "/localization/translate", json={**params, "model": "gpt-4o-mini"}
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize(
+    "model",
+    ["nano-banana", "nano-banana-2-lite", "nano-banana-2", "nano-banana-2.1", "nano-banana-3", "nano-banana-pro"],
+)
+async def test_nano_banana_edits_leave_reference_frame_to_server(asynchronous, model):
+    transport = Mock(request=AsyncMock(return_value={}) if asynchronous else Mock(return_value={}))
+    client = AsyncAceDataCloud(api_token="test-token") if asynchronous else AceDataCloud(api_token="test-token")
+    client.nano_banana._transport = transport
+    params = {
+        "action": "edit",
+        "model": model,
+        "prompt": "Sharpen the image",
+        "image_urls": ["https://example.test/input.png"],
+        "resolution": "1K",
+    }
+    result = client.nano_banana.generate(**params)
+    if asynchronous:
+        await result
+        await client.close()
+    else:
+        client.close()
+    transport.request.assert_called_once_with("POST", "/nano-banana/images", json={**params, "count": 1, "async": True})
+
+
 def test_nano_banana_model_defaults_and_public_variants(client):
     from acedatacloud.resources.providers.nano_banana import NanoBananaAspectRatio, NanoBananaModel
 

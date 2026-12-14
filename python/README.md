@@ -329,8 +329,13 @@ One successful layer set is billed once at the selected resolution, not per laye
 
 ### Nano Banana 2.1
 
-Use `aspect_ratio="auto"` to let Nano Banana select the aspect ratio; explicit
-ratios remain supported.
+For edits on every Nano Banana model, omit `aspect_ratio` to let the model use
+the reference image's frame. `resolution` independently selects the resolution
+tier; exact pixel dimensions depend on the model. Explicit `aspect_ratio="auto"`
+selects the closest supported preset when the prompt specifies a ratio,
+orientation or layout; otherwise edits use the reference-image frame strategy
+and generation uses the default frame. A prompt asking only for higher clarity
+or 2K also uses the reference-image strategy. Set a specific ratio for a fixed frame.
 
 Select `model="nano-banana-2.1"` explicitly for generation or editing at
 1K, 2K, or 4K. Omitting `model` still uses `nano-banana`; there is no

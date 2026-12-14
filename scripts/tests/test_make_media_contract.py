@@ -149,6 +149,25 @@ class MakeMediaTests(unittest.TestCase):
                 self.assertEqual({"1K", "2K", "4K", "8K"}, offered)
                 self.assertIn("Only Nano Banana 3 supports 8K", field["help"])
 
+    def test_gpt_image_choices_match_current_public_models(self):
+        snapshot = json.loads(
+            (
+                ROOT / "scripts/specs/8f01fe72-8a3e-4872-8d8d-330cde179b3a.json"
+            ).read_text()
+        )
+        models = snapshot["paths"]["/openai/images/generations"]["post"]["requestBody"][
+            "content"
+        ]["application/json"]["schema"]["properties"]["model"]["enum"]
+        field = next(
+            field
+            for field in read("gpt-image", "generate-parameters.json")
+            if field["name"] == "model"
+        )
+        self.assertEqual([option["value"] for option in field["options"]], models)
+        self.assertEqual(
+            CONTRACTS["gpt-image"]["schema"]["properties"]["model"]["enum"], models
+        )
+
     def test_seedance_content_and_resolution_are_not_suno_or_happyhorse_fields(self):
         request = read("seedance", "generate-communication.json")
         self.assertEqual(

@@ -7,10 +7,6 @@ from collections.abc import Iterator, Sequence
 from typing import Any, Literal
 
 OpenAIImageModel = Literal[
-    "dall-e-2",
-    "dall-e-3",
-    "gpt-image-1",
-    "gpt-image-1.5",
     "gpt-image-2",
     "gpt-image-2.5-flare",
     "gpt-image-2.6-flare",

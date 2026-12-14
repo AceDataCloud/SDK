@@ -531,10 +531,6 @@
         },
         "model": {
           "enum": [
-            "dall-e-2",
-            "dall-e-3",
-            "gpt-image-1",
-            "gpt-image-1.5",
             "gpt-image-2",
             "gpt-image-2.5-flare",
             "gpt-image-2.5-flare:reverse",
@@ -558,7 +554,7 @@
           ],
           "rank": 1,
           "type": "string",
-          "description": "Models for image generation. Supports OpenAI's `dall-e-2`, `dall-e-3`, `gpt-image-1` / `gpt-image-1.5` / `gpt-image-2` series, as well as Google's `nano-banana` / `nano-banana-2-lite` / `nano-banana-2` / `nano-banana-2.1` / `nano-banana-pro`. The parameters `size`, `quality`, `style`, `background`, `output_format`, `moderation`, and `response_format` supported by different models vary, please refer to the description of each field for details. `gpt-image-2` offers two optional suffix variants: `gpt-image-2:official` (official channel, stable and compliant, supports higher resolution, billed at double the price per image) and `gpt-image-2:reverse` (equivalent to the default `gpt-image-2`, offering better cost performance)."
+          "description": "Models for image generation. Supports the public GPT Image 2 / 2.5 / 2.6 models listed in the model enum, as well as Google's `nano-banana` / `nano-banana-2-lite` / `nano-banana-2` / `nano-banana-2.1` / `nano-banana-pro`. The parameters `size`, `quality`, `style`, `background`, `output_format`, `moderation`, and `response_format` supported by different models vary, please refer to the description of each field for details. `gpt-image-2` offers two optional suffix variants: `gpt-image-2:official` (official channel, stable and compliant, supports higher resolution, billed at double the price per image) and `gpt-image-2:reverse` (equivalent to the default `gpt-image-2`, offering better cost performance)."
         },
         "style": {
           "enum": [

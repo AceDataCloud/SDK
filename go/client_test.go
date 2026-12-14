@@ -1044,6 +1044,26 @@ func TestNanoBananaRequests(t *testing.T) {
 	}
 }
 
+func TestLocalizationCurrentModelDefault(t *testing.T) {
+	for _, model := range []string{"", "gpt-4o-mini"} {
+		req := LocalizationTranslateRequest{Input: map[string]any{"title": "Hello"}, Locale: "en", Extension: "json", Model: model}
+		want := map[string]any{"input": req.Input, "locale": "en", "extension": "json", "model": "gpt-4o-mini"}
+		if body := req.toBody(); !reflect.DeepEqual(body, want) {
+			t.Errorf("model=%q body=%+v, want %+v", model, body, want)
+		}
+	}
+}
+
+func TestNanoBananaEditReferenceFrame(t *testing.T) {
+	for _, model := range []string{"nano-banana", "nano-banana-2-lite", "nano-banana-2", "nano-banana-2.1", "nano-banana-3", "nano-banana-pro"} {
+		req := NanoBananaGenerateRequest{Action: "edit", Model: model, Prompt: "Sharpen the image", ImageURLs: []string{"https://example.test/input.png"}, Resolution: "1K"}
+		want := map[string]any{"action": "edit", "model": model, "prompt": req.Prompt, "image_urls": req.ImageURLs, "resolution": "1K", "count": 1, "async": true}
+		if body := req.toBody(); !reflect.DeepEqual(body, want) {
+			t.Errorf("model=%q body=%+v, want %+v", model, body, want)
+		}
+	}
+}
+
 func TestNanoBananaAutoAspectRatio(t *testing.T) {
 	body := (NanoBananaGenerateRequest{Action: "generate", Model: "nano-banana-2.1", Prompt: "A vase", AspectRatio: "auto"}).toBody()
 	if body["aspect_ratio"] != "auto" {
