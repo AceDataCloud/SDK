@@ -166,11 +166,11 @@ fields in `ChatCompletionRequest.Extra`; the SDK does not rewrite IDs or enforce
 Check current account access and prices before calling. A model's advertised
 context size does not guarantee the platform's per-request limit.
 
-## Gemini and GPT-6.2 protocols
+## Gemini and GPT-6.2 / GPT-6.3 protocols
 
 The unified Chat Completions, Responses and Messages methods accept
 `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`,
-`gemini-4-neon`, `gpt-6.2-astra` and `gpt-6.2-sol` without rewriting their IDs.
+`gemini-4-neon`, `gpt-6.3-astra`, `gpt-6.2-astra` and `gpt-6.2-sol` without rewriting their IDs.
 Account access and current model prices still apply.
 
 For Gemini Responses, omit `store` or set `ResponsesRequest.Extra["store"]` to
@@ -181,7 +181,7 @@ ordinary text from `output` message items' `output_text` blocks, or streaming te
 from `response.output_text.delta` events. See the
 [Responses guide](https://platform.acedata.cloud/documents/openai-responses?lang=en).
 
-For GPT-6.2, start with `Extra: map[string]any{"reasoning_effort": "low"}` in Chat
+For GPT-6.2 and GPT-6.3 Astra, start with `Extra: map[string]any{"reasoning_effort": "low"}` in Chat
 Completions or `Extra: map[string]any{"reasoning": map[string]any{"effort": "low"}}`
 in Responses. Supported levels are `low`, `medium`, `high`, `xhigh` and `max`, not
 `none` or `minimal`. Inputs over 272,000 tokens use long-context pricing; the
@@ -282,7 +282,7 @@ and `get1080p` using `/veo/videos`. `Generate` returns a `TaskHandle` for
 ```go
 handle, err := client.Veo().Generate(ctx, acedatacloud.VeoGenerateRequest{
     Action:     acedatacloud.VeoActionImageToVideo,
-    Model:      acedatacloud.VeoModel31Fast,
+    Model:      acedatacloud.VeoModel31Lite,
     Prompt:     "A slow camera move between the two frames",
     Resolution: acedatacloud.VeoResolution1080p,
     ImageURLs:  []string{firstFrameURL, lastFrameURL},
@@ -292,6 +292,13 @@ result, err := handle.Wait(ctx, 3*time.Second, 5*time.Minute)
 if err != nil { panic(err) }
 fmt.Println(result)
 ```
+
+New Veo requests should explicitly select `VeoModel31Lite`. Generation is 8 seconds
+at `VeoResolution720p` (server default when omitted) or `VeoResolution1080p`, not
+4K or GIF. Existing model IDs remain accepted and generate with Veo 3.1 Lite at
+the requested ID's original price; the SDK does not rewrite them.
+See the [Veo guide](https://platform.acedata.cloud/documents/veo-videos?lang=en)
+and [current pricing](https://platform.acedata.cloud/services/veo?tab=pricing).
 
 For GPT Image, use `client.OpenAI().Images().Generate` and `.Edit`. Set typed
 options such as `Quality`, `Size`, `InputFidelity` for edits, or `Async`.

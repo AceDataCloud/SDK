@@ -12,6 +12,7 @@ CASES = [
     ("completions", "/v1/chat/completions", "gemini-4-argon"),
     ("completions", "/v1/chat/completions", "gpt-4o"),
     ("responses", "/v1/responses", "gpt-5-pro"),
+    ("completions", "/v1/chat/completions", "MiniMax-M4"),
     *[
         (protocol, path, model)
         for protocol, path in [
@@ -25,6 +26,7 @@ CASES = [
             "gemini-4-carbon",
             "gemini-4-hydrogen",
             "gemini-4-neon",
+            "gpt-6.3-astra",
             "gpt-6.2-astra",
             "gpt-6.2-sol",
         ]
@@ -38,6 +40,13 @@ CASES = [
 def options(protocol, model):
     if protocol == "responses":
         return {"model": model, "input": "Fixture", "max_output_tokens": 12}
+    if model == "MiniMax-M4":
+        return {
+            "model": model,
+            "messages": [{"role": "user", "content": "Fixture"}],
+            "max_completion_tokens": 120,
+            "reasoning_effort": "low",
+        }
     return {"model": model, "messages": [{"role": "user", "content": "Fixture"}], "max_tokens": 12}
 
 
@@ -97,6 +106,70 @@ def test_existing_openai_entrypoints_keep_their_paths(protocol, path):
         target = client.openai.responses if protocol == "responses" else client.openai.chat.completions
         target.create(**options(protocol, "gpt-4.1"))
     assert_request(route, options(protocol, "gpt-4.1"), False)
+
+
+OMNI_INPUTS = [
+    {"duration": 3, "resolution": "360p"},
+    {
+        "duration": 15,
+        "resolution": "4K",
+        "generation_type": "reference",
+        "image_urls": ["https://example.test/frame.png"],
+    },
+    {"generation_type": "edit", "video_urls": ["https://example.test/input.mp4"]},
+    {"duration": 10, "generation_type": "extend", "video_urls": ["https://example.test/input.mp4"]},
+]
+OMNI_PENDING = {"id": "omni-task", "response": {"data": [{"state": "pending", "video_url": None}]}}
+OMNI_COMPLETED = {
+    "id": "omni-task",
+    "response": {"success": True, "data": [{"state": "succeeded", "video_url": "https://example.test/out.mp4"}]},
+}
+
+
+def omni_routes():
+    submit = respx.post("https://api.acedata.cloud/gemini/videos").respond(200, json={"task_id": "omni-task"})
+    query = respx.post("https://api.acedata.cloud/gemini/tasks").mock(
+        side_effect=[httpx.Response(200, json=OMNI_PENDING), httpx.Response(200, json=OMNI_COMPLETED)]
+    )
+    return submit, query
+
+
+def assert_omni_requests(submit, query, fields):
+    assert_request(submit, {"model": "omni-1.2-flash", "prompt": "Fixture", "async": True, **fields}, False)
+    assert len(query.calls) == 2
+    for call in query.calls:
+        assert json.loads(call.request.content) == {"action": "retrieve", "id": "omni-task"}
+
+
+@respx.mock
+@pytest.mark.parametrize("fields", OMNI_INPUTS)
+def test_omni_video_original_task(fields):
+    submit, query = omni_routes()
+    with AceDataCloud(api_token="test-token", base_url="https://api.acedata.cloud", max_retries=0) as client:
+        handle = client.video.generate(
+            provider="gemini", model="omni-1.2-flash", prompt="Fixture", async_=True, **fields
+        )
+        assert handle.id == "omni-task"
+        assert handle.get() == OMNI_PENDING
+        assert handle.get() == OMNI_COMPLETED
+        assert handle.urls() == ["https://example.test/out.mp4"]
+    assert_omni_requests(submit, query, fields)
+
+
+@respx.mock
+@pytest.mark.asyncio
+@pytest.mark.parametrize("fields", OMNI_INPUTS)
+async def test_async_omni_video_original_task(fields):
+    submit, query = omni_routes()
+    async with AsyncAceDataCloud(api_token="test-token", base_url="https://api.acedata.cloud", max_retries=0) as client:
+        handle = await client.video.generate(
+            provider="gemini", model="omni-1.2-flash", prompt="Fixture", async_=True, **fields
+        )
+        assert handle.id == "omni-task"
+        assert await handle.get() == OMNI_PENDING
+        assert await handle.get() == OMNI_COMPLETED
+        assert handle.urls() == ["https://example.test/out.mp4"]
+    assert_omni_requests(submit, query, fields)
 
 
 GEMINI_MODEL = "gemini-4-argon"

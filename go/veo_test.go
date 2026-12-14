@@ -29,7 +29,7 @@ func TestVeoVideoAndTask(t *testing.T) {
 		switch r.URL.Path {
 		case "/veo/videos":
 			want := map[string]any{
-				"action": "image2video", "model": "veo31-fast", "prompt": "Move slowly",
+				"action": "image2video", "model": "veo31-lite", "prompt": "Move slowly",
 				"image_urls": []any{frames[0], frames[1]}, "aspect_ratio": "16:9",
 				"resolution": "1080p", "translation": false, "async": true,
 			}
@@ -53,7 +53,7 @@ func TestVeoVideoAndTask(t *testing.T) {
 		t.Fatal(err)
 	}
 	handle, err := client.Veo().Generate(ctx, VeoGenerateRequest{
-		Action: VeoActionImageToVideo, Model: VeoModel31Fast, Prompt: "Move slowly", ImageURLs: frames,
+		Action: VeoActionImageToVideo, Model: VeoModel31Lite, Prompt: "Move slowly", ImageURLs: frames,
 		AspectRatio: VeoAspectRatioLandscape, Resolution: VeoResolution1080p, Translation: &translation,
 	})
 	if err != nil || handle == nil || handle.ID != "veo-original-task" || handle.Done() {

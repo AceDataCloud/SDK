@@ -131,6 +131,65 @@ including usage frames whose `candidates` can be `null`.
 
 [Gemini API reference](https://docs.acedata.cloud/openapi/gemini.json)
 
+## Veo 3.1 Lite
+
+New generation requests should explicitly set `model="veo31-lite"` in Python,
+`model: 'veo31-lite'` in TypeScript, or `Model: VeoModel31Lite` in Go, together
+with `action="text2video"` and `prompt` (or image inputs for image generation).
+Veo generates 8-second videos at `720p` (default) or `1080p`, not 4K or GIF.
+Legacy model IDs remain accepted: the server generates with Veo 3.1 Lite but
+retains each requested ID's original pricing. SDK clients preserve the supplied
+ID and leave omitted resolution to the server.
+See the [Veo guide](https://platform.acedata.cloud/documents/veo-videos?lang=en)
+and [current pricing](https://platform.acedata.cloud/services/veo?tab=pricing).
+
+## Omni 1.2 Flash videos
+
+The existing `video` modality client accepts `provider="gemini"` in Python,
+`provider: 'gemini'` in TypeScript, or `VideoGenerateRequest.Provider: "gemini"`
+in Go. Explicitly select `model="omni-1.2-flash"` and supply `prompt`; the route
+is `/gemini/videos`, separate from native Gemini GenerateContent.
+
+Pass native snake_case video fields through Python keyword arguments,
+TypeScript options, or Go's `Extra` map. `resolution` accepts `360p`, `720p`
+(default), `1080p`, or `4K`. Text, first-frame and reference generation use
+`duration` of 3–15 seconds (default 10); `generation_type="frame"` uses one
+`image_urls` entry, and `reference` accepts 1–10. Editing uses `edit` and one
+`video_urls` entry without images or duration. Extension uses `extend`, one video
+without images, and 3–10 seconds of new output.
+
+For asynchronous submission, set `async_=True`, `async: true`, or `Async: true`.
+Query the returned handle's original ID through `/gemini/tasks` until complete,
+then read `response.data[].video_url` or the handle's `urls()` / `URLs()`.
+`omni-flash` remains the server default; it retains its own input restrictions.
+See the [Gemini video guide](https://platform.acedata.cloud/documents/gemini-videos?lang=en)
+and [current pricing](https://platform.acedata.cloud/services/gemini?tab=pricing).
+
+## MiniMax M4 chat
+
+Use the existing unified Chat Completions client with the exact model ID
+`MiniMax-M4` and an application API key authorized for MiniMax. Set the calling
+base URL to `https://api.acedata.cloud`; these methods send `/v1/chat/completions`,
+the public alias of `/minimax/chat/completions`.
+
+| Language | Method | Required input | Output budget |
+| --- | --- | --- | --- |
+| Python | `client.chat.completions.create(...)` | `model="MiniMax-M4"`, `messages=[{"role": "user", "content": "Reply with just the word OK."}]` | `max_completion_tokens=120` |
+| TypeScript | `client.chat.completions.create(...)` | `model: 'MiniMax-M4'`, `messages: [{role: 'user', content: 'Reply with just the word OK.'}]` | `max_completion_tokens: 120` |
+| Go | `client.Chat().Completions().Create(...)` | `ChatCompletionRequest{Model: "MiniMax-M4", Messages: []map[string]any{{"role": "user", "content": "Reply with just the word OK."}}}` | `Extra: map[string]any{"max_completion_tokens": 120}` |
+
+Read ordinary text from `choices[0].message.content`. Streaming uses `stream=True`
+in Python, `stream: true` in TypeScript, or `CreateStream` in Go; request
+`stream_options.include_usage=true` (inside `Extra` in Go) and read text from
+`choices[].delta.content`, then the final `usage` frame. Input tokens include
+`prompt_tokens_details.cached_tokens`; output tokens already include reasoning.
+Keep assistant/tool messages intact for tool continuations. MiniMax M4 is not
+advertised on Responses or Messages.
+
+See the [MiniMax chat guide](https://platform.acedata.cloud/documents/minimax-chat-completions-integration?lang=en),
+[current pricing](https://platform.acedata.cloud/services/minimax?tab=pricing), and
+[application API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
+
 ## MiniMax H3 prompt enhancement and regeneration
 
 For these Beta operations, use `https://api.acedata.cloud` as the client base

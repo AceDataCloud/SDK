@@ -14,11 +14,12 @@ func TestUnifiedProtocols(t *testing.T) {
 		{"completions", "/v1/chat/completions", "gemini-4-argon"},
 		{"completions", "/v1/chat/completions", "gpt-4o"},
 		{"responses", "/v1/responses", "gpt-5-pro"},
+		{"completions", "/v1/chat/completions", "MiniMax-M4"},
 		{"completions", "/v1/chat/completions", "claude-sonnet-5-5"},
 		{"messages", "/v1/messages", "claude-sonnet-5-5"},
 		{"messages", "/v1/messages", "claude-opus-5-5"},
 	}
-	for _, model := range []string{"gemini-3.8-flash", "gemini-4-argon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon", "gpt-6.2-astra", "gpt-6.2-sol"} {
+	for _, model := range []string{"gemini-3.8-flash", "gemini-4-argon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon", "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol"} {
 		for _, protocol := range []string{"completions", "responses", "messages"} {
 			path := "/v1/" + protocol
 			if protocol == "completions" {
@@ -59,7 +60,14 @@ func TestUnifiedProtocols(t *testing.T) {
 							t.Error("input changed")
 						}
 					} else {
-						if body["max_tokens"] != float64(12) || body["messages"] == nil {
+						if tc.model == "MiniMax-M4" {
+							if body["max_completion_tokens"] != float64(120) || body["reasoning_effort"] != "low" || body["messages"] == nil {
+								t.Error("MiniMax parameters changed")
+							}
+							if _, present := body["max_tokens"]; present {
+								t.Error("unexpected max_tokens for MiniMax")
+							}
+						} else if body["max_tokens"] != float64(12) || body["messages"] == nil {
 							t.Error("message parameters changed")
 						}
 					}
@@ -84,6 +92,10 @@ func TestUnifiedProtocols(t *testing.T) {
 				switch tc.protocol {
 				case "completions":
 					req := ChatCompletionRequest{Model: tc.model, Messages: messages, MaxTokens: 12}
+					if tc.model == "MiniMax-M4" {
+						req.MaxTokens = 0
+						req.Extra = map[string]any{"max_completion_tokens": 120, "reasoning_effort": "low"}
+					}
 					if streaming {
 						events, errors = client.Chat().Completions().CreateStream(ctx, req)
 					} else {

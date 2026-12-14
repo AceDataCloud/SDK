@@ -24,7 +24,7 @@ describe('AI Chat conversation actions', () => {
   });
 });
 
-const compatibleModels: AiChatModel[] = ['gpt-5.6-sol-fast', 'gpt-6.1-terra', 'gpt-6.2-astra', 'gpt-6.2-sol'];
+const compatibleModels: AiChatModel[] = ['gpt-5.6-sol-fast', 'gpt-6.1-terra', 'gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol'];
 
 describe.each(compatibleModels)('Public compatible model %s', (model) => {
   it.each(['completions', 'responses', 'messages', 'aichat'])(

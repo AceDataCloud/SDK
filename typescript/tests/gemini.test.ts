@@ -5,6 +5,34 @@ const originalFetch = global.fetch;
 
 afterEach(() => { global.fetch = originalFetch; });
 
+test.each([
+  { duration: 3, resolution: '360p' },
+  { duration: 15, resolution: '4K', generation_type: 'reference', image_urls: ['https://example.test/frame.png'] },
+  { generation_type: 'edit', video_urls: ['https://example.test/input.mp4'] },
+  { duration: 10, generation_type: 'extend', video_urls: ['https://example.test/input.mp4'] },
+])('preserves Omni video fields and queries the original task: %j', async fields => {
+  const { TaskHandle } = await import('../src/runtime/tasks');
+  const pending = { id: 'omni-task', response: { data: [{ state: 'pending', video_url: null }] } };
+  const completed = { id: 'omni-task', response: { success: true, data: [{ state: 'succeeded', video_url: 'https://example.test/out.mp4' }] } };
+  const fetchMock = jest.fn()
+    .mockResolvedValueOnce(Response.json({ task_id: 'omni-task' }))
+    .mockResolvedValueOnce(Response.json(pending))
+    .mockResolvedValueOnce(Response.json(completed));
+  global.fetch = fetchMock;
+  const client = new AceDataCloud({ apiToken: 'fixture-token', baseURL, maxRetries: 0 });
+  const handle = await client.video.generate({ provider: 'gemini', model: 'omni-1.2-flash', prompt: 'Fixture', async: true, ...fields });
+  expect(handle).toBeInstanceOf(TaskHandle);
+  const task = handle as InstanceType<typeof TaskHandle>;
+  expect(await task.get()).toEqual(pending);
+  expect(await task.get()).toEqual(completed);
+  expect(task.urls()).toEqual(['https://example.test/out.mp4']);
+  expect(fetchMock.mock.calls.map(([url, opts]) => [url, opts.method, JSON.parse(opts.body)])).toEqual([
+    [baseURL + '/gemini/videos', 'POST', { model: 'omni-1.2-flash', prompt: 'Fixture', async: true, ...fields }],
+    [baseURL + '/gemini/tasks', 'POST', { action: 'retrieve', id: 'omni-task' }],
+    [baseURL + '/gemini/tasks', 'POST', { action: 'retrieve', id: 'omni-task' }],
+  ]);
+});
+
 test('preserves the native Gemini JSON body and reads its SSE objects', async () => {
   const { model, ...body }: GeminiGenerateContentRequest = {
     model: 'gemini-4-argon',

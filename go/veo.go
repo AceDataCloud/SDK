@@ -16,6 +16,7 @@ const (
 type VeoModel string
 
 const (
+	VeoModel31Lite            VeoModel = "veo31-lite"
 	VeoModel3                 VeoModel = "veo3"
 	VeoModel3Fast             VeoModel = "veo3-fast"
 	VeoModel31                VeoModel = "veo31"
@@ -23,13 +24,12 @@ const (
 	VeoModel31FastIngredients VeoModel = "veo31-fast-ingredients"
 )
 
-// VeoResolution is an optional output format or resolution.
+// VeoResolution is an optional generation resolution; the server defaults to 720p.
 type VeoResolution string
 
 const (
-	VeoResolution4K    VeoResolution = "4k"
+	VeoResolution720p  VeoResolution = "720p"
 	VeoResolution1080p VeoResolution = "1080p"
-	VeoResolutionGIF   VeoResolution = "gif"
 )
 
 // VeoAspectRatio is an optional output orientation.
