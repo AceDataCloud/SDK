@@ -15,10 +15,6 @@ import (
 type OpenAIImageModel = string
 
 const (
-	OpenAIImageModelDallE2                     OpenAIImageModel = "dall-e-2"
-	OpenAIImageModelDallE3                     OpenAIImageModel = "dall-e-3"
-	OpenAIImageModelGPTImage1                  OpenAIImageModel = "gpt-image-1"
-	OpenAIImageModelGPTImage15                 OpenAIImageModel = "gpt-image-1.5"
 	OpenAIImageModelGPTImage2                  OpenAIImageModel = "gpt-image-2"
 	OpenAIImageModelGPTImage25Flare            OpenAIImageModel = "gpt-image-2.5-flare"
 	OpenAIImageModelGPTImage26Flare            OpenAIImageModel = "gpt-image-2.6-flare"

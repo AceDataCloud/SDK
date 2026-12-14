@@ -13,22 +13,6 @@
     "required": true,
     "options": [
       {
-        "label": "dall-e-2",
-        "value": "dall-e-2"
-      },
-      {
-        "label": "dall-e-3",
-        "value": "dall-e-3"
-      },
-      {
-        "label": "gpt-image-1",
-        "value": "gpt-image-1"
-      },
-      {
-        "label": "gpt-image-1.5",
-        "value": "gpt-image-1.5"
-      },
-      {
         "label": "GPT Image 2",
         "value": "gpt-image-2"
       },

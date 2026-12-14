@@ -286,7 +286,8 @@ class SnapshotSyncTests(unittest.TestCase):
                             self.assertEqual(model["enum"].count(family + suffix), 1)
                     self.assertIn("gpt-image-2:reverse", model["enum"])
                     if route.endswith("edits"):
-                        self.assertEqual(model["default"], "dall-e-3")
+                        self.assertNotIn("default", model)
+                        self.assertNotIn("dall-e-3", model["enum"])
                     else:
                         self.assertIn("model", media["schema"]["required"])
 
