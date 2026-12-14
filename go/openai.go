@@ -15,14 +15,6 @@ import (
 type OpenAIImageModel = string
 
 const (
-	// Deprecated: use a currently published image model for new requests.
-	OpenAIImageModelDallE2 OpenAIImageModel = "dall-e-2"
-	// Deprecated: use a currently published image model for new requests.
-	OpenAIImageModelDallE3 OpenAIImageModel = "dall-e-3"
-	// Deprecated: use a currently published image model for new requests.
-	OpenAIImageModelGPTImage1 OpenAIImageModel = "gpt-image-1"
-	// Deprecated: use a currently published image model for new requests.
-	OpenAIImageModelGPTImage15                 OpenAIImageModel = "gpt-image-1.5"
 	OpenAIImageModelGPTImage2                  OpenAIImageModel = "gpt-image-2"
 	OpenAIImageModelGPTImage25Flare            OpenAIImageModel = "gpt-image-2.5-flare"
 	OpenAIImageModelGPTImage26Flare            OpenAIImageModel = "gpt-image-2.6-flare"

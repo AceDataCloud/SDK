@@ -52,10 +52,10 @@ class Localization:
     def translate(
         self,
         *,
-        input: dict[str, Any],
+        input: str | dict[str, Any],
         locale: LocalizationLocale,
-        extension: Literal["json", "md"],
-        model: Literal["gpt-3.5", "gpt-4"] | None = None,
+        extension: Literal["md", "json"],
+        model: Literal["gpt-4o-mini"] | None = None,
         callback_url: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
@@ -64,8 +64,7 @@ class Localization:
         body["input"] = input
         body["locale"] = locale
         body["extension"] = extension
-        if model is not None:
-            body["model"] = model
+        body["model"] = model if model is not None else "gpt-4o-mini"
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
@@ -81,10 +80,10 @@ class AsyncLocalization:
     async def translate(
         self,
         *,
-        input: dict[str, Any],
+        input: str | dict[str, Any],
         locale: LocalizationLocale,
-        extension: Literal["json", "md"],
-        model: Literal["gpt-3.5", "gpt-4"] | None = None,
+        extension: Literal["md", "json"],
+        model: Literal["gpt-4o-mini"] | None = None,
         callback_url: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
@@ -93,8 +92,7 @@ class AsyncLocalization:
         body["input"] = input
         body["locale"] = locale
         body["extension"] = extension
-        if model is not None:
-            body["model"] = model
+        body["model"] = model if model is not None else "gpt-4o-mini"
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
