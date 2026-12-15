@@ -42,5 +42,14 @@
       }
     ],
     "default": "acemusic-v1.1"
+  },
+  {
+    "name": "style_influence",
+    "label": "V1.1 style influence (1–100)",
+    "type": "integer",
+    "validate": {
+      "min": 1,
+      "max": 100
+    }
   }
 ]

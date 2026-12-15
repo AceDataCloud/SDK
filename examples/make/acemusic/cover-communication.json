@@ -9,7 +9,8 @@
     "audio_id": "{{parameters.audio_id}}",
     "lyric": "{{parameters.lyric}}",
     "style": "{{parameters.style}}",
-    "audio_influence": "{{parameters.audio_influence}}"
+    "audio_influence": "{{parameters.audio_influence}}",
+    "{{...}}": "{{omit(pick(parameters, 'style_influence'), if(ifempty(parameters.style_influence, '') === '', 'style_influence', ''))}}"
   },
   "log": {
     "sanitize": [

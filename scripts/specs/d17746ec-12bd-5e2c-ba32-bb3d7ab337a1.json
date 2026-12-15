@@ -2,7 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Retrieve a MAGI video task",
-    "version": "1.0"
+    "version": "1.0",
+    "description": "Look up a single task or an ordered batch of up to 100 by task ID or trace ID."
   },
   "servers": [
     {
@@ -33,16 +34,19 @@
                         "enum": [
                           "retrieve"
                         ],
-                        "default": "retrieve"
+                        "default": "retrieve",
+                        "description": "Use retrieve for a single task. This is the default action."
                       },
                       "id": {
                         "type": "string",
-                        "format": "uuid"
+                        "format": "uuid",
+                        "description": "Task ID from generation. Provide either id or trace_id."
                       },
                       "trace_id": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 256
+                        "maxLength": 256,
+                        "description": "Submission trace ID. Query it from the original account and application."
                       }
                     },
                     "additionalProperties": false,
@@ -70,7 +74,8 @@
                         "type": "string",
                         "enum": [
                           "retrieve_batch"
-                        ]
+                        ],
+                        "description": "Use retrieve_batch to look up multiple tasks."
                       },
                       "ids": {
                         "type": "array",
@@ -79,7 +84,8 @@
                         "items": {
                           "type": "string",
                           "format": "uuid"
-                        }
+                        },
+                        "description": "Between 1 and 100 task IDs, in the desired result order. Use either ids or trace_ids."
                       },
                       "trace_ids": {
                         "type": "array",
@@ -89,7 +95,8 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 256
-                        }
+                        },
+                        "description": "Between 1 and 100 trace IDs. Use the original account and application."
                       }
                     },
                     "oneOf": [
@@ -105,14 +112,31 @@
                       }
                     ]
                   }
-                ]
+                ],
+                "description": "Look up a single task or an ordered batch of up to 100 by task ID or trace ID."
+              },
+              "examples": {
+                "single": {
+                  "value": {
+                    "action": "retrieve",
+                    "id": "87ca118a-8e70-47d5-afc8-dd32bb22d7b0"
+                  }
+                },
+                "orderedBatch": {
+                  "value": {
+                    "action": "retrieve_batch",
+                    "ids": [
+                      "87ca118a-8e70-47d5-afc8-dd32bb22d7b0"
+                    ]
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Task record, or an empty object if this task is unavailable.",
+            "description": "Returns one record, an ordered batch, or an empty object for a missing single task.",
             "content": {
               "application/json": {
                 "schema": {
@@ -137,17 +161,21 @@
                             "properties": {
                               "id": {
                                 "type": "string",
-                                "format": "uuid"
+                                "format": "uuid",
+                                "description": "Record ID, matching the task_id returned on submission."
                               },
                               "trace_id": {
-                                "type": "string"
+                                "type": "string",
+                                "description": "Generation trace ID for lookup from the original application or for support."
                               },
                               "created_at": {
-                                "type": "number"
+                                "type": "number",
+                                "description": "Task creation time as a Unix timestamp in seconds."
                               },
                               "finished_at": {
                                 "type": "number",
-                                "nullable": true
+                                "nullable": true,
+                                "description": "Completion time as a Unix timestamp in seconds. May be null while processing."
                               },
                               "response": {
                                 "oneOf": [
@@ -157,23 +185,28 @@
                                   {
                                     "$ref": "#/components/schemas/MagiError"
                                   }
-                                ]
+                                ],
+                                "description": "Terminal task response. May be absent while processing. Check success when present."
                               }
                             },
                             "nullable": true
-                          }
+                          },
+                          "description": "Task records in input order. Missing entries are null."
                         },
                         "count": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 100
+                          "maximum": 100,
+                          "description": "Number of entries in the batch, including missing items."
                         }
-                      }
+                      },
+                      "description": "Batch result with one entry per input ID."
                     },
                     {
                       "type": "object",
                       "maxProperties": 0,
-                      "additionalProperties": false
+                      "additionalProperties": false,
+                      "description": "Empty object when the lookup found no matching task."
                     }
                   ]
                 },
@@ -207,7 +240,7 @@
             }
           },
           "400": {
-            "description": "Invalid request.",
+            "description": "Invalid request. Check the input mode, field combinations and allowed ranges.",
             "content": {
               "application/json": {
                 "schema": {
@@ -217,7 +250,7 @@
             }
           },
           "403": {
-            "description": "Access or content rejected.",
+            "description": "Request denied. Check access or the returned content moderation details.",
             "content": {
               "application/json": {
                 "schema": {
@@ -227,7 +260,7 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Rate or concurrency limit reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -237,7 +270,7 @@
             }
           },
           "500": {
-            "description": "Video service unavailable.",
+            "description": "The service encountered an error. Keep the task ID or trace ID for lookup.",
             "content": {
               "application/json": {
                 "schema": {
@@ -246,7 +279,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Look up a single task or an ordered batch of up to 100 by task ID or trace ID."
       }
     }
   },
@@ -254,7 +288,8 @@
     "securitySchemes": {
       "bearerAuth": {
         "type": "http",
-        "scheme": "bearer"
+        "scheme": "bearer",
+        "description": "Application API key, supplied as a Bearer token in the Authorization header."
       }
     },
     "schemas": {
@@ -271,19 +306,46 @@
             "type": "boolean",
             "enum": [
               true
-            ]
+            ],
+            "description": "True when generation succeeded. Read data for the finished clip."
           },
           "task_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "Original task ID to use for free status and result queries."
           },
           "trace_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Generation trace ID for lookup from the original application or for support."
           },
           "data": {
-            "$ref": "#/components/schemas/MagiVideo"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MagiVideo"
+              }
+            ],
+            "description": "Finished clip metadata, including the video URL, resolution and duration."
+          },
+          "cost": {
+            "type": "object",
+            "properties": {
+              "list_amount": {
+                "type": "number",
+                "description": "List-price charge in Credits."
+              },
+              "amount": {
+                "type": "number",
+                "description": "Charge in Credits after the applicable usage discount."
+              },
+              "currency": {
+                "type": "string",
+                "description": "Billing unit. The value credit denotes Credits."
+              }
+            },
+            "description": "Billing details when returned by the platform."
           }
-        }
+        },
+        "description": "Task identifiers and output metadata for a successful generation."
       },
       "MagiVideo": {
         "type": "object",
@@ -297,29 +359,35 @@
           "video_url": {
             "type": "string",
             "format": "uri",
-            "pattern": "^https://"
+            "pattern": "^https://",
+            "description": "Download URL for the completed MP4. Save the file while the URL is valid."
           },
           "model": {
             "type": "string",
             "enum": [
               "magi-2"
-            ]
+            ],
+            "description": "Model identifier. Use magi-2."
           },
           "resolution": {
             "type": "string",
             "enum": [
               "1080p"
-            ]
+            ],
+            "description": "Output resolution. The supported value is 1080p."
           },
           "duration": {
             "type": "integer",
             "minimum": 4,
-            "maximum": 30
+            "maximum": 30,
+            "description": "Billable duration of the finished video in seconds."
           },
           "ratio": {
-            "type": "string"
+            "type": "string",
+            "description": "Aspect ratio of the finished video."
           }
-        }
+        },
+        "description": "Finished clip metadata, including the video URL, resolution and duration."
       },
       "MagiError": {
         "type": "object",
@@ -332,14 +400,17 @@
             "type": "boolean",
             "enum": [
               false
-            ]
+            ],
+            "description": "False when the request or task failed. See error for details."
           },
           "task_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "Original task ID to use for free status and result queries."
           },
           "trace_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Generation trace ID for lookup from the original application or for support."
           },
           "error": {
             "type": "object",
@@ -349,14 +420,18 @@
             ],
             "properties": {
               "code": {
-                "type": "string"
+                "type": "string",
+                "description": "Machine-readable error code."
               },
               "message": {
-                "type": "string"
+                "type": "string",
+                "description": "Reason the request or generation failed."
               }
-            }
+            },
+            "description": "Error object with a machine-readable code and an explanatory message."
           }
-        }
+        },
+        "description": "Error object with a machine-readable code and an explanatory message."
       },
       "MagiTaskRecord": {
         "type": "object",
@@ -366,17 +441,21 @@
         "properties": {
           "id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "Record ID, matching the task_id returned on submission."
           },
           "trace_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Generation trace ID for lookup from the original application or for support."
           },
           "created_at": {
-            "type": "number"
+            "type": "number",
+            "description": "Task creation time as a Unix timestamp in seconds."
           },
           "finished_at": {
             "type": "number",
-            "nullable": true
+            "nullable": true,
+            "description": "Completion time as a Unix timestamp in seconds. May be null while processing."
           },
           "response": {
             "oneOf": [
@@ -386,9 +465,11 @@
               {
                 "$ref": "#/components/schemas/MagiError"
               }
-            ]
+            ],
+            "description": "Terminal task response. May be absent while processing. Check success when present."
           }
-        }
+        },
+        "description": "One task record with timestamps and an optional terminal response."
       }
     }
   }

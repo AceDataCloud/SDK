@@ -20,6 +20,11 @@ WanModel = Literal[
     "happywan",
     "happywan-prime",
     "wan3.0-video-prime",
+    "wan2.6-r2v-flash",
+    "wan2.7-t2v",
+    "wan2.7-i2v",
+    "wan2.7-r2v",
+    "wan2.7-videoedit",
 ]
 WanRatio = Literal[
     "adaptive",
@@ -79,6 +84,7 @@ class Wan:
         reference_task_type: WanReferenceTaskType | None = None,
         return_last_frame: bool | None = None,
         output_format: Literal["mp4", "mov"] | None = None,
+        audio_setting: Literal["auto", "origin"] | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -122,6 +128,8 @@ class Wan:
         body["return_last_frame"] = return_last_frame if return_last_frame is not None else False
         if output_format is not None:
             body["output_format"] = output_format
+        if audio_setting is not None:
+            body["audio_setting"] = audio_setting
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
@@ -162,6 +170,7 @@ class AsyncWan:
         reference_task_type: WanReferenceTaskType | None = None,
         return_last_frame: bool | None = None,
         output_format: Literal["mp4", "mov"] | None = None,
+        audio_setting: Literal["auto", "origin"] | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -205,6 +214,8 @@ class AsyncWan:
         body["return_last_frame"] = return_last_frame if return_last_frame is not None else False
         if output_format is not None:
             body["output_format"] = output_format
+        if audio_setting is not None:
+            body["audio_setting"] = audio_setting
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
