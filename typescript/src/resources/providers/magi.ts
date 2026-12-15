@@ -17,18 +17,31 @@ function taskId(result: Record<string, unknown>): string {
 }
 
 export interface MagiGenerateOptions {
+  /** Model identifier. Use magi-2. */
   model?: "magi-2";
+  /** Describe the subject, action, camera movement and sound in up to 15,000 characters. Required for text-only generation. */
   prompt?: string;
+  /** Public HTTPS image URL for the opening frame. Choose frames or reference media for a request. */
   firstFrameUrl?: string;
+  /** Public HTTPS image URL for the closing frame. Requires first_frame_url. */
   lastFrameUrl?: string;
+  /** Public HTTPS URLs for up to 10 reference images. Describe how to use them in the prompt. */
   imageUrls?: string[];
+  /** Public HTTPS URLs for up to 5 reference videos. May be combined with reference images and audio. */
   videoUrls?: string[];
+  /** Public HTTPS URLs for up to 5 reference audio clips. */
   audioUrls?: string[];
+  /** Requested clip length in whole seconds, from 4 to 30. Defaults to 5. */
   duration?: number;
+  /** Output aspect ratio. Defaults to 16:9. Use adaptive to let the model choose. */
   ratio?: "21:9" | "16:9" | "4:3" | "1:1" | "3:4" | "9:16" | "adaptive";
+  /** Output resolution. The supported value is 1080p. */
   resolution?: "1080p";
+  /** Generate an audio track. Defaults to true. Use false for silent video. */
   generateAudio?: boolean;
+  /** Optional switch for prompt enhancement. */
   enhancePrompt?: boolean;
+  /** Optional random seed, from -1 to 4294967295. */
   seed?: number;
   /** Submit asynchronously and poll. Defaults to true. */
   async?: boolean;
@@ -42,10 +55,15 @@ export interface MagiGenerateOptions {
 }
 
 export interface MagiTasksOptions {
+  /** Use retrieve for a single task. This is the default action. */
   action?: "retrieve" | "retrieve_batch";
+  /** Task ID from generation. Provide either id or trace_id. */
   id?: string;
+  /** Submission trace ID. Query it from the original account and application. */
   traceId?: string;
+  /** Between 1 and 100 task IDs, in the desired result order. Use either ids or trace_ids. */
   ids?: string[];
+  /** Between 1 and 100 trace IDs. Use the original account and application. */
   traceIds?: string[];
   /** Any parameter added upstream before the SDK is regenerated. */
   [key: string]: unknown;

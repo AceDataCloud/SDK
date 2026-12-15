@@ -4,14 +4,16 @@ Open `makecomapp.json` with the Make Apps SDK extension. Bind your own Make test
 
 Sign in to [Applications](https://platform.acedata.cloud/console/applications) and open **General Application**. Click the copy button to the right of **API KEY**.
 
-![API key in the General Application card](https://cdn.acedata.cloud/dvc3cg.jpg)
+![Copy the General Application API key using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
 Paste the raw key into **AceDataCloud API token** in the Make connection. The key needs ACE Music access. The connection check reads one page of your task history.
 
-The native modules support songs from an idea or custom lyrics, MP3 reference import, covering one owned track, blending two distinct compatible tracks, lyric writing, original-task retrieval, bulk lookup and paginated history. For a song, pick the model, enter a prompt, and submit once. Save `task_id` and map it to **Retrieve task (ACE Music)**. A successful upload delivers one reference track. A full song group can deliver two tracks. Completed tracks in a partially failed group remain available. Lyrics can return text immediately or a pending task ID.
+To make a song, choose `acemusic-v1.1`, enter a prompt, and submit once. Save the returned `task_id` and map it to **Retrieve task (ACE Music)**. While the task is pending, check the same ID again; when it succeeds, use the returned `audio_urls` to listen or download. A full song group delivers two candidates. Completed tracks in a partially failed group remain available. If submission is uncertain, check task history before retrying.
 
-Audio creation, reference imports and writing lyrics are separately priced. An uncertain submission should be reconciled in task history before retry. Task lookup is read-only. [API contract](https://github.com/AceDataCloud/ACEMusicAPI) · [中文使用说明](README.zh-CN.md)
+For a mashup, enter two or three distinct, compatible track IDs you own, not task IDs. The optional **Style influence** field accepts whole numbers from 1 to 100 on v1.1 custom generation, cover, and mashup. Leave it blank for the server default of 80. It is separate from **Audio influence** on cover and mashup.
 
-For enabled asset types, use **Import a reference asset** and poll the original task ID. The completed task supplies `asset_id` and `asset_type` for **Generate from a reference asset**. **Get a reference asset** and **List reference assets** are free reads. Import and generation are separately priced.
+For an image-guided song, use **Import a reference asset** and poll the original task ID. Map the completed task's `asset_id` and `asset_type` to **Generate from a reference asset**. You can reuse an available image ID. If it expires, reimport the original image and use the new ID. **Get a reference asset** and **List reference assets** are free reads. Import, song generation and lyric writing are separately priced.
+
+[Song generation guide](https://platform.acedata.cloud/documents/acemusic-audios-integration?lang=en) · [Reference asset guide](https://platform.acedata.cloud/documents/acemusic-assets-integration?lang=en) · [Current pricing](https://platform.acedata.cloud/services/acemusic?tab=pricing) · [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) · [中文使用说明](README.zh-CN.md)
 
 Use **Make an API call** with `GET` and `/v1/models` to verify the API connection for free when the application key permits that endpoint. See the [submission packet](PUBLICATION.md) for private scenario and publication requirements.

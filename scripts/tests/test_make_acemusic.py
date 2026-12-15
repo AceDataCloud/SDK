@@ -3,6 +3,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
+from make_iml_fixture import evaluate_request_body
 from test_make_suno_contract import EVALUATOR
 
 APP = Path(__file__).resolve().parents[2] / "examples/make/acemusic"
@@ -46,10 +47,33 @@ class AceMusicMakeTests(unittest.TestCase):
         custom = read("custom-communication.json")["body"]
         self.assertTrue(custom["custom"])
         self.assertEqual(custom["lyric"], "{{parameters.lyric}}")
-        self.assertEqual(
-            read("mashup-communication.json")["body"]["mashup_audio_ids"],
-            ["{{parameters.first_audio_id}}", "{{parameters.second_audio_id}}"],
+
+    def test_mashup_preserves_two_tracks_and_accepts_a_third(self):
+        request = read("mashup-communication.json")
+        parameters = {"first_audio_id": "first", "second_audio_id": "second"}
+        two = evaluate_request_body(request, parameters)
+        self.assertEqual(two["mashup_audio_ids"], ["first", "second"])
+        self.assertNotIn("style_influence", two)
+        three = evaluate_request_body(
+            request, {**parameters, "third_audio_id": "third", "style_influence": 47}
         )
+        self.assertEqual(three["mashup_audio_ids"], ["first", "second", "third"])
+        self.assertEqual(three["style_influence"], 47)
+
+    def test_style_influence_is_optional_and_only_sent_for_v11(self):
+        cover = read("cover-communication.json")
+        custom = read("custom-communication.json")
+        self.assertNotIn("style_influence", evaluate_request_body(cover, {}))
+        self.assertEqual(
+            evaluate_request_body(cover, {"style_influence": 47})["style_influence"], 47
+        )
+        for model in ("acemusic-v1.1", "acemusic-v1"):
+            with self.subTest(model=model):
+                parameters = {"model": model, "style_influence": 47}
+                body = evaluate_request_body(custom, parameters)
+                self.assertEqual(
+                    body.get("style_influence"), 47 if model.endswith(".1") else None
+                )
 
     def test_asset_import_result_has_no_audio_entries(self):
         response = {

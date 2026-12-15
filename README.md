@@ -83,15 +83,82 @@ with the required service access; see the
 
 ## MAGI-2 video
 
-Use the MAGI provider with an Ace Data Cloud application token. Generation returns a task handle. Save its ID before waiting. A four-second clip costs 3.52 Credits at list price. Task lookups are free.
+MAGI-2 turns text, frames, or reference media into a 4–30 second 1080p MP4, with optional audio.
 
-| Language | Submit a four-second clip | Resume an existing task |
-| --- | --- | --- |
-| Python | `client.magi.generate(prompt="A paper boat", duration=4, generate_audio=False)` | `client.magi.tasks(id=task_id)` |
-| TypeScript | `await client.magi.generate({prompt: "A paper boat", duration: 4, generateAudio: false})` | `await client.magi.tasks({id: taskId})` |
-| Go | `client.Magi().Generate(ctx, acedatacloud.MagiGenerateRequest{Prompt: "A paper boat", Duration: 4, GenerateAudio: &audio})` with `audio := false` | `client.Magi().Tasks(ctx, acedatacloud.MagiTasksRequest{ID: taskID})` |
+### MAGI Quickstart
 
-Read `response.data.video_url` once `response.success` is true. To look up multiple tasks, use `action="retrieve_batch"` and supply 1–100 IDs. [Input modes and response examples](https://platform.acedata.cloud/documents/magi-videos-integration?lang=en)
+[Copy your General Application API key](#get-your-ace-data-cloud-api-key) and export it as `ACEDATACLOUD_API_TOKEN`. A four-second clip costs 3.52 Credits at list price; task lookup is free. Submit once (requires `curl` and `jq`):
+
+```bash
+receipt=$(curl --fail-with-body --silent --show-error https://api.acedata.cloud/magi/videos \
+  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+  --json '{"model":"magi-2","prompt":"A blue paper boat bobs on gentle ripples in a sunlit pond. Static camera. Soft water sounds.","duration":4,"ratio":"16:9","resolution":"1080p","generate_audio":true,"async":true}')
+```
+
+```json
+{
+  "task_id": "87ca118a-8e70-47d5-afc8-dd32bb22d7b0",
+  "trace_id": "fac42a3a-492c-493e-a36b-5b5fe59d0544"
+}
+```
+
+Use the returned task ID, not the sample ID. Rerun only the query below while `response` is absent. If the record is empty, check the ID and key rather than polling indefinitely.
+
+```bash
+TASK_ID=$(jq -er .task_id <<< "$receipt")
+record=$(curl --fail-with-body --silent --show-error https://api.acedata.cloud/magi/tasks \
+  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+  --json "$(jq -nc --arg id "$TASK_ID" '{action:"retrieve",id:$id}')")
+jq . <<< "$record"
+```
+
+Pending response (a separate recorded task illustrating the pending shape):
+
+```json
+{
+  "id": "36307c58-8099-4827-a8ef-9851f7c63841",
+  "trace_id": "dd0206d3-55d5-4378-a870-b77d2056c502",
+  "created_at": 1797345723.8819134
+}
+```
+
+Completed response for the original paper boat submission (timestamps omitted as in the API example):
+
+```json
+{
+  "id": "87ca118a-8e70-47d5-afc8-dd32bb22d7b0",
+  "trace_id": "fac42a3a-492c-493e-a36b-5b5fe59d0544",
+  "response": {
+    "success": true,
+    "task_id": "87ca118a-8e70-47d5-afc8-dd32bb22d7b0",
+    "trace_id": "fac42a3a-492c-493e-a36b-5b5fe59d0544",
+    "data": {
+      "model": "magi-2",
+      "duration": 4,
+      "resolution": "1080p",
+      "ratio": "16:9",
+      "video_url": "https://cdn.acedata.cloud/uploads/magi-2-8511623e626a.mp4"
+    },
+    "cost": {"list_amount": 3.52, "amount": 3.168, "currency": "credit"}
+  }
+}
+```
+
+When `response.success` is `true`, download `response.data.video_url` before your link expires. On failure, read `response.error` instead.
+
+### MAGI SDK and task options
+
+Submit with `client.magi.generate(...)` in Python or TypeScript, or `client.Magi().Generate(...)` in Go. Save the handle ID before waiting. To resume later, use `magi.tasks(...)` / `Magi().Tasks(...)` with the original ID. Batch queries use `action="retrieve_batch"` and accept 1–100 IDs in input order. Trace-ID queries require the original account and application.
+
+[MAGI generation guide](https://platform.acedata.cloud/documents/magi-videos-integration?lang=en) · [Task guide](https://platform.acedata.cloud/documents/magi-tasks-integration?lang=en) · [Current pricing](https://platform.acedata.cloud/services/magi?tab=pricing) · [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en)
+
+## Wan video models
+
+The Wan provider accepts `wan2.7-t2v` with a `prompt`, `wan2.7-i2v` with a `first_frame` or `first_clip` in `media`, `wan2.7-r2v` and `wan2.6-r2v-flash` with `prompt` and reference media, and `wan2.7-videoedit` with a `video` in `media`. Existing Wan and HappyWan model IDs are unchanged. Each media item uses `type` and `url`; Wan 2.7 reference images or videos can also carry `reference_voice`.
+
+For video editing, use `audio_setting="origin"` in Python, `audioSetting: 'origin'` in TypeScript, or `AudioSetting: "origin"` in Go to keep the source audio. Omit duration to keep the source length, or send `0` explicitly (in Go, `Extra: map[string]any{"duration": 0}`). Save the task handle and poll the original ID; the newer models return the finished MP4 in `response.data.video_url`.
+
+[Wan video guide](https://platform.acedata.cloud/documents/wan-videos?lang=en) · [Current pricing](https://platform.acedata.cloud/services/wan?tab=pricing)
 
 ## Seedance audio and cost estimates
 
@@ -269,7 +336,7 @@ section, commit candidate, and render return task handles. Poll the returned
 task ID through the handle to get the final result from `/suno/tasks`.
 The server queues these six project operations even when `async` is false.
 
-[Suno service and API definitions](https://platform.acedata.cloud/api/v1/services/suno/?lang=en)
+For song generation, select `chirp-v6.1` or `chirp-v6.1-wild` explicitly; the API default remains `chirp-v6`. See the [song generation guide](https://platform.acedata.cloud/documents/suno-audios-integration?lang=en) and [current pricing](https://platform.acedata.cloud/services/suno?tab=pricing).
 
 ## Framework examples
 
@@ -508,6 +575,10 @@ For song generation and reference asset uploads, supply `idempotency_key` in Pyt
 `idempotencyKey` in TypeScript, or `IdempotencyKey` in Go. Reuse the same key and
 request body to recover the original task after a lost response.
 Package publication and API deployment are release prerequisites.
+
+For `acemusic-v1.1` custom generation, cover, or mashup, set `style_influence` (Python), `styleInfluence` (TypeScript), or `StyleInfluence` (Go) to a whole number from 1 to 100; omission uses the server default of 80. A mashup takes two or three distinct, compatible tracks you own, identified by their track IDs, not task IDs. `audio_influence` remains a separate control for cover and mashup.
+
+For an image-guided song, import the image, poll the asset task, and pass the returned asset ID and `image` type to v1.1 idea generation. Reuse an available image ID across songs. If it expires, reimport the original image and use the new ID. [Song generation guide](https://platform.acedata.cloud/documents/acemusic-audios-integration?lang=en) · [Reference asset guide](https://platform.acedata.cloud/documents/acemusic-assets-integration?lang=en) · [Current pricing](https://platform.acedata.cloud/services/acemusic?tab=pricing)
 
 The ACE Music provider also has a typed `tasks`/`Tasks` method for retrieve,
 retrieve_batch and list. History accepts type (`audios`/`lyrics`), creation-time

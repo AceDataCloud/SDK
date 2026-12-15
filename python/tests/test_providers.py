@@ -90,6 +90,24 @@ async def test_async_generation_returns_an_async_handle():
     assert isinstance(await client.flux.generate(action="generate", prompt="a cat", size="1024x1024"), AsyncTaskHandle)
 
 
+def test_wan_video_edit_serializes_zero_duration_and_source_audio(client):
+    transport = Mock()
+    transport.request.return_value = {"task_id": "wan-job"}
+    client.wan._transport = transport
+    media = [{"type": "video", "url": "https://example.test/clip.mp4"}]
+
+    job = client.wan.generate(model="wan2.7-videoedit", media=media, duration=0, audio_setting="origin")
+
+    assert job.id == "wan-job"
+    assert transport.request.call_args.args == ("POST", "/wan/videos")
+    body = transport.request.call_args.kwargs["json"]
+    assert body["model"] == "wan2.7-videoedit"
+    assert body["duration"] == 0
+    assert body["audio_setting"] == "origin"
+    assert body["media"] == media
+    assert body["async"] is True
+
+
 @pytest.mark.parametrize("model", ["nano-banana-2.1", "nano-banana-3"])
 @pytest.mark.parametrize("action", ["generate", "edit"])
 @pytest.mark.parametrize("resolution", ["1K", "2K", "4K"])

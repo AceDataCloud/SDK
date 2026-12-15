@@ -6,10 +6,8 @@
     "action": "mashup",
     "model": "acemusic-v1.1",
     "async": true,
-    "mashup_audio_ids": [
-      "{{parameters.first_audio_id}}",
-      "{{parameters.second_audio_id}}"
-    ],
+    "mashup_audio_ids": "{{if(ifempty(parameters.third_audio_id, '') === '', add(emptyarray, parameters.first_audio_id, parameters.second_audio_id), add(emptyarray, parameters.first_audio_id, parameters.second_audio_id, parameters.third_audio_id))}}",
+    "{{...}}": "{{omit(pick(parameters, 'style_influence'), if(ifempty(parameters.style_influence, '') === '', 'style_influence', ''))}}",
     "lyric": "{{parameters.lyric}}",
     "style": "{{parameters.style}}",
     "audio_influence": "{{parameters.audio_influence}}"

@@ -2,7 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "Generate a MAGI video",
-    "version": "1.0"
+    "version": "1.0",
+    "description": "Submit one generation using text, frames, or mixed references. A closing frame requires an opening frame."
   },
   "servers": [
     {
@@ -31,22 +32,26 @@
                     "enum": [
                       "magi-2"
                     ],
-                    "default": "magi-2"
+                    "default": "magi-2",
+                    "description": "Model identifier. Use magi-2."
                   },
                   "prompt": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 15000
+                    "maxLength": 15000,
+                    "description": "Describe the subject, action, camera movement and sound in up to 15,000 characters. Required for text-only generation."
                   },
                   "first_frame_url": {
                     "type": "string",
                     "format": "uri",
-                    "pattern": "^https://"
+                    "pattern": "^https://",
+                    "description": "Public HTTPS image URL for the opening frame. Choose frames or reference media for a request."
                   },
                   "last_frame_url": {
                     "type": "string",
                     "format": "uri",
-                    "pattern": "^https://"
+                    "pattern": "^https://",
+                    "description": "Public HTTPS image URL for the closing frame. Requires first_frame_url."
                   },
                   "image_urls": {
                     "type": "array",
@@ -55,7 +60,8 @@
                       "format": "uri",
                       "pattern": "^https://"
                     },
-                    "maxItems": 10
+                    "maxItems": 10,
+                    "description": "Public HTTPS URLs for up to 10 reference images. Describe how to use them in the prompt."
                   },
                   "video_urls": {
                     "type": "array",
@@ -64,7 +70,8 @@
                       "format": "uri",
                       "pattern": "^https://"
                     },
-                    "maxItems": 5
+                    "maxItems": 5,
+                    "description": "Public HTTPS URLs for up to 5 reference videos. May be combined with reference images and audio."
                   },
                   "audio_urls": {
                     "type": "array",
@@ -73,13 +80,15 @@
                       "format": "uri",
                       "pattern": "^https://"
                     },
-                    "maxItems": 5
+                    "maxItems": 5,
+                    "description": "Public HTTPS URLs for up to 5 reference audio clips."
                   },
                   "duration": {
                     "type": "integer",
                     "minimum": 4,
                     "maximum": 30,
-                    "default": 5
+                    "default": 5,
+                    "description": "Requested clip length in whole seconds, from 4 to 30. Defaults to 5."
                   },
                   "ratio": {
                     "type": "string",
@@ -92,42 +101,49 @@
                       "9:16",
                       "adaptive"
                     ],
-                    "default": "16:9"
+                    "default": "16:9",
+                    "description": "Output aspect ratio. Defaults to 16:9. Use adaptive to let the model choose."
                   },
                   "resolution": {
                     "type": "string",
                     "enum": [
                       "1080p"
                     ],
-                    "default": "1080p"
+                    "default": "1080p",
+                    "description": "Output resolution. The supported value is 1080p."
                   },
                   "generate_audio": {
                     "type": "boolean",
                     "default": true,
+                    "description": "Generate an audio track. Defaults to true. Use false for silent video.",
                     "x-go-optional-pointer": true
                   },
                   "enhance_prompt": {
                     "type": "boolean",
+                    "description": "Optional switch for prompt enhancement.",
                     "x-go-optional-pointer": true
                   },
                   "seed": {
                     "type": "integer",
                     "minimum": -1,
                     "maximum": 4294967295,
+                    "description": "Optional random seed, from -1 to 4294967295.",
                     "x-go-optional-pointer": true
                   },
                   "async": {
                     "type": "boolean",
-                    "default": false
+                    "default": false,
+                    "description": "Set true to return a task ID for polling. Defaults to false to wait for the result."
                   },
                   "callback_url": {
                     "type": "string",
                     "format": "uri",
-                    "pattern": "^https://"
+                    "pattern": "^https://",
+                    "description": "HTTPS webhook to receive the final task result as JSON."
                   }
                 },
                 "additionalProperties": false,
-                "description": "Supply a text prompt, one or more reference URLs, or a first frame. A last frame requires a first frame. First/last frame and reference media are mutually exclusive.",
+                "description": "Submit one generation using text, frames, or mixed references. A closing frame requires an opening frame.",
                 "anyOf": [
                   {
                     "required": [
@@ -274,8 +290,11 @@
               },
               "example": {
                 "model": "magi-2",
-                "prompt": "A blue paper boat floats across a sunlit pond.",
+                "prompt": "A blue paper boat bobs on gentle ripples in a sunlit pond. Static camera. Soft water sounds.",
                 "duration": 4,
+                "ratio": "16:9",
+                "resolution": "1080p",
+                "generate_audio": true,
                 "async": true
               }
             }
@@ -283,7 +302,7 @@
         },
         "responses": {
           "200": {
-            "description": "Generation result or asynchronous acknowledgement.",
+            "description": "Returns the completed clip for synchronous requests or a task ID on asynchronous submission.",
             "content": {
               "application/json": {
                 "schema": {
@@ -296,14 +315,20 @@
                       "properties": {
                         "task_id": {
                           "type": "string",
-                          "format": "uuid"
+                          "format": "uuid",
+                          "description": "Original task ID to use for free status and result queries."
+                        },
+                        "trace_id": {
+                          "type": "string",
+                          "description": "Generation trace ID for lookup from the original application or for support."
                         }
                       },
                       "not": {
                         "required": [
                           "success"
                         ]
-                      }
+                      },
+                      "description": "Submission accepted. Save task_id and poll the original task."
                     },
                     {
                       "$ref": "#/components/schemas/MagiCompleted"
@@ -343,7 +368,7 @@
             }
           },
           "400": {
-            "description": "Invalid request.",
+            "description": "Invalid request. Check the input mode, field combinations and allowed ranges.",
             "content": {
               "application/json": {
                 "schema": {
@@ -353,7 +378,7 @@
             }
           },
           "403": {
-            "description": "Access or content rejected.",
+            "description": "Request denied. Check access or the returned content moderation details.",
             "content": {
               "application/json": {
                 "schema": {
@@ -363,7 +388,7 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Rate or concurrency limit reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -373,7 +398,7 @@
             }
           },
           "500": {
-            "description": "Video service unavailable.",
+            "description": "The service encountered an error. Keep the task ID or trace ID for lookup.",
             "content": {
               "application/json": {
                 "schema": {
@@ -382,7 +407,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Submit one generation using text, frames, or mixed references. A closing frame requires an opening frame."
       }
     }
   },
@@ -390,7 +416,8 @@
     "securitySchemes": {
       "bearerAuth": {
         "type": "http",
-        "scheme": "bearer"
+        "scheme": "bearer",
+        "description": "Application API key, supplied as a Bearer token in the Authorization header."
       }
     },
     "schemas": {
@@ -407,19 +434,46 @@
             "type": "boolean",
             "enum": [
               true
-            ]
+            ],
+            "description": "True when generation succeeded. Read data for the finished clip."
           },
           "task_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "Original task ID to use for free status and result queries."
           },
           "trace_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Generation trace ID for lookup from the original application or for support."
           },
           "data": {
-            "$ref": "#/components/schemas/MagiVideo"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MagiVideo"
+              }
+            ],
+            "description": "Finished clip metadata, including the video URL, resolution and duration."
+          },
+          "cost": {
+            "type": "object",
+            "properties": {
+              "list_amount": {
+                "type": "number",
+                "description": "List-price charge in Credits."
+              },
+              "amount": {
+                "type": "number",
+                "description": "Charge in Credits after the applicable usage discount."
+              },
+              "currency": {
+                "type": "string",
+                "description": "Billing unit. The value credit denotes Credits."
+              }
+            },
+            "description": "Billing details when returned by the platform."
           }
-        }
+        },
+        "description": "Task identifiers and output metadata for a successful generation."
       },
       "MagiVideo": {
         "type": "object",
@@ -433,29 +487,35 @@
           "video_url": {
             "type": "string",
             "format": "uri",
-            "pattern": "^https://"
+            "pattern": "^https://",
+            "description": "Download URL for the completed MP4. Save the file while the URL is valid."
           },
           "model": {
             "type": "string",
             "enum": [
               "magi-2"
-            ]
+            ],
+            "description": "Model identifier. Use magi-2."
           },
           "resolution": {
             "type": "string",
             "enum": [
               "1080p"
-            ]
+            ],
+            "description": "Output resolution. The supported value is 1080p."
           },
           "duration": {
             "type": "integer",
             "minimum": 4,
-            "maximum": 30
+            "maximum": 30,
+            "description": "Billable duration of the finished video in seconds."
           },
           "ratio": {
-            "type": "string"
+            "type": "string",
+            "description": "Aspect ratio of the finished video."
           }
-        }
+        },
+        "description": "Finished clip metadata, including the video URL, resolution and duration."
       },
       "MagiError": {
         "type": "object",
@@ -468,14 +528,17 @@
             "type": "boolean",
             "enum": [
               false
-            ]
+            ],
+            "description": "False when the request or task failed. See error for details."
           },
           "task_id": {
             "type": "string",
-            "format": "uuid"
+            "format": "uuid",
+            "description": "Original task ID to use for free status and result queries."
           },
           "trace_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Generation trace ID for lookup from the original application or for support."
           },
           "error": {
             "type": "object",
@@ -485,14 +548,18 @@
             ],
             "properties": {
               "code": {
-                "type": "string"
+                "type": "string",
+                "description": "Machine-readable error code."
               },
               "message": {
-                "type": "string"
+                "type": "string",
+                "description": "Reason the request or generation failed."
               }
-            }
+            },
+            "description": "Error object with a machine-readable code and an explanatory message."
           }
-        }
+        },
+        "description": "Error object with a machine-readable code and an explanatory message."
       }
     }
   }

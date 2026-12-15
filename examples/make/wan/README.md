@@ -9,6 +9,8 @@ This standalone Make Apps Editor app generates a Wan 2.6 video from text or a fi
 3. Use **Generate a Wan video from text** with a description and duration. It sends `wan2.6-t2v`. Use **Generate a Wan video from an image** with an HTTPS first frame and select `wan2.6-i2v` or `wan2.6-i2v-flash`. Both modules make one async request to `POST /wan/videos`.
 4. Map `task_id` to **Get a Wan task**. While pending, check the same ID again after a delay. Once the returned video is completed, map **Completed video URL** to the next module. Check task and usage history before resubmitting after an ambiguous error.
 
-Video generation uses [current Ace Data Cloud pricing](https://platform.acedata.cloud/models?utm_source=make&utm_medium=integration&utm_campaign=evergreen). Make operation costs are separate. Make installation and directory listing are pending.
+Video generation uses [current Ace Data Cloud pricing](https://platform.acedata.cloud/services/wan?tab=pricing&utm_source=make&utm_medium=integration&utm_campaign=evergreen). Make operation costs are separate. Make installation and directory listing are pending.
 
-[Wan API reference](https://docs.acedata.cloud/openapi/wan.json) · [Publication packet](PUBLICATION.md)
+The native modules above remain on Wan 2.6. To use Wan 2.7 or `wan2.6-r2v-flash`, use **Make an API call** to submit to `POST /wan/videos` and query `POST /wan/tasks` with the same ID. On success, read `response.data.video_url` from the task record for these models.
+
+[Wan video guide](https://platform.acedata.cloud/documents/wan-videos?lang=en) · [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) · [Publication packet](PUBLICATION.md)

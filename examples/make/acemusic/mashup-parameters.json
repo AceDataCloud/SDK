@@ -18,6 +18,14 @@
     }
   },
   {
+    "name": "third_audio_id",
+    "label": "Third owned track ID (optional)",
+    "type": "text",
+    "validate": {
+      "max": 20000
+    }
+  },
+  {
     "name": "lyric",
     "label": "Lyrics",
     "type": "text",
@@ -41,6 +49,15 @@
     "type": "number",
     "required": true,
     "default": 60,
+    "validate": {
+      "min": 1,
+      "max": 100
+    }
+  },
+  {
+    "name": "style_influence",
+    "label": "Style influence (1–100)",
+    "type": "integer",
     "validate": {
       "min": 1,
       "max": 100

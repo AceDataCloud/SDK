@@ -9,7 +9,8 @@
     "lyric": "{{parameters.lyric}}",
     "style": "{{parameters.style}}",
     "title": "{{parameters.title}}",
-    "model": "{{parameters.model}}"
+    "model": "{{parameters.model}}",
+    "{{...}}": "{{omit(pick(parameters, 'style_influence'), if(parameters.model !== 'acemusic-v1.1' || ifempty(parameters.style_influence, '') === '', 'style_influence', ''))}}"
   },
   "log": {
     "sanitize": [

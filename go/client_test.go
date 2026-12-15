@@ -14,6 +14,20 @@ import (
 	"time"
 )
 
+func TestWanVideoEditRequest(t *testing.T) {
+	media := []map[string]any{{"type": "video", "url": "https://example.test/clip.mp4"}}
+	req := WanGenerateRequest{Model: "wan2.7-videoedit", Media: media, AudioSetting: "origin"}
+	if _, present := req.toBody()["duration"]; present {
+		t.Fatal("omitted duration must leave the source length to the server")
+	}
+	req.Extra = map[string]any{"duration": 0}
+	body := req.toBody()
+	if body["model"] != req.Model || !reflect.DeepEqual(body["media"], media) ||
+		body["audio_setting"] != "origin" || body["duration"] != 0 || body["async"] != true {
+		t.Fatalf("incorrect edit payload: %#v", body)
+	}
+}
+
 func TestMinimaxPromptResultRequiresCompletedTextTask(t *testing.T) {
 	for _, tc := range []struct{ kind, status, prompt string }{
 		{"regeneration", "succeeded", "An echoed input prompt"},

@@ -3,10 +3,24 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, resolve } from 'path';
 import * as sdk from '../src';
+import { Wan } from '../src/resources/providers/wan';
 
 it('does not expose the private Digital Human service', () => {
   expect(new sdk.AceDataCloud({ apiToken: 'offline' })).not.toHaveProperty('digitalhuman');
   expect(sdk).not.toHaveProperty('Digitalhuman');
+});
+
+it('sends Wan edit controls and nested media keys on the wire', async () => {
+  const request = jest.fn().mockResolvedValue({ task_id: 'wan-job' });
+  const wan = new Wan({ request } as unknown as ConstructorParameters<typeof Wan>[0]);
+  const media = [{ type: 'video', url: 'https://example.test/source.mp4' }];
+  const task = await wan.generate({ model: 'wan2.7-videoedit', audioSetting: 'origin', duration: 0, media });
+
+  expect(task.id).toBe('wan-job');
+  expect(request).toHaveBeenCalledWith('POST', '/wan/videos', {
+    json: expect.objectContaining({ model: 'wan2.7-videoedit', audio_setting: 'origin', duration: 0, media }),
+  });
+  expect(request.mock.calls[0][2].json).not.toHaveProperty('audioSetting');
 });
 
 it('exposes typed media provider requests through both package exports', () => {
@@ -82,6 +96,10 @@ it('exposes typed media provider requests through both package exports', () => {
       void client.seedance.generate({ model: 'doubao-seedance-2-5-260628', content: [{ type: 'text', text: 'fixture' }] });
       void client.seedream.generate({ model: 'doubao-seedream-5-0-pro-260628', prompt: 'fixture' });
       void client.wan.generate({ model: 'wan2.6-t2v', prompt: 'fixture' });
+      void client.wan.generate({
+        model: 'wan2.7-videoedit', audioSetting: 'origin', duration: 0,
+        media: [{ type: 'video', url: 'https://example.test/source.mp4' }],
+      });
       // @ts-expect-error Digital Human is private, not an attached provider.
       void client.digitalhuman;
       // Every attached media provider must appear in both packed client declarations.
