@@ -129,7 +129,8 @@ def sync_make_choices(
         fields = json.loads(parameters.read_text(encoding="utf-8"))
         updated = False
         for field in fields:
-            values = schema.get("properties", {}).get(field.get("name"), {}).get("enum")
+            prop = schema.get("properties", {}).get(field.get("name"), {})
+            values = prop.get("enum")
             if field.get("type") != "select" or not isinstance(values, list):
                 continue
             labels = {
@@ -138,6 +139,7 @@ def sync_make_choices(
             options = [
                 {"label": labels.get(value, str(value)), "value": value}
                 for value in values
+                if value not in prop.get("x-deprecated-enum", [])
             ]
             if field.get("options") != options:
                 field["options"] = options
