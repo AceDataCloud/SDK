@@ -20,7 +20,7 @@ export interface SunoGenerateOptions {
   /** Lyrics for custom generation, up to 5000 characters. For replace_section, pass the new lyrics for the selected interval only. Matching lyrics in prompt are recommended. */
   lyric?: string;
   /** Select a V6 song model for new integrations. The API defaults to chirp-v6. Existing IDs keep their original price. Remaster can omit the model. */
-  model?: "chirp-v6" | "chirp-v6-wild" | "chirp-v6-mini" | "chirp-v5-5" | "chirp-v5" | "chirp-v4-5-plus" | "chirp-v4-5" | "chirp-v4" | "chirp-v3-5" | "chirp-v3-0";
+  model?: "chirp-v6" | "chirp-v6-wild" | "chirp-v6-mini" | "chirp-v6.1" | "chirp-v6.1-wild" | "chirp-v5-5" | "chirp-v5" | "chirp-v4-5-plus" | "chirp-v4-5" | "chirp-v4" | "chirp-v3-5" | "chirp-v3-0";
   /** Music style description, up to 1000 characters. Also accepted for add_stem. */
   style?: string;
   /** Custom song title, up to 100 characters. Optional for add_stem; required for adjust_speed. */
@@ -396,7 +396,7 @@ export interface SunoGenerateProjectTrackOptions {
   /** Suno Projects Param Source Audio Id */
   sourceAudioId: string;
   /** Suno Projects Param Model */
-  model: "chirp-v6" | "chirp-v6-wild" | "chirp-v6-mini" | "chirp-v5-5" | "chirp-v5" | "chirp-v4-5-plus" | "chirp-v4-5" | "chirp-v4" | "chirp-v3-5" | "chirp-v3-0";
+  model: "chirp-v6" | "chirp-v6-wild" | "chirp-v6-mini" | "chirp-v6.1" | "chirp-v6.1-wild" | "chirp-v5-5" | "chirp-v5" | "chirp-v4-5-plus" | "chirp-v4-5" | "chirp-v4" | "chirp-v3-5" | "chirp-v3-0";
   /** Suno Projects Param Start Seconds */
   startSeconds: number;
   /** Suno Projects Param End Seconds */
@@ -438,7 +438,7 @@ export interface SunoReplaceProjectSectionOptions {
   /** Suno Projects Param Source Audio Id */
   sourceAudioId: string;
   /** Suno Projects Param Model */
-  model: "chirp-v6" | "chirp-v6-wild" | "chirp-v6-mini" | "chirp-v5-5" | "chirp-v5" | "chirp-v4-5-plus" | "chirp-v4-5" | "chirp-v4" | "chirp-v3-5" | "chirp-v3-0";
+  model: "chirp-v6" | "chirp-v6-wild" | "chirp-v6-mini" | "chirp-v6.1" | "chirp-v6.1-wild" | "chirp-v5-5" | "chirp-v5" | "chirp-v4-5-plus" | "chirp-v4-5" | "chirp-v4" | "chirp-v3-5" | "chirp-v3-0";
   /** Suno Projects Param Start Seconds */
   startSeconds: number;
   /** Suno Projects Param End Seconds */

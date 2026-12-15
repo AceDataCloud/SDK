@@ -44,8 +44,8 @@ def test_suno_model_default_is_left_to_the_server():
     model = next(param for param in service.endpoints[0].params if param.name == "model")
     assert model.schema["default"] == "chirp-v6"
     assert model.default() is None
-    assert model.enum[:3] == ["chirp-v6", "chirp-v6-wild", "chirp-v6-mini"]
-    assert model.enum[3:] == model.schema["x-deprecated-enum"]
+    assert model.enum[:5] == ["chirp-v6", "chirp-v6-wild", "chirp-v6-mini", "chirp-v6.1", "chirp-v6.1-wild"]
+    assert model.enum[5:] == model.schema["x-deprecated-enum"]
 
 
 def test_default_rejects_default_not_in_enum():
