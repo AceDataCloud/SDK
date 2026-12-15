@@ -52,6 +52,8 @@ type WanGenerateRequest struct {
 	ReturnLastFrame bool
 	// Wan Videos Output Format
 	OutputFormat string
+	// Wan 2.7 video editing. Use origin to retain the source audio.
+	AudioSetting string
 	// Async submits without blocking; poll the returned handle. Defaults true.
 	Async *bool
 	// CallbackURL optionally receives the completion webhook.
@@ -113,6 +115,9 @@ func (r WanGenerateRequest) toBody() map[string]any {
 	body["return_last_frame"] = r.ReturnLastFrame
 	if r.OutputFormat != "" {
 		body["output_format"] = r.OutputFormat
+	}
+	if r.AudioSetting != "" {
+		body["audio_setting"] = r.AudioSetting
 	}
 	body["async"] = true
 	if r.Async != nil {

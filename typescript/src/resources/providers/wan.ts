@@ -18,7 +18,7 @@ function taskId(result: Record<string, unknown>): string {
 
 export interface WanGenerateOptions {
   /** Wan Videos Model */
-  model: "wan2.6-i2v" | "wan2.6-r2v" | "wan2.6-i2v-flash" | "wan2.6-t2v" | "wan3.0-video" | "happywan" | "happywan-prime" | "wan3.0-video-prime";
+  model: "wan2.6-i2v" | "wan2.6-r2v" | "wan2.6-i2v-flash" | "wan2.6-t2v" | "wan3.0-video" | "happywan" | "happywan-prime" | "wan3.0-video-prime" | "wan2.6-r2v-flash" | "wan2.7-t2v" | "wan2.7-i2v" | "wan2.7-r2v" | "wan2.7-videoedit";
   /** Wan Videos Audio */
   audio?: boolean;
   /** Wan Videos Prompt Extend */
@@ -57,6 +57,8 @@ export interface WanGenerateOptions {
   returnLastFrame?: boolean;
   /** Wan Videos Output Format */
   outputFormat?: "mp4" | "mov";
+  /** Wan 2.7 video editing. Use origin to retain the source audio. */
+  audioSetting?: "auto" | "origin";
   /** Submit asynchronously and poll. Defaults to true. */
   async?: boolean;
   /** Wait for completion before returning the handle. */
@@ -95,8 +97,9 @@ export class Wan {
     if (options.referenceTaskType !== undefined) body["reference_task_type"] = options.referenceTaskType;
     body["return_last_frame"] = options.returnLastFrame ?? false;
     if (options.outputFormat !== undefined) body["output_format"] = options.outputFormat;
+    if (options.audioSetting !== undefined) body["audio_setting"] = options.audioSetting;
     for (const [key, value] of Object.entries(options)) {
-      if (!["action", "async", "audio", "audioUrl", "callbackUrl", "duration", "imageUrl", "maxWait", "media", "model", "negativePrompt", "outputFormat", "pollInterval", "prompt", "promptExtend", "ratio", "referenceTaskType", "referenceVideoUrls", "resolution", "returnLastFrame", "seed", "shotType", "size", "wait", "watermark"].includes(key) && value !== undefined) {
+      if (!["action", "async", "audio", "audioSetting", "audioUrl", "callbackUrl", "duration", "imageUrl", "maxWait", "media", "model", "negativePrompt", "outputFormat", "pollInterval", "prompt", "promptExtend", "ratio", "referenceTaskType", "referenceVideoUrls", "resolution", "returnLastFrame", "seed", "shotType", "size", "wait", "watermark"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
