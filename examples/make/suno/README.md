@@ -6,6 +6,9 @@ Create Suno music tasks in Make with your own **Ace Data Cloud** API token, then
 
 **Community directory name:** `Suno` under the current form's service-only naming rule; **provided by Ace Data Cloud** is the integration identity in the description/publisher page. This README title is not an approved directory label. [Submission rules checked 2026-10-19](../COMMUNITY_SUBMISSION.md).
 
+
+In the generation module, choose `chirp-v6.1` or `chirp-v6.1-wild` in the required Model field.
+
 ## 1. Install the correct app
 
 **Official Make installation link: pending.** This source project has not been deployed to a Make account, reviewed, or published. Do not install an unrelated search result because its name contains Suno. Once the approved link exists, check that the listing identifies **Ace Data Cloud** as the integration provider, install it into your intended organization, and add its module to a scenario.

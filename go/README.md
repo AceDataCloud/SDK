@@ -476,7 +476,7 @@ named voice presets or a 32-character hexadecimal voice `reference_id`; pass it 
 
 ## Suno section replacement and charges
 
-For new songs and Studio projects, choose `chirp-v6`, `chirp-v6-wild` or
+For new songs and Studio projects, choose `chirp-v6.1`, `chirp-v6.1-wild`, `chirp-v6`, `chirp-v6-wild` or
 `chirp-v6-mini`. If omitted for song generation, the server defaults to
 `chirp-v6`; the SDK leaves the field unset. Existing model IDs remain accepted
 at their original rates. Check [current Suno pricing](https://platform.acedata.cloud/services/suno?tab=pricing)

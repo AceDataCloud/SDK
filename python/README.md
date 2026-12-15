@@ -481,8 +481,9 @@ not trigger reference-video billing. Do not combine `video_list` with
 
 ## Suno music processing
 
-For new songs and Studio projects, choose `chirp-v6`, `chirp-v6-wild` or
-`chirp-v6-mini`. If omitted for song generation, the server defaults to
+For new songs and Studio projects, choose `chirp-v6.1` for standard creation or
+`chirp-v6.1-wild` for variation in style and instrumentation. The V6 models
+`chirp-v6`, `chirp-v6-wild` and `chirp-v6-mini` are also available. If omitted for song generation, the server defaults to
 `chirp-v6`; the SDK leaves the field unset. Existing model IDs remain accepted
 at their original rates. Check [current Suno pricing](https://platform.acedata.cloud/services/suno?tab=pricing)
 and the [song guide](https://platform.acedata.cloud/documents/suno-audios-integration?lang=en).
