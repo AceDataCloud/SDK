@@ -33,7 +33,7 @@ suno models
 前面的help/models是本地免费命令。确认并接受当前价格、账号权限和余额后，以下是明确的首次请求例子（模板不会执行）：
 
 ```bash
-suno generate "A short gentle instrumental piano melody for a sunrise, no vocals." --model chirp-v5-5 --instrumental --async --json
+suno generate "A short gentle instrumental piano melody for a sunrise, no vocals." --model chirp-v6.1 --instrumental --async --json
 ```
 
 它会提交一次可能收费的音乐任务。保存返回的task_id，再用下方命令查询同一个ID；pending时不要重复运行generate。
