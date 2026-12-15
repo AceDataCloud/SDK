@@ -84,14 +84,16 @@ def test_typed_task_filters_do_not_mix_pagination_modes():
         (
             {
                 "action": "mashup",
-                "mashup_audio_ids": ["track-a", "track-b"],
+                "mashup_audio_ids": ["track-a", "track-b", "track-c"],
+                "style_influence": 47,
                 "lyric": "Verse",
                 "style": "Folk",
                 "audio_influence": 80,
             },
             {
                 "action": "mashup",
-                "mashup_audio_ids": ["track-a", "track-b"],
+                "mashup_audio_ids": ["track-a", "track-b", "track-c"],
+                "style_influence": 47,
                 "lyric": "Verse",
                 "style": "Folk",
                 "audio_influence": 80,

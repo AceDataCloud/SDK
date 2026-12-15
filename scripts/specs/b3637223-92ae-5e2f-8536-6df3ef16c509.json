@@ -373,9 +373,9 @@
                   "maxLength": 20000
                 },
                 "minItems": 2,
-                "maxItems": 2,
+                "maxItems": 3,
                 "uniqueItems": true,
-                "description": "Exactly two distinct caller-owned public track IDs. The selected references must be compatible with each other."
+                "description": "Two or three distinct, compatible, caller-owned platform track IDs."
               },
               "audio_influence": {
                 "type": "number",
@@ -383,6 +383,12 @@
                 "maximum": 100,
                 "default": 60,
                 "description": "Audio reference strength for cover and mashup. Defaults to 60."
+              },
+              "style_influence": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "description": "Style influence for acemusic-v1.1 custom generation, cover and mashup. Defaults to 80 when omitted."
               },
               "asset_id": {
                 "type": "string",

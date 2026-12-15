@@ -46,6 +46,7 @@ class Acemusic:
         audio_id: str | None = None,
         mashup_audio_ids: list[str] | None = None,
         audio_influence: float | None = None,
+        style_influence: int | None = None,
         asset_id: str | None = None,
         asset_type: Literal["midi", "image", "video"] | None = None,
         idempotency_key: str | None = None,
@@ -81,6 +82,8 @@ class Acemusic:
             body["mashup_audio_ids"] = mashup_audio_ids
         if audio_influence is not None:
             body["audio_influence"] = audio_influence
+        if style_influence is not None:
+            body["style_influence"] = style_influence
         if asset_id is not None:
             body["asset_id"] = asset_id
         if asset_type is not None:
@@ -243,6 +246,7 @@ class AsyncAcemusic:
         audio_id: str | None = None,
         mashup_audio_ids: list[str] | None = None,
         audio_influence: float | None = None,
+        style_influence: int | None = None,
         asset_id: str | None = None,
         asset_type: Literal["midi", "image", "video"] | None = None,
         idempotency_key: str | None = None,
@@ -278,6 +282,8 @@ class AsyncAcemusic:
             body["mashup_audio_ids"] = mashup_audio_ids
         if audio_influence is not None:
             body["audio_influence"] = audio_influence
+        if style_influence is not None:
+            body["style_influence"] = style_influence
         if asset_id is not None:
             body["asset_id"] = asset_id
         if asset_type is not None:
