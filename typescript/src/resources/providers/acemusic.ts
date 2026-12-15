@@ -18,7 +18,7 @@ function taskId(result: Record<string, unknown>): string {
 }
 
 export interface AcemusicGenerateOptions {
-  /** generate creates new songs, upload imports one MP3 audio reference, cover reworks one owned track, and mashup blends exactly two owned tracks. */
+  /** generate creates new songs, upload imports one MP3 audio reference, cover reworks one owned track, and mashup blends two or three owned tracks. */
   action?: "generate" | "upload" | "cover" | "mashup";
   /** Generation supports both models. Cover and mashup use acemusic-v1.1. Omit for upload. */
   model?: "acemusic-v1.1" | "acemusic-v1";
@@ -38,10 +38,12 @@ export interface AcemusicGenerateOptions {
   name?: string;
   /** Public platform track ID owned by the caller. Required for cover; optional on upload to associate the import with an existing reference track. */
   audioId?: string;
-  /** Exactly two distinct caller-owned public track IDs. The selected references must be compatible with each other. */
+  /** Two or three distinct, compatible, caller-owned platform track IDs. */
   mashupAudioIds?: string[];
   /** Audio reference strength for cover and mashup. Defaults to 60. */
   audioInfluence?: number;
+  /** Style influence for acemusic-v1.1 custom generation, cover and mashup. Defaults to 80 when omitted. */
+  styleInfluence?: number;
   /** The platform asset ID from a successful import owned by this caller. */
   assetId?: string;
   /** Reference asset type. It must match the imported asset. */
@@ -140,10 +142,11 @@ export class Acemusic {
     if (options.audioId !== undefined) body["audio_id"] = options.audioId;
     if (options.mashupAudioIds !== undefined) body["mashup_audio_ids"] = options.mashupAudioIds;
     if (options.audioInfluence !== undefined) body["audio_influence"] = options.audioInfluence;
+    if (options.styleInfluence !== undefined) body["style_influence"] = options.styleInfluence;
     if (options.assetId !== undefined) body["asset_id"] = options.assetId;
     if (options.assetType !== undefined) body["asset_type"] = options.assetType;
     for (const [key, value] of Object.entries(options)) {
-      if (!["action", "assetId", "assetType", "async", "audioId", "audioInfluence", "audioUrl", "callbackUrl", "custom", "idempotencyKey", "lyric", "mashupAudioIds", "maxWait", "model", "name", "pollInterval", "prompt", "style", "title", "wait"].includes(key) && value !== undefined) {
+      if (!["action", "assetId", "assetType", "async", "audioId", "audioInfluence", "audioUrl", "callbackUrl", "custom", "idempotencyKey", "lyric", "mashupAudioIds", "maxWait", "model", "name", "pollInterval", "prompt", "style", "styleInfluence", "title", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }

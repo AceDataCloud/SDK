@@ -67,7 +67,7 @@ func TestAceMusicReferenceActionSerialization(t *testing.T) {
 	cases := []AcemusicGenerateRequest{
 		{Action: "upload", AudioURL: "https://example.com/reference.mp3"},
 		{Action: "cover", AudioID: "track-a", Lyric: "Verse", Style: "Folk"},
-		{Action: "mashup", MashupAudioIDs: []string{"a", "b"}, Lyric: "Verse", Style: "Folk", AudioInfluence: 80},
+		{Action: "mashup", MashupAudioIDs: []string{"a", "b", "c"}, StyleInfluence: 47, Lyric: "Verse", Style: "Folk", AudioInfluence: 80},
 	}
 	for _, request := range cases {
 		body := request.toBody()
@@ -85,7 +85,7 @@ func TestAceMusicReferenceActionSerialization(t *testing.T) {
 		if request.Action == "cover" && body["audio_id"] != request.AudioID {
 			t.Fatal(body)
 		}
-		if request.Action == "mashup" && len(body["mashup_audio_ids"].([]string)) != 2 {
+		if request.Action == "mashup" && (len(body["mashup_audio_ids"].([]string)) != 3 || body["style_influence"] != 47) {
 			t.Fatal(body)
 		}
 	}

@@ -32,10 +32,12 @@ type AcemusicGenerateRequest struct {
 	Name string
 	// Public platform track ID owned by the caller. Required for cover; optional on upload to associate the import w
 	AudioID string
-	// Exactly two distinct caller-owned public track IDs. The selected references must be compatible with each other
+	// Two or three distinct, compatible, caller-owned platform track IDs.
 	MashupAudioIDs []string
 	// Audio reference strength for cover and mashup. Defaults to 60.
 	AudioInfluence float64
+	// Style influence for acemusic-v1.1 custom generation, cover and mashup. Defaults to 80 when omitted.
+	StyleInfluence int
 	// The platform asset ID from a successful import owned by this caller.
 	AssetID string
 	// Reference asset type. It must match the imported asset.
@@ -89,6 +91,9 @@ func (r AcemusicGenerateRequest) toBody() map[string]any {
 	}
 	if r.AudioInfluence != 0 {
 		body["audio_influence"] = r.AudioInfluence
+	}
+	if r.StyleInfluence != 0 {
+		body["style_influence"] = r.StyleInfluence
 	}
 	if r.AssetID != "" {
 		body["asset_id"] = r.AssetID
