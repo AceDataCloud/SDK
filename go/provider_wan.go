@@ -52,7 +52,7 @@ type WanGenerateRequest struct {
 	ReturnLastFrame bool
 	// Wan Videos Output Format
 	OutputFormat string
-	// Wan 2.7 video editing. Use origin to retain the source audio.
+	// Wan Videos Audio Setting
 	AudioSetting string
 	// Async submits without blocking; poll the returned handle. Defaults true.
 	Async *bool

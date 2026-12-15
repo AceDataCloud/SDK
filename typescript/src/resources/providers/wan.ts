@@ -57,7 +57,7 @@ export interface WanGenerateOptions {
   returnLastFrame?: boolean;
   /** Wan Videos Output Format */
   outputFormat?: "mp4" | "mov";
-  /** Wan 2.7 video editing. Use origin to retain the source audio. */
+  /** Wan Videos Audio Setting */
   audioSetting?: "auto" | "origin";
   /** Submit asynchronously and poll. Defaults to true. */
   async?: boolean;

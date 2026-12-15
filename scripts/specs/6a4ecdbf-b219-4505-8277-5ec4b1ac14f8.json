@@ -591,7 +591,7 @@
                         },
                         "reference_voice": {
                           "type": "string",
-                          "description": "Optional voice URL for a Wan 2.7 reference image or video."
+                          "description": "Wan Videos Reference Voice"
                         }
                       }
                     },
@@ -650,7 +650,7 @@
                       "auto",
                       "origin"
                     ],
-                    "description": "Wan 2.7 video editing. Use origin to retain the source audio."
+                    "description": "Wan Videos Audio Setting"
                   }
                 },
                 "oneOf": [
