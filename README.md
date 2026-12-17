@@ -160,6 +160,56 @@ For video editing, use `audio_setting="origin"` in Python, `audioSetting: 'origi
 
 [Wan video guide](https://platform.acedata.cloud/documents/wan-videos?lang=en) · [Current pricing](https://platform.acedata.cloud/services/wan?tab=pricing)
 
+## Grok Imagine video
+
+Grok Imagine generates video from a text prompt or an input image.
+
+### Grok Video Quickstart
+
+[Copy your General Application API key](#get-your-ace-data-cloud-api-key) and set `ACEDATACLOUD_API_TOKEN` to the copied value. With the [Python SDK](python/README.md#installation) installed, submit a six-second text-to-video request:
+
+```python
+import json
+
+from acedatacloud import AceDataCloud
+
+with AceDataCloud(base_url="https://api.acedata.cloud") as client:
+    result = client.video.generate(
+        provider="grok",
+        model="grok-imagine-video-1.5-fast:reverse",
+        prompt="A cinematic shot of a kitten chasing a butterfly in a sunlit garden",
+        resolution="480p",
+        duration=6,
+    )
+    print(json.dumps(result, indent=2))
+```
+
+```json
+{
+  "success": true,
+  "task_id": "b8976e18-32dc-4718-9ed8-1ea090fcb6ea",
+  "trace_id": "fb751e1e-4705-49ea-9fd4-5024b7865ea2",
+  "data": [
+    {
+      "id": "grok-imagine-video-1.5-fast:reverse:41eb9a5f-3b2d-4d1e-9f5a-6c2f1a0b9e77",
+      "video_url": "https://cdn.acedata.cloud/c8cbf53aa0.mp4",
+      "state": "succeeded"
+    }
+  ]
+}
+```
+
+When the result succeeds, open or download `data[0].video_url`.
+
+### Grok Video pricing
+
+`grok-imagine-video-1.5-fast:reverse` costs 0.77 Credits per 6–10-second video,
+1.97 Credits per 11–20-second video, or 3.06 Credits per 21–30-second video,
+regardless of resolution. `grok-imagine-video:reverse` costs 0.126 Credits per
+output second.
+
+[Grok Video integration guide](https://platform.acedata.cloud/documents/grok-videos-integration?lang=en) · [Current pricing](https://platform.acedata.cloud/services/grok?tab=pricing) · [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en)
+
 ## Seedance audio and cost estimates
 
 The Seedance provider omits `generate_audio` when unspecified so the server can
@@ -420,12 +470,18 @@ those account-management operations.
 
 ## Trial-account concurrency
 
-Accounts that have neither completed a paid recharge nor received an administrator's
-manual credit addition may run only one billable request at a time across all API
-keys and services. Rewards, redemption cards, and transferred credits do not count
-as paid recharges. Once either qualifying action succeeds, this trial concurrency
-limit no longer applies; balance and credential limits still do. Eligibility is
-managed by the server, not by SDK configuration.
+Accounts that have neither completed a paid recharge nor received a manual credit
+from an administrator may run only one billable request at a time across all API
+keys and services. Redeeming a recharge card or claiming a gift card at no charge
+adds the card's entitlement but does not lift this limit. Rewards do not lift it
+either. A qualifying recharge or manual credit lifts the concurrency limit, but
+balance and credential limits still apply. The server determines eligibility.
+
+Creating gift cards requires a qualifying recharge or manual credit and a
+transferable balance in an eligible Usage application. Signup trial credits can
+pay for your own requests and are spent first, but they cannot be gifted. Older
+gift links are rechecked when claimed; if the transferable balance is insufficient,
+the sender can close the gift to recover the unclaimed amount.
 
 An overlapping request returns `429 too_many_requests`, which the SDKs already map
 to `RateLimitError`. Serialize billable calls across integrations using the same
