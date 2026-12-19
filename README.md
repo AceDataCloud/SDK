@@ -87,7 +87,7 @@ MAGI-2 turns text, frames, or reference media into a 4–30 second 1080p MP4, wi
 
 ### MAGI Quickstart
 
-[Copy your General Application API key](#get-your-ace-data-cloud-api-key) and export it as `ACEDATACLOUD_API_TOKEN`. A four-second clip costs 3.52 Credits at list price; task lookup is free. Submit once (requires `curl` and `jq`):
+[Copy your General Application API key](#get-your-ace-data-cloud-api-key) and export it as `ACEDATACLOUD_API_TOKEN`. MAGI reserves 26.4 Credits at submission; that is not the final charge. A four-second clip costs 3.52 Credits at list price, and task lookup is free. Submit once (requires `curl` and `jq`):
 
 ```bash
 receipt=$(curl --fail-with-body --silent --show-error https://api.acedata.cloud/magi/videos \
@@ -468,6 +468,35 @@ The SDK has no usage-list, aggregate, or CSV-export helper; consult the existing
 [export](https://platform.acedata.cloud/documents/platform-usage-export) guides for
 those account-management operations.
 
+## Public document navigation
+
+Use `client.platform.documents.navigation(...)` in Python (sync or async) or
+TypeScript to fetch a page of the public document catalog without downloading
+article bodies. The helper sends `view=navigation` and returns the server's
+`count` and `items` unchanged. Use `limit` and `offset` to page through the same
+filters, then group entries by `parent_id`. Parents outside the filtered catalog
+are returned as `null`.
+
+This read does not require an Account Token or an application API key. For Go
+or direct HTTP use, see the [document list guide](https://platform.acedata.cloud/documents/platform-document-list?lang=en).
+Use the [document detail endpoint](https://platform.acedata.cloud/documents/platform-document-detail?lang=en)
+to fetch the body of a selected article by its alias or ID.
+
+## Credit reservations and final charges
+
+The Platform publishes these fixed reservation amounts for application-balance
+requests. A reservation is not an additional fee or a quote for the request;
+final charges still follow actual usage and the applicable pricing rule. SDKs
+do not reserve or settle Credits locally.
+
+| Operation | Reservation (Credits) | Current pricing |
+| --- | ---: | --- |
+| [MAGI video generation](https://platform.acedata.cloud/documents/magi-videos-integration?lang=en) | 26.4 | [MAGI](https://platform.acedata.cloud/services/magi?tab=pricing) |
+| [Suno audio](https://platform.acedata.cloud/documents/suno-audios-integration?lang=en) | 0.56 | [Suno](https://platform.acedata.cloud/services/suno?tab=pricing) |
+| [Suno upload](https://platform.acedata.cloud/documents/suno-upload-integration?lang=en) | 0.06 | [Suno](https://platform.acedata.cloud/services/suno?tab=pricing) |
+| [Nano Banana images](https://platform.acedata.cloud/documents/nano-banana-images-integration?lang=en) | 0.35 | [Nano Banana](https://platform.acedata.cloud/services/nano-banana?tab=pricing) |
+| [OpenAI image edits](https://platform.acedata.cloud/documents/openai-images-edits-integration?lang=en) | 0.22 | [OpenAI](https://platform.acedata.cloud/services/openai?tab=pricing) |
+
 ## Trial-account concurrency
 
 Accounts that have neither completed a paid recharge nor received a manual credit
@@ -477,11 +506,11 @@ adds the card's entitlement but does not lift this limit. Rewards do not lift it
 either. A qualifying recharge or manual credit lifts the concurrency limit, but
 balance and credential limits still apply. The server determines eligibility.
 
-Creating gift cards requires a qualifying recharge or manual credit and a
-transferable balance in an eligible Usage application. Signup trial credits can
-pay for your own requests and are spent first, but they cannot be gifted. Older
-gift links are rechecked when claimed; if the transferable balance is insufficient,
-the sender can close the gift to recover the unclaimed amount.
+Creating gift cards requires a qualifying recharge or manual credit and an
+eligible transferable balance. Signup trial credits can pay for your own requests
+and are spent first, but they cannot be gifted. Older gift links are rechecked
+when claimed; if the transferable balance is insufficient, the sender can close
+the gift to recover any still-valid unclaimed amount.
 
 An overlapping request returns `429 too_many_requests`, which the SDKs already map
 to `RateLimitError`. Serialize billable calls across integrations using the same

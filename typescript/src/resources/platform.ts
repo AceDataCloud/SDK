@@ -62,16 +62,28 @@ class Config {
   }
 }
 
+class Documents {
+  constructor(private transport: Transport) {}
+
+  async navigation(params?: Record<string, string> | URLSearchParams): Promise<Record<string, unknown>> {
+    const query = new URLSearchParams(params);
+    query.set('view', 'navigation');
+    return this.transport.request('GET', '/api/v1/documents/', { params: query, platform: true });
+  }
+}
+
 export class Platform {
   readonly applications: Applications;
   readonly credentials: Credentials;
   readonly models: Models;
   readonly config: Config;
+  readonly documents: Documents;
 
   constructor(transport: Transport) {
     this.applications = new Applications(transport);
     this.credentials = new Credentials(transport);
     this.models = new Models(transport);
     this.config = new Config(transport);
+    this.documents = new Documents(transport);
   }
 }

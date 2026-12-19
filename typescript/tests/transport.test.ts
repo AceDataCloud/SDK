@@ -208,6 +208,27 @@ describe('Transport API base URL', () => {
     expect(JSON.parse(fetchMock.mock.calls[2][1]!.body as string)).toEqual({ service_id: 'svc-1' });
   });
 
+  it('fetches compact document navigation with pagination and repeated IDs', async () => {
+    const ids = ['00549e5b-5743-4561-89ae-0bce8ad3173b', 'e50aac04-d8d2-427e-a350-e2af655199a5'];
+    const page = { count: 2, items: [{ id: ids[1], parent_id: ids[0] }] };
+    const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify(page)));
+    const client = new AceDataCloud({ apiToken: 'test-token', maxRetries: 0 });
+    const params = new URLSearchParams({ limit: '1', offset: '1', tag: 'development', lang: 'en' });
+    for (const id of ids) params.append('id', id);
+
+    expect(await client.platform.documents.navigation(params)).toEqual(page);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, options] = fetchMock.mock.calls[0];
+    const request = new URL(String(url));
+    expect(`${request.origin}${request.pathname}`).toBe('https://platform.acedata.cloud/api/v1/documents/');
+    expect(options?.method).toBe('GET');
+    expect(request.searchParams.getAll('id')).toEqual(ids);
+    expect(Object.fromEntries(request.searchParams)).toEqual({
+      limit: '1', offset: '1', tag: 'development', lang: 'en', id: ids[1], view: 'navigation',
+    });
+    expect(params.has('view')).toBe(false);
+  });
+
   it.each(['us', 'cn', null])('preserves the IP-detected config region %s', async (region) => {
     const config = { features: {}, region };
     const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(

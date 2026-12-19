@@ -95,7 +95,7 @@ for await (const chunk of stream) {
 | `client.shorturl` | Short URL creation |
 | `client.tasks` | Cross-service async task polling |
 | `client.files` | File uploads |
-| `client.platform` | Applications, credentials, models management |
+| `client.platform` | Applications, credentials, models, configuration, and [public document navigation](../README.md#public-document-navigation) |
 
 ## Saved AI Chat conversations
 
