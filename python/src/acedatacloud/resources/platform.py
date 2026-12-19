@@ -1,4 +1,4 @@
-"""Management-plane resources (applications, credentials, models, config)."""
+"""Platform resources: applications, credentials, models, documents, and config."""
 
 from __future__ import annotations
 
@@ -103,6 +103,26 @@ class _AsyncConfig:
         return await self._transport.request("GET", "/api/v1/config/", platform=True)
 
 
+class _Documents:
+    def __init__(self, transport: Any) -> None:
+        self._transport = transport
+
+    def navigation(self, **params: Any) -> dict[str, Any]:
+        return self._transport.request(
+            "GET", "/api/v1/documents/", params={**params, "view": "navigation"}, platform=True
+        )
+
+
+class _AsyncDocuments:
+    def __init__(self, transport: Any) -> None:
+        self._transport = transport
+
+    async def navigation(self, **params: Any) -> dict[str, Any]:
+        return await self._transport.request(
+            "GET", "/api/v1/documents/", params={**params, "view": "navigation"}, platform=True
+        )
+
+
 class Platform:
     """Synchronous management-plane client."""
 
@@ -111,6 +131,7 @@ class Platform:
         self.credentials = _Credentials(transport)
         self.models = _Models(transport)
         self.config = _Config(transport)
+        self.documents = _Documents(transport)
 
 
 class AsyncPlatform:
@@ -121,3 +142,4 @@ class AsyncPlatform:
         self.credentials = _AsyncCredentials(transport)
         self.models = _AsyncModels(transport)
         self.config = _AsyncConfig(transport)
+        self.documents = _AsyncDocuments(transport)

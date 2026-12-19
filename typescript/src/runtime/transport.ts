@@ -157,7 +157,7 @@ export class Transport {
     opts: {
       json?: Record<string, unknown>;
       formData?: FormData;
-      params?: Record<string, string>;
+      params?: Record<string, string> | URLSearchParams;
       platform?: boolean;
       timeout?: number;
       headers?: Record<string, string>;

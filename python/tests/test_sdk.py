@@ -1306,6 +1306,35 @@ def test_platform_models_list(client):
     assert result["data"][0]["id"] == "claude-sonnet-4-20250514"
 
 
+@pytest.mark.parametrize("asynchronous", [False, True])
+@respx.mock
+@pytest.mark.asyncio
+async def test_platform_documents_navigation(client, async_client, asynchronous):
+    ids = ["00549e5b-5743-4561-89ae-0bce8ad3173b", "e50aac04-d8d2-427e-a350-e2af655199a5"]
+    page = {"count": 2, "items": [{"id": ids[1], "parent_id": ids[0]}]}
+    route = respx.get("https://platform.acedata.cloud/api/v1/documents/").respond(200, json=page)
+    params = {"id": ids, "limit": 1, "offset": 1, "tag": "development", "lang": "en"}
+
+    if asynchronous:
+        async with async_client:
+            result = await async_client.platform.documents.navigation(**params)
+    else:
+        result = client.platform.documents.navigation(**params)
+
+    assert result == page
+    assert route.call_count == 1
+    query = route.calls.last.request.url.params
+    assert query.get_list("id") == ids
+    assert dict(query) == {
+        "id": ids[0],
+        "limit": "1",
+        "offset": "1",
+        "tag": "development",
+        "lang": "en",
+        "view": "navigation",
+    }
+
+
 @pytest.mark.parametrize("region", ["us", "cn", None])
 @respx.mock
 def test_platform_config_get(client, region):
