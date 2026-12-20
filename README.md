@@ -87,7 +87,7 @@ MAGI-2 turns text, frames, or reference media into a 4–30 second 1080p MP4, wi
 
 ### MAGI Quickstart
 
-[Copy your General Application API key](#get-your-ace-data-cloud-api-key) and export it as `ACEDATACLOUD_API_TOKEN`. MAGI reserves 26.4 Credits at submission; that is not the final charge. A four-second clip costs 3.52 Credits at list price, and task lookup is free. Submit once (requires `curl` and `jq`):
+[Copy your General Application API key](#get-your-ace-data-cloud-api-key) and export it as `ACEDATACLOUD_API_TOKEN`. For requests paid from your application balance, MAGI reserves 6 Credits at submission. A four-second clip still costs 3.52 Credits at list price, and task lookup is free. Submit once (requires `curl` and `jq`):
 
 ```bash
 receipt=$(curl --fail-with-body --silent --show-error https://api.acedata.cloud/magi/videos \
@@ -462,6 +462,8 @@ Platform account usage records and billing summaries are queryable for the lates
 summaries, but their details no longer return `metadata.request`
 or `metadata.response`. Body expiry does not change actual charges, usage, or
 aggregate statistics. Save bodies at call time if you need longer retention.
+Customer usage records omit private routing details; use the public model ID
+and `trace_id` to identify a request.
 The SDK has no usage-list, aggregate, or CSV-export helper; consult the existing
 [usage list](https://platform.acedata.cloud/documents/platform-usage-list),
 [aggregate](https://platform.acedata.cloud/documents/platform-usage-aggregate), and
@@ -484,14 +486,17 @@ to fetch the body of a selected article by its alias or ID.
 
 ## Credit reservations and final charges
 
-The Platform publishes these fixed reservation amounts for application-balance
-requests. A reservation is not an additional fee or a quote for the request;
-final charges still follow actual usage and the applicable pricing rule. SDKs
-do not reserve or settle Credits locally.
+On routes that reserve Credits, the server places an initial hold against the
+application balance. A reservation is not an additional fee, a quote, or a cap:
+the final charge can be lower or higher, depending on actual usage and the
+applicable pricing rule. SDKs do not reserve or settle Credits locally.
+
+Chat Completions, Responses, and Messages each have a 0.1 Credit reservation.
+Image, video, and embedding reservations vary by API.
 
 | Operation | Reservation (Credits) | Current pricing |
 | --- | ---: | --- |
-| [MAGI video generation](https://platform.acedata.cloud/documents/magi-videos-integration?lang=en) | 26.4 | [MAGI](https://platform.acedata.cloud/services/magi?tab=pricing) |
+| [MAGI video generation](https://platform.acedata.cloud/documents/magi-videos-integration?lang=en) | 6 | [MAGI](https://platform.acedata.cloud/services/magi?tab=pricing) |
 | [Suno audio](https://platform.acedata.cloud/documents/suno-audios-integration?lang=en) | 0.56 | [Suno](https://platform.acedata.cloud/services/suno?tab=pricing) |
 | [Suno upload](https://platform.acedata.cloud/documents/suno-upload-integration?lang=en) | 0.06 | [Suno](https://platform.acedata.cloud/services/suno?tab=pricing) |
 | [Nano Banana images](https://platform.acedata.cloud/documents/nano-banana-images-integration?lang=en) | 0.35 | [Nano Banana](https://platform.acedata.cloud/services/nano-banana?tab=pricing) |
@@ -506,11 +511,15 @@ adds the card's entitlement but does not lift this limit. Rewards do not lift it
 either. A qualifying recharge or manual credit lifts the concurrency limit, but
 balance and credential limits still apply. The server determines eligibility.
 
-Creating gift cards requires a qualifying recharge or manual credit and an
-eligible transferable balance. Signup trial credits can pay for your own requests
-and are spent first, but they cannot be gifted. Older gift links are rechecked
-when claimed; if the transferable balance is insufficient, the sender can close
-the gift to recover any still-valid unclaimed amount.
+Gift-card eligibility is separate from trial concurrency. You can create a gift
+card if you've completed a paid recharge, received a manual credit from an
+administrator, redeemed an administrator-issued recharge card (including older
+ones), or claimed a gift card whose funding the Platform verified at issuance.
+You still need transferable balance in an eligible application. Signup trial
+credits and credits from older gifts without verified funding are for your own
+use and cannot be gifted. The Platform rechecks older gift links at claim time;
+if the transferable balance is insufficient, the sender can close the gift to
+recover any still-valid unclaimed amount.
 
 An overlapping request returns `429 too_many_requests`, which the SDKs already map
 to `RateLimitError`. Serialize billable calls across integrations using the same
