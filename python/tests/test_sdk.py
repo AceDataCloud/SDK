@@ -1288,6 +1288,35 @@ def test_platform_credentials_list(client):
     assert result["results"][0]["token"] == "platform-abc"
 
 
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize(
+    "restrictions",
+    [
+        {},
+        {"allowed_ips": None},
+        {"allowed_ips": []},
+        {
+            "allowed_ips": ["192.0.2.0/24", "2001:db8::1"],
+        },
+    ],
+)
+@respx.mock
+@pytest.mark.asyncio
+async def test_platform_credentials_create_preserves_ip_restrictions(client, async_client, asynchronous, restrictions):
+    result = {"id": "cred-1", "allowed_ips": restrictions.get("allowed_ips") or None}
+    route = respx.post("https://platform.acedata.cloud/api/v1/credentials/").respond(201, json=result)
+
+    if asynchronous:
+        async with async_client:
+            created = await async_client.platform.credentials.create(application_id="app-1", **restrictions)
+    else:
+        created = client.platform.credentials.create(application_id="app-1", **restrictions)
+
+    assert created == result
+    assert route.call_count == 1
+    assert json.loads(route.calls.last.request.content) == {"application_id": "app-1", **restrictions}
+
+
 @respx.mock
 def test_platform_credentials_rotate(client):
     mock = {"id": "cred-1", "token": "platform-new"}

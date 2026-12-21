@@ -71,3 +71,29 @@ test('preserves the native Gemini JSON body and reads its SSE objects', async ()
   }
   expect(new Headers(fetchMock.mock.calls[1][1].headers).get('accept')).toBe('text/event-stream');
 });
+
+test.each([
+  ['gemini-3.1-flash-lite-image', '1024px'],
+  ['gemini-nano-banana-2.1', '4K'],
+  ['gemini-nano-banana-3', '8K'],
+])('preserves native image model %s and size %s', async (model, imageSize) => {
+  const body = {
+    contents: [{ role: 'user', parts: [
+      { text: 'Make the mug blue.' },
+      { inlineData: { mimeType: 'image/png', data: 'aW5wdXQ=' } },
+    ] }],
+    generationConfig: { responseModalities: ['IMAGE'], imageConfig: { imageSize } },
+  };
+  const image = { inlineData: { mimeType: 'image/png', data: 'b3V0cHV0' }, thoughtSignature: 'Zml4dHVyZQ==' };
+  const expected = { candidates: [{ content: { role: 'model', parts: [image] } }] };
+  const fetchMock = jest.fn().mockResolvedValueOnce(Response.json(expected));
+  global.fetch = fetchMock;
+  const client = new AceDataCloud({ apiToken: 'fixture-token', baseURL, maxRetries: 0 });
+
+  expect(await client.gemini.generateContent({ model, ...body })).toEqual(expected);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  const [url, opts] = fetchMock.mock.calls[0];
+  expect(url).toBe(`${baseURL}/v1/models/${model}:generateContent`);
+  expect(opts.method).toBe('POST');
+  expect(JSON.parse(opts.body)).toEqual(body);
+});

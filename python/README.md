@@ -307,8 +307,10 @@ model, and Nano Banana 3 supports the four long ratios. For square images,
 Nano Banana 3 costs 0.28 Credits per successful image at 1K or 2K,
 0.44 Credits at 4K, and 0.71 Credits at 8K. `count` requests 1–4 images (default 1); settlement uses
 successful outputs, not the requested count. See the
-[English Nano Banana guide](https://platform.acedata.cloud/documents/nano-banana-images?lang=en)
+[English Nano Banana guide](https://platform.acedata.cloud/documents/nano-banana-images-integration?lang=en)
 and [current pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing).
+For Gemini's native format instead, use `client.gemini.generate_content` with
+`model="gemini-nano-banana-3"`; see the [Gemini API reference](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=en).
 Use your [General application API key](#get-your-ace-data-cloud-api-key), not an account token;
 see the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
 

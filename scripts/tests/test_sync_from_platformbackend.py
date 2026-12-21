@@ -191,6 +191,15 @@ class SnapshotSyncTests(unittest.TestCase):
                     self.assertEqual(models.count(model), 1)
                 self.assertIn("gpt-5.6-sol", models)
 
+    def test_responses_documents_streaming_but_not_background(self):
+        path = SCRIPT.parent / "specs/ed972a38-ecef-4fcb-af33-750de42d25dc.json"
+        payload = json.loads(path.read_text())["paths"]["/openai/responses"]["post"][
+            "requestBody"
+        ]["content"]["application/json"]["schema"]
+        self.assertEqual(set(payload["required"]), {"model", "input"})
+        self.assertNotIn("background", payload["properties"])
+        self.assertEqual(payload["properties"]["stream"]["type"], "boolean")
+
     def test_veo_lite_preserves_legacy_models_and_current_resolutions(self):
         path = SCRIPT.parent / "specs/52a0fa83-3c78-4793-b45a-c1a5c869ae46.json"
         media = json.loads(path.read_text())["paths"]["/veo/videos"]["post"][
