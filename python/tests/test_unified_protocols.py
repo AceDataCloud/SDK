@@ -243,3 +243,41 @@ async def test_async_gemini_native_json_and_sse():
         frames = [frame async for frame in client.gemini.stream_generate_content(model=GEMINI_MODEL, **GEMINI_BODY)]
         assert frames == [GEMINI_RESULT, GEMINI_USAGE]
     assert_gemini_requests(direct, stream)
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize(
+    "model,size",
+    [
+        ("gemini-3.1-flash-lite-image", "1024px"),
+        ("gemini-nano-banana-2.1", "4K"),
+        ("gemini-nano-banana-3", "8K"),
+    ],
+)
+@respx.mock
+@pytest.mark.asyncio
+async def test_gemini_native_image_contract(asynchronous, model, size):
+    body = {
+        "contents": [
+            {
+                "role": "user",
+                "parts": [
+                    {"text": "Make the mug blue."},
+                    {"inlineData": {"mimeType": "image/png", "data": "aW5wdXQ="}},
+                ],
+            },
+        ],
+        "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"imageSize": size}},
+    }
+    image = {"inlineData": {"mimeType": "image/png", "data": "b3V0cHV0"}, "thoughtSignature": "Zml4dHVyZQ=="}
+    expected = {"candidates": [{"content": {"role": "model", "parts": [image]}}]}
+    route = respx.post(f"{GEMINI_BASE}/v1/models/{model}:generateContent").respond(200, json=expected)
+
+    if asynchronous:
+        async with AsyncAceDataCloud(api_token="test-token", base_url=GEMINI_BASE, max_retries=0) as client:
+            result = await client.gemini.generate_content(model=model, **body)
+    else:
+        with AceDataCloud(api_token="test-token", base_url=GEMINI_BASE, max_retries=0) as client:
+            result = client.gemini.generate_content(model=model, **body)
+    assert result == expected
+    assert_request(route, body, False)

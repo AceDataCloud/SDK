@@ -24,9 +24,16 @@ Use this application key for API requests. SDK account-management methods requir
 ## Optional project keys
 
 For independently revocable credentials, use **Keys / Manage Keys → Create** and
-review allowed APIs, limits and expiration in the
+review allowed APIs, limits, expiration and any IP allowlist in the
 [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
 Task lookup permission does not grant permission to submit generation.
+
+To create a project key programmatically, use an **Account Token** with the
+existing Python or TypeScript `client.platform.credentials.create` method.
+Pass `allowed_ips` with up to 100 IPv4 or IPv6 addresses or CIDR ranges
+(for example, `192.0.2.0/24`). Omit it or pass `null` (`None` in Python) or `[]`
+for no IP restriction. The Platform checks the caller's source IP for both
+billable requests and task lookups; a missing or non-matching IP returns HTTP 403.
 
 ## For single-service integration maintainers
 
@@ -56,6 +63,9 @@ Unified chat entrypoints use the public `/v1` protocols and accept explicit mode
 | Messages | `client.chat.messages.create(...)` | `client.Chat().Messages().Create(...)` |
 
 Use the protocol published for the selected model. For example, `claude-sonnet-5-5` supports both Chat Completions and Messages. These methods preserve the model ID; they do not substitute another model or fall back to a different protocol. Per-API enum counts are not the complete cross-protocol catalog. Existing `client.openai` methods retain their current routes.
+
+The [Responses request schema](https://platform.acedata.cloud/documents/openai-responses?lang=en)
+no longer lists `background`. Omit it; use the JSON response or `stream: true` for SSE.
 
 Native Messages examples for `claude-fable-5-2`: [Python](python/README.md#claude-fable-52), [TypeScript](typescript/README.md#claude-fable-52), and [Go](go/README.md#claude-fable-52). All three SDKs accept the exact model ID without a new client release.
 
@@ -265,22 +275,102 @@ and [current pricing](https://platform.acedata.cloud/services/serp?tab=pricing).
 
 ## Gemini native GenerateContent
 
-Use an application API token and set the client base URL to
-`https://api.acedata.cloud`. The methods use `/v1/models/{model}:generateContent`
-for JSON and `/v1/models/{model}:streamGenerateContent?alt=sse` for streaming.
+The native Gemini API generates text or images using `contents` and a model ID
+in the URL. It uses a different request and response format from Chat Completions.
+
+### Gemini Quickstart
+
+[Copy your General Application API key](#get-your-ace-data-cloud-api-key) and set
+`ACEDATACLOUD_API_TOKEN` to the copied value. Send a text request:
+
+```bash
+curl --fail-with-body --silent --show-error \
+  'https://api.acedata.cloud/v1/models/gemini-3.1-flash-lite:generateContent' \
+  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+  --json '{"contents":[{"role":"user","parts":[{"text":"Reply with exactly: Hello!"}]}],"generationConfig":{"maxOutputTokens":128}}'
+```
+
+```json
+{
+  "candidates": [
+    {"content": {"role": "model", "parts": [{"text": "Hello!"}]}, "finishReason": "STOP"}
+  ],
+  "modelVersion": "gemini-3.1-flash-lite",
+  "model": "gemini-3.1-flash-lite"
+}
+```
+
+This excerpt is from the Backend OpenAPI example; usage fields are omitted.
+Read the reply from `candidates[0].content.parts[0].text`.
+
+[Gemini API reference](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=en) · [Current pricing](https://platform.acedata.cloud/services/gemini?tab=pricing) · [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en)
+
+### Native Gemini image generation and editing
+
+For images, use the Gemini model ID below, not the alias used in the body of
+`/nano-banana/images`. These models support non-streaming `generateContent` on
+`/v1` and `/v1beta`; use `/v1` for new calls. Only the original Nano Banana,
+Nano Banana 2 and Nano Banana Pro also support `streamGenerateContent?alt=sse`.
+
+| Model | Native Gemini model ID | `generationConfig.imageConfig.imageSize` |
+| --- | --- | --- |
+| Nano Banana | `gemini-2.5-flash-image` | `1K` |
+| Nano Banana 2 | `gemini-3.1-flash-image` | `512px` (`512` or `0.5K` also accepted), `1K`, `2K`, `4K` |
+| Nano Banana Pro | `gemini-3-pro-image` | `1K`, `2K`, `4K` |
+| Nano Banana 2 Lite | `gemini-3.1-flash-lite-image` | `1K` (`1024px` also accepted) |
+| Nano Banana 2.1 | `gemini-nano-banana-2.1` | `1K`, `2K`, `4K` |
+| Nano Banana 3 | `gemini-nano-banana-3` | `1K`, `2K`, `4K`, `8K` |
+
+To generate an image, send a text prompt in `contents[].parts`. For an edit,
+add `inlineData` with `mimeType` and base64 `data` to the same message. For
+example, with the Python SDK installed:
+
+```python
+import base64
+from pathlib import Path
+
+from acedatacloud import AceDataCloud
+
+with AceDataCloud(base_url="https://api.acedata.cloud") as client:
+    result = client.gemini.generate_content(
+        model="gemini-nano-banana-3",
+        contents=[{"role": "user", "parts": [{"text": "A blue ceramic mug on a white background."}]}],
+        generationConfig={"responseModalities": ["IMAGE"], "imageConfig": {"imageSize": "1K", "aspectRatio": "1:1"}},
+    )
+
+parts = [
+    part
+    for candidate in result.get("candidates") or []
+    for part in candidate.get("content", {}).get("parts", [])
+    if not part.get("thought") and part.get("inlineData", {}).get("mimeType", "").startswith("image/")
+]
+if not parts:
+    raise SystemExit("No image returned; check the response's finish reason or prompt feedback.")
+
+for index, part in enumerate(parts):
+    image = part["inlineData"]
+    extension = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}.get(image["mimeType"], "img")
+    Path(f"mug-{index}.{extension}").write_bytes(base64.b64decode(image["data"]))
+```
+
+The default size is `1K`. When you set `responseModalities` explicitly, include
+`IMAGE`. The API accepts one candidate (`candidateCount: 1`). A successful
+image result is billed once at the selected model and size, even if it has
+multiple image parts for layers. Text-only results do not incur an image charge.
+For multi-turn editing, keep the original part order and `thoughtSignature`.
+
+### Gemini SDK methods
+
+Set the client base URL to `https://api.acedata.cloud`. Pass the model ID and
+native `contents`; additional fields use the Gemini JSON shape (for example,
+`generationConfig`). Streaming methods keep native response objects, including
+usage frames whose `candidates` can be `null`.
 
 | Language | Client base option | JSON | SSE |
 | --- | --- | --- | --- |
 | Python | `base_url` | `client.gemini.generate_content(...)` | `client.gemini.stream_generate_content(...)` |
 | TypeScript | `baseURL` | `client.gemini.generateContent(...)` | `client.gemini.streamGenerateContent(...)` |
 | Go | `WithBaseURL` | `client.Gemini().GenerateContent(...)` | `client.Gemini().StreamGenerateContent(...)` |
-
-Pass the model ID and native `contents`. Additional fields use the Gemini JSON
-shape, including `systemInstruction`, `generationConfig`, `safetySettings`,
-`tools`, and `toolConfig`. The streaming methods yield native response objects,
-including usage frames whose `candidates` can be `null`.
-
-[Gemini API reference](https://docs.acedata.cloud/openapi/gemini.json)
 
 ## Veo 3.1 Lite
 
@@ -502,37 +592,29 @@ Image, video, and embedding reservations vary by API.
 | [Nano Banana images](https://platform.acedata.cloud/documents/nano-banana-images-integration?lang=en) | 0.35 | [Nano Banana](https://platform.acedata.cloud/services/nano-banana?tab=pricing) |
 | [OpenAI image edits](https://platform.acedata.cloud/documents/openai-images-edits-integration?lang=en) | 0.22 | [OpenAI](https://platform.acedata.cloud/services/openai?tab=pricing) |
 
-## Trial-account concurrency
+Trial accounts can submit concurrent requests, subject to available balance,
+API key limits and each API's rate limits. A reservation reduces the balance
+available to other requests while it is held. If global balance sharing is
+enabled and the application cannot cover the reservation, the Platform can try
+reserving against the global balance instead. At settlement the Platform refunds
+any unused Credits, releases the full reservation on confirmed failure, or charges
+any difference to the original balance. See the
+[global balance and reservation guide](https://platform.acedata.cloud/documents/platform-application-consume-global?lang=en).
 
-Accounts that have neither completed a paid recharge nor received a manual credit
-from an administrator may run only one billable request at a time across all API
-keys and services. Redeeming a recharge card or claiming a gift card at no charge
-adds the card's entitlement but does not lift this limit. Rewards do not lift it
-either. A qualifying recharge or manual credit lifts the concurrency limit, but
-balance and credential limits still apply. The server determines eligibility.
+An accepted asynchronous request, a disconnect, or a timeout does not mean the
+job failed. If you have the task ID, query the original task rather than submitting
+it again. If settlement remains pending, give support the `trace_id`.
 
-Gift-card eligibility is separate from trial concurrency. You can create a gift
-card if you've completed a paid recharge, received a manual credit from an
-administrator, redeemed an administrator-issued recharge card (including older
+## Gift-card eligibility
+
+You can create a gift card if you've completed a paid recharge, received a manual
+credit from an administrator, redeemed an administrator-issued recharge card (including older
 ones), or claimed a gift card whose funding the Platform verified at issuance.
 You still need transferable balance in an eligible application. Signup trial
 credits and credits from older gifts without verified funding are for your own
 use and cannot be gifted. The Platform rechecks older gift links at claim time;
 if the transferable balance is insufficient, the sender can close the gift to
 recover any still-valid unclaimed amount.
-
-An overlapping request returns `429 too_many_requests`, which the SDKs already map
-to `RateLimitError`. Serialize billable calls across integrations using the same
-account rather than switching keys or services. Free task queries remain available;
-Realtime connection authentication does not occupy this ordinary-request slot and
-keeps its existing per-turn billing flow.
-
-For asynchronous generation, acceptance is not completion: wait for the original
-task's final result before submitting another generation. A disconnected client or
-proxy timeout does not mean the task stopped. Continue retrieving the original task
-when its ID is available; if it remains without a final state for an extended period,
-provide its `trace_id` to support. This limit does not change trial API availability
-or billing rules: charges are still settled after the request using actual usage.
 
 ## AI Chat conversations
 

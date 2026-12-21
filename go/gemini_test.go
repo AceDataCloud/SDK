@@ -74,6 +74,46 @@ func TestGeminiNativeContract(t *testing.T) {
 	}
 }
 
+func TestGeminiNativeImageContract(t *testing.T) {
+	for _, tc := range []struct{ model, size string }{
+		{"gemini-3.1-flash-lite-image", "1024px"},
+		{"gemini-nano-banana-2.1", "4K"},
+		{"gemini-nano-banana-3", "8K"},
+	} {
+		t.Run(tc.model, func(t *testing.T) {
+			client := publicContractClient(t, func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodPost || r.URL.RequestURI() != "/v1/models/"+tc.model+":generateContent" {
+					t.Errorf("unexpected image request: %s %s", r.Method, r.URL)
+				}
+				assertPublicJSON(t, r, `{
+					"contents":[{"role":"user","parts":[{"text":"Make the mug blue."},{"inlineData":{"mimeType":"image/png","data":"aW5wdXQ="}}]}],
+					"generationConfig":{"responseModalities":["IMAGE"],"imageConfig":{"imageSize":"`+tc.size+`"}}
+				}`)
+				_, _ = w.Write([]byte(`{"candidates":[{"content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"b3V0cHV0"},"thoughtSignature":"Zml4dHVyZQ=="}]}}]}`))
+			})
+			result, err := client.Gemini().GenerateContent(context.Background(), sdk.GeminiGenerateContentRequest{
+				Model: tc.model,
+				Contents: []map[string]any{{"role": "user", "parts": []map[string]any{
+					{"text": "Make the mug blue."},
+					{"inlineData": map[string]any{"mimeType": "image/png", "data": "aW5wdXQ="}},
+				}}},
+				GenerationConfig: map[string]any{
+					"responseModalities": []string{"IMAGE"}, "imageConfig": map[string]any{"imageSize": tc.size},
+				},
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			candidate := result["candidates"].([]any)[0].(map[string]any)
+			part := candidate["content"].(map[string]any)["parts"].([]any)[0].(map[string]any)
+			image := part["inlineData"].(map[string]any)
+			if image["mimeType"] != "image/png" || image["data"] != "b3V0cHV0" || part["thoughtSignature"] != "Zml4dHVyZQ==" {
+				t.Fatalf("unexpected image part: %v", part)
+			}
+		})
+	}
+}
+
 func TestOmniVideoOriginalTask(t *testing.T) {
 	for _, generationType := range []string{"frame", "reference", "edit", "extend"} {
 		t.Run(generationType, func(t *testing.T) {

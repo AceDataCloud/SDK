@@ -43,6 +43,7 @@ class _Credentials:
         return self._transport.request("GET", "/api/v1/credentials/", params=params, platform=True)
 
     def create(self, *, application_id: str, **kwargs: Any) -> dict[str, Any]:
+        """Create an application key; pass allowed_ips for an IPv4/IPv6 or CIDR allowlist."""
         body = {"application_id": application_id, **kwargs}
         return self._transport.request("POST", "/api/v1/credentials/", json=body, platform=True)
 
@@ -61,6 +62,7 @@ class _AsyncCredentials:
         return await self._transport.request("GET", "/api/v1/credentials/", params=params, platform=True)
 
     async def create(self, *, application_id: str, **kwargs: Any) -> dict[str, Any]:
+        """Create an application key; pass allowed_ips for an IPv4/IPv6 or CIDR allowlist."""
         body = {"application_id": application_id, **kwargs}
         return await self._transport.request("POST", "/api/v1/credentials/", json=body, platform=True)
 

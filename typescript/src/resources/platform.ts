@@ -29,7 +29,12 @@ class Credentials {
     return this.transport.request('GET', '/api/v1/credentials/', { params, platform: true });
   }
 
-  async create(opts: { applicationId: string; [key: string]: unknown }): Promise<Record<string, unknown>> {
+  async create(opts: {
+    applicationId: string;
+    /** Restrict this key to IPv4/IPv6 addresses or CIDRs. Null and [] mean unrestricted. */
+    allowed_ips?: string[] | null;
+    [key: string]: unknown;
+  }): Promise<Record<string, unknown>> {
     const { applicationId, ...rest } = opts;
     return this.transport.request('POST', '/api/v1/credentials/', {
       json: { application_id: applicationId, ...rest },

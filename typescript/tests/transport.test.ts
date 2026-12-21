@@ -208,6 +208,23 @@ describe('Transport API base URL', () => {
     expect(JSON.parse(fetchMock.mock.calls[2][1]!.body as string)).toEqual({ service_id: 'svc-1' });
   });
 
+  it.each([undefined, null, [], ['192.0.2.0/24', '2001:db8::1']].map(value => [value]))(
+    'preserves credential IP restrictions %p', async (allowed_ips) => {
+      const payload = { id: 'cred-1', allowed_ips: allowed_ips?.length ? allowed_ips : null };
+      const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValueOnce(Response.json(payload, { status: 201 }));
+      const client = new AceDataCloud({ apiToken: 'fixture-account-token', maxRetries: 0 });
+
+      expect(await client.platform.credentials.create({ applicationId: 'app-1', allowed_ips })).toEqual(payload);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [url, options] = fetchMock.mock.calls[0];
+      expect(url).toBe('https://platform.acedata.cloud/api/v1/credentials/');
+      expect(options?.method).toBe('POST');
+      expect(JSON.parse(options?.body as string)).toEqual({
+        application_id: 'app-1', ...(allowed_ips === undefined ? {} : { allowed_ips }),
+      });
+    },
+  );
+
   it('fetches compact document navigation with pagination and repeated IDs', async () => {
     const ids = ['00549e5b-5743-4561-89ae-0bce8ad3173b', 'e50aac04-d8d2-427e-a350-e2af655199a5'];
     const page = { count: 2, items: [{ id: ids[1], parent_id: ids[0] }] };
