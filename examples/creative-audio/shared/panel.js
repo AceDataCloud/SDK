@@ -75,20 +75,16 @@ export function mountPanel(root, insertTrack, translate = english, openLink) {
       if (revision === original) loadButton.disabled = false;
     }
   };
-  let attempt;
   bindFormAction(generation, async () => {
     const prompt = generation.querySelector("textarea").value.trim();
     if (!token.value.trim()) { status.textContent = translate("tokenRequired"); return; }
     const asset = owned.get(selector.value) || null;
-    const intent = JSON.stringify([revision, prompt, asset?.id, asset?.type]);
-    if (attempt?.intent !== intent) attempt = { intent, key: crypto.randomUUID() };
     generateButton.disabled = true;
     try {
-      const id = await generateTrack(token.value, prompt, attempt.key, fetch, asset);
+      const id = await generateTrack(token.value, prompt, fetch, asset);
       task.value = id;
       root.querySelector("details").open = false;
       status.textContent = translate("accepted");
-      attempt = undefined;
     } catch (error) {
       status.textContent = translate("uncertain");
     } finally { generateButton.disabled = false; }

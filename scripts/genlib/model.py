@@ -345,27 +345,17 @@ class Endpoint:
                         param.schema["x-go-optional-pointer"] = True
         header_parameters = [
             p for p in (operation(spec).get("parameters") or [])
-            if p.get("in") == "header" and p.get("name") != "accept"
+            if p.get("in") == "header" and p.get("name", "").lower() not in {"accept", "idempotency-key"}
         ]
         self.header_params = [
             Param(p["name"], p.get("schema") or {}, bool(p.get("required")))
             for p in header_parameters
         ]
-        # ACE Music documents this retry option in its guides and omits it from
-        # the request forms. Preserve the SDK argument for paid submissions.
-        if path in {"/acemusic/audios", "/acemusic/assets"} and not any(
-            param.name.lower() == "idempotency-key" for param in self.header_params
-        ):
-            self.header_params.append(Param("Idempotency-Key", {"type": "string"}, False))
         self.pollable = "async" in props or pollable
         self.async_default: bool | None = True
         self.fixed_action: str | None = None
         self.accepts_callback = "callback_url" in props if path == "/magi/tasks" else True
         self.result_type: str | None = None
-
-    @property
-    def requires_idempotency_key(self) -> bool:
-        return any(p.required and p.name.lower() == "idempotency-key" for p in self.header_params)
 
     @property
     def body_params(self) -> list[Param]:
@@ -459,13 +449,6 @@ def suno_beta_operations(alias: str, path: str, spec: dict) -> list[Endpoint]:
         endpoint.pollable = "async" in properties
         endpoint.async_default = properties.get("async", {}).get("default")
         endpoint.accepts_callback = "callback_url" in properties
-        if path == "/suno/projects":
-            key, = [p for p in endpoint.header_params if p.name.lower() == "idempotency-key"]
-            key.required = action != "retrieve"
-            key.description = "Caller-supplied key for this project operation. Reuse it with the original payload."
-        elif action == "create" and not any(p.name.lower() == "idempotency-key" for p in endpoint.header_params):
-            # Custom-model creation supports this header in the worker and native MCP.
-            endpoint.header_params.append(Param("Idempotency-Key", {"type": "string"}, False))
         endpoints.append(endpoint)
     if {op.fixed_action for op in endpoints} != set(methods):
         raise ValueError(f"{path}: public action schemas differ from the SDK method list")

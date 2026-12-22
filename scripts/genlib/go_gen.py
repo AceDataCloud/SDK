@@ -140,16 +140,10 @@ def _method(svc: Service, ep, struct: str) -> str:
     doc = (ep.summary or f"Call {ep.path}.").replace("\n", " ")
 
     lines = [f"// {method} {doc[:150]}"]
-    key_check = [
-        '\tif strings.TrimSpace(req.IdempotencyKey) == "" {',
-        '\t\treturn nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}',
-        '\t}',
-    ] if ep.requires_idempotency_key else []
     if ep.pollable:
         lines.append(
             f"func (c *{receiver}) {method}(ctx context.Context, req {struct}) (*TaskHandle, error) {{"
         )
-        lines.extend(key_check)
         for p in ep.body_params:
             if p.type == "array" and p.schema.get("items", {}).get("type") == "string" and p.schema.get("minItems") == p.schema.get("maxItems") == 1:
                 field = _field_name(p.name)
@@ -180,7 +174,6 @@ def _method(svc: Service, ep, struct: str) -> str:
         lines.append(
             f"func (c *{receiver}) {method}(ctx context.Context, req {struct}) ({result_type}, error) {{"
         )
-        lines.extend(key_check)
         if ep.result_type:
             lines.append(f"\treturn decodeAcemusicAssetResponse[{ep.result_type}](c.t.do(ctx, requestOpts{{")
         else:
@@ -203,8 +196,6 @@ def _method(svc: Service, ep, struct: str) -> str:
 
 def render(svc: Service) -> str:
     header = HEADER
-    if any(ep.requires_idempotency_key for ep in svc.endpoints):
-        header = header.replace('import "context"', 'import (\n\t"context"\n\t"strings"\n)')
     out = [header, ""]
     out.append(f"// {svc.class_name} is the {svc.alias} provider client.")
     out.append(f"type {svc.class_name} struct {{")

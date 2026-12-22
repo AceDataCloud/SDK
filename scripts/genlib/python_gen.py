@@ -189,11 +189,6 @@ def _method(svc: Service, ep, aliases: dict[str, str], consts: dict[str, str], *
     else:
         lines.append(f"    ) -> {ep.result_type or 'dict[str, Any]'}:")
     lines.extend(_docstring(doc))
-    if ep.requires_idempotency_key:
-        lines.extend([
-            "        if not isinstance(idempotency_key, str) or not idempotency_key.strip():",
-            '            raise ValueError("Idempotency-Key must be supplied for this operation")',
-        ])
     lines.append(_body(sorted(ep.body_params, key=lambda p: not p.required), consts=consts, method=ep.method, accepts_callback=ep.accepts_callback, fixed_action=ep.fixed_action))
 
     header_entries = ", ".join(

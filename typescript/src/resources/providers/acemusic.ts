@@ -48,7 +48,6 @@ export interface AcemusicGenerateOptions {
   assetId?: string;
   /** Reference asset type. It must match the imported asset. */
   assetType?: "midi" | "image" | "video";
-  idempotencyKey?: string;
   /** Submit asynchronously and poll. Defaults to true. */
   async?: boolean;
   /** Wait for completion before returning the handle. */
@@ -67,7 +66,6 @@ export interface AcemusicUploadAssetOptions {
   url: string;
   /** Optional asset display name. */
   name?: string;
-  idempotencyKey?: string;
   /** Submit asynchronously and poll. Defaults to true. */
   async?: boolean;
   /** Wait for completion before returning the handle. */
@@ -146,13 +144,13 @@ export class Acemusic {
     if (options.assetId !== undefined) body["asset_id"] = options.assetId;
     if (options.assetType !== undefined) body["asset_type"] = options.assetType;
     for (const [key, value] of Object.entries(options)) {
-      if (!["action", "assetId", "assetType", "async", "audioId", "audioInfluence", "audioUrl", "callbackUrl", "custom", "idempotencyKey", "lyric", "mashupAudioIds", "maxWait", "model", "name", "pollInterval", "prompt", "style", "styleInfluence", "title", "wait"].includes(key) && value !== undefined) {
+      if (!["action", "assetId", "assetType", "async", "audioId", "audioInfluence", "audioUrl", "callbackUrl", "custom", "lyric", "mashupAudioIds", "maxWait", "model", "name", "pollInterval", "prompt", "style", "styleInfluence", "title", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
     body.async = options.async ?? true;
-    const result = (await this.transport.request('POST', "/acemusic/audios", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    const result = (await this.transport.request('POST', "/acemusic/audios", { json: body })) as Record<string, unknown>;
     const handle = new TaskHandle(taskId(result), "/acemusic/tasks", this.transport, result);
     if (options.wait) {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });
@@ -167,14 +165,14 @@ export class Acemusic {
     body["url"] = options.url;
     if (options.name !== undefined) body["name"] = options.name;
     for (const [key, value] of Object.entries(options)) {
-      if (!["async", "callbackUrl", "idempotencyKey", "maxWait", "name", "pollInterval", "type", "url", "wait"].includes(key) && value !== undefined) {
+      if (!["async", "callbackUrl", "maxWait", "name", "pollInterval", "type", "url", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     body.action = "upload";
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
     body.async = options.async ?? true;
-    const result = (await this.transport.request('POST', "/acemusic/assets", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    const result = (await this.transport.request('POST', "/acemusic/assets", { json: body })) as Record<string, unknown>;
     const handle = new TaskHandle(taskId(result), "/acemusic/tasks", this.transport, result);
     if (options.wait) {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });

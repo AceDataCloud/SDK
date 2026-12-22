@@ -143,16 +143,6 @@
               }
             }
           },
-          "409": {
-            "description": "Idempotency key reused with a different request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AceMusicError"
-                }
-              }
-            }
-          },
           "429": {
             "description": "Rate limit exceeded.",
             "content": {

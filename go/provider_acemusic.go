@@ -42,8 +42,6 @@ type AcemusicGenerateRequest struct {
 	AssetID string
 	// Reference asset type. It must match the imported asset.
 	AssetType string
-	// optional
-	IdempotencyKey string
 	// Async submits without blocking; poll the returned handle. Defaults true.
 	Async *bool
 	// CallbackURL optionally receives the completion webhook.
@@ -122,13 +120,6 @@ func (c *Acemusic) Generate(ctx context.Context, req AcemusicGenerateRequest) (*
 		Method: "POST",
 		Path:   "/acemusic/audios",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 	if err != nil {
 		return nil, err
@@ -144,8 +135,6 @@ type AcemusicUploadAssetRequest struct {
 	URL string
 	// Optional asset display name.
 	Name string
-	// optional
-	IdempotencyKey string
 	// Async submits without blocking; poll the returned handle. Defaults true.
 	Async *bool
 	// CallbackURL optionally receives the completion webhook.
@@ -183,13 +172,6 @@ func (c *Acemusic) UploadAsset(ctx context.Context, req AcemusicUploadAssetReque
 		Method: "POST",
 		Path:   "/acemusic/assets",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 	if err != nil {
 		return nil, err

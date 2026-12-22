@@ -176,7 +176,8 @@ export class Transport {
     const tripoSubmission = ['/tripo/generations', '/tripo/models', '/tripo/animations'].includes(path);
     const assetUpload = path === '/acemusic/assets' && opts.json?.action !== 'retrieve';
     const mayRetry = !assetUpload && !['/acemusic/audios', '/acemusic/lyrics', '/magi/videos'].includes(path) &&
-      (!tripoSubmission || Object.entries(headers).some(([key,value]) => key.toLowerCase() === 'idempotency-key' && value));
+      !tripoSubmission && !(['/suno/projects', '/suno/custom-models'].includes(path) &&
+        !['retrieve', 'retrieve_batch'].includes(String(opts.json?.action)));
     let url = `${base}${path}`;
     if (opts.params) {
       const qs = new URLSearchParams(opts.params).toString();

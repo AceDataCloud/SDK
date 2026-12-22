@@ -466,10 +466,7 @@ status and to generate audio after the model reaches `ready`.
 | Go | `CreateCustomModel`, `GetCustomModel` | `CreateProject`, `GetProject` |
 
 Keep the project's `data.id` and latest `version_id` for operations that modify
-the project. Every project write requires a caller-supplied `Idempotency-Key`
-of at most 128 characters. Reuse the same key and payload when recovering a
-write. Reusing the key for the same action with a different payload returns
-HTTP 409. Custom model creation also accepts an optional key.
+the project. Check the original project or task before repeating a write.
 
 Custom model generation and project upload, add track, generate track, replace
 section, commit candidate, and render return task handles. Poll the returned
@@ -747,9 +744,7 @@ A task targets two MP3 candidates. Preserve the original task ID for polling;
 partial failure is terminal and does not become full success because one audio URL
 exists. ACE Music generation/lyrics submissions are not automatically retried after
 network or server errors. Reconcile a lost submission before creating a replacement.
-For song generation and reference asset uploads, supply `idempotency_key` in Python,
-`idempotencyKey` in TypeScript, or `IdempotencyKey` in Go. Reuse the same key and
-request body to recover the original task after a lost response.
+Save the task ID and query the original task if a response is lost. Do not automatically resubmit.
 Package publication and API deployment are release prerequisites.
 
 For `acemusic-v1.1` custom generation, cover, or mashup, set `style_influence` (Python), `styleInfluence` (TypeScript), or `StyleInfluence` (Go) to a whole number from 1 to 100; omission uses the server default of 80. A mashup takes two or three distinct, compatible tracks you own, identified by their track IDs, not task IDs. `audio_influence` remains a separate control for cover and mashup.
@@ -766,7 +761,7 @@ unset page fields remain omitted so offset queries stay valid.
 The `tripo` provider exposes generation, model processing, animation and task retrieval in all three clients. In Python, submit and retrieve the same task with:
 
 ```python
-job = client.tripo.generate(prompt="A wooden chair", texture="none", idempotency_key="chair-01")
+job = client.tripo.generate(prompt="A wooden chair", texture="none")
 result = client.tripo.tasks(id=job.id)
 ```
 
