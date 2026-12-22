@@ -44,14 +44,14 @@ export async function listAssets(token, page = 1, send = fetch) {
   };
 }
 
-export async function generateTrack(token, prompt, key, send = fetch, asset = null) {
+export async function generateTrack(token, prompt, send = fetch, asset = null) {
   if (!token.trim() || !prompt.trim()) throw new Error("Enter an application token and describe the soundtrack.");
   if (asset && (!asset.id || !assetTypes.has(asset.type) || asset.status !== "available")) {
     throw new Error("Select an available reference asset.");
   }
   const response = await send("https://api.acedata.cloud/acemusic/audios", {
     method: "POST", redirect: "error", credentials: "omit",
-    headers: { Authorization: "Bearer " + token.trim(), "Content-Type": "application/json", "Idempotency-Key": key },
+    headers: { Authorization: "Bearer " + token.trim(), "Content-Type": "application/json" },
     body: JSON.stringify({ action: "generate", custom: false, async: true, model: "acemusic-v1.1",
       prompt: prompt.trim(), ...(asset && { asset_id: asset.id, asset_type: asset.type }) }),
   });

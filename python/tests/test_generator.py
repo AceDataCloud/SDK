@@ -201,7 +201,7 @@ def test_hyphenated_header_has_valid_python_parameter_and_wire_name():
     )
     source = render(service)
     compile(source, "acemusic-generated", "exec")
-    assert '"Idempotency-Key": idempotency_key' in source
+    assert "idempotency_key" not in source
 
 
 def test_acemusic_task_generation_keeps_distinct_action_types_and_pagination():

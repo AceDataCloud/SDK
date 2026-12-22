@@ -134,9 +134,7 @@ CASES = [
 )
 async def test_suno_beta_contract(asynchronous, method, path, action, fields, result, task_id) -> None:
     project_write = path == PROJECTS and action != "retrieve"
-    key = f"caller-{action}" if project_write or method == "create_custom_model" else None
-    error_key = f"conflicting-{action}" if project_write else key
-    status, code = (409, "idempotency_key_conflict") if project_write else (400, "bad_request")
+    status, code = (409, "request_conflict") if project_write else (400, "bad_request")
     error_type = APIError if project_write else ValidationError
     wire_body = {"action": action, **fields}
     if task_id and path == PROJECTS:
@@ -145,8 +143,6 @@ async def test_suno_beta_contract(asynchronous, method, path, action, fields, re
     options = dict(fields)
     if "async" in options:
         options["async_"] = options.pop("async")
-    if key is not None:
-        options["idempotency_key"] = key
     accepted = {"task_id": task_id, "trace_id": "acceptance-trace"} if task_id else result
 
     with respx.mock() as router:
@@ -164,13 +160,6 @@ async def test_suno_beta_contract(asynchronous, method, path, action, fields, re
             else:
                 client = stack.enter_context(AceDataCloud(api_token="fixture", base_url=BASE))
             invoke = getattr(client.suno, method)
-            if project_write:
-                with pytest.raises(ValueError, match="Idempotency-Key"):
-                    rejected = invoke(**{**options, "idempotency_key": "  "})
-                    if isawaitable(rejected):
-                        await rejected
-                assert not submit.called
-
             response = invoke(**options)
             if isawaitable(response):
                 response = await response
@@ -193,17 +182,16 @@ async def test_suno_beta_contract(asynchronous, method, path, action, fields, re
                 assert response == result
 
             with pytest.raises(error_type) as caught:
-                rejected_options = {**options, "idempotency_key": error_key} if project_write else options
-                rejected = invoke(**rejected_options)
+                rejected = invoke(**options)
                 if isawaitable(rejected):
                     await rejected
             assert (caught.value.status_code, caught.value.code, caught.value.trace_id) == (status, code, "error-trace")
 
         assert submit.call_count == 2
-        for index, call in enumerate(submit.calls):
+        for call in submit.calls:
             assert json.dumps(json.loads(call.request.content), sort_keys=True) == json.dumps(wire_body, sort_keys=True)
             assert call.request.headers["Authorization"] == "Bearer fixture"
-            assert call.request.headers.get("Idempotency-Key") == (key, error_key)[index]
+            assert "Idempotency-Key" not in call.request.headers
 
 
 def test_suno_custom_generation_with_omitted_async_is_terminal() -> None:

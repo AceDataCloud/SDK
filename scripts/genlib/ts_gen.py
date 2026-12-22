@@ -93,12 +93,6 @@ def _method(svc: Service, ep) -> str:
         lines.append(f"  async {method}({arg}): Promise<TaskHandle> {{")
     else:
         lines.append(f"  async {method}({arg}): Promise<{result_type}> {{")
-    if ep.requires_idempotency_key:
-        lines.extend([
-            "    if (typeof options?.idempotencyKey !== 'string' || !options.idempotencyKey.trim()) {",
-            '      throw new Error("Idempotency-Key must be supplied for this operation");',
-            "    }",
-        ])
     lines.extend(_body(ep))
     header_entries = ", ".join(
         f"{json.dumps(p.name)}: options.{camel(p.name)}" for p in ep.header_params

@@ -247,7 +247,6 @@ export interface SunoCreateCustomModelOptions {
   name: string;
   /** Suno Custom Models Audio Urls */
   audioUrls: string[];
-  idempotencyKey?: string;
   callbackUrl?: string;
   /** Any parameter added upstream before the SDK is regenerated. */
   [key: string]: unknown;
@@ -306,8 +305,6 @@ export interface SunoArchiveCustomModelOptions {
 export interface SunoCreateProjectOptions {
   /** Suno Projects Param Create Title */
   title: string;
-  /** Caller-supplied key for this project operation. Reuse it with the original payload. */
-  idempotencyKey: string;
   /** Any parameter added upstream before the SDK is regenerated. */
   [key: string]: unknown;
 }
@@ -315,8 +312,6 @@ export interface SunoCreateProjectOptions {
 export interface SunoGetProjectOptions {
   /** Suno Projects Param Id */
   id: string;
-  /** Caller-supplied key for this project operation. Reuse it with the original payload. */
-  idempotencyKey?: string;
   /** Any parameter added upstream before the SDK is regenerated. */
   [key: string]: unknown;
 }
@@ -326,8 +321,6 @@ export interface SunoSaveProjectOptions {
   id: string;
   /** Suno Projects Param State */
   state: Record<string, unknown>;
-  /** Caller-supplied key for this project operation. Reuse it with the original payload. */
-  idempotencyKey: string;
   /** Suno Projects Initial Save */
   versionId?: string;
   /** Suno Projects Param Save Title */
@@ -343,8 +336,6 @@ export interface SunoUploadProjectAudioOptions {
   versionId: string;
   /** Suno Projects Param Audio Url */
   audioUrl: string;
-  /** Caller-supplied key for this project operation. Reuse it with the original payload. */
-  idempotencyKey: string;
   /** Submit asynchronously and poll. Defaults to true. */
   async?: boolean;
   /** Wait for completion before returning the handle. */
@@ -363,8 +354,6 @@ export interface SunoAddProjectTrackOptions {
   versionId: string;
   /** Suno Projects Param Audio Id */
   audioId: string;
-  /** Caller-supplied key for this project operation. Reuse it with the original payload. */
-  idempotencyKey: string;
   /** Suno Projects Param Track Name */
   name?: string;
   /** Suno Projects Param Add Start Beats */
@@ -405,8 +394,6 @@ export interface SunoGenerateProjectTrackOptions {
   renderAudioId: string;
   /** Suno Projects Param Stem Control Tags */
   stemControlTags: string;
-  /** Caller-supplied key for this project operation. Reuse it with the original payload. */
-  idempotencyKey: string;
   /** Suno Projects Param Candidate Title */
   title?: string;
   /** Suno Projects Param Tags */
@@ -443,8 +430,6 @@ export interface SunoReplaceProjectSectionOptions {
   startSeconds: number;
   /** Suno Projects Param End Seconds */
   endSeconds: number;
-  /** Caller-supplied key for this project operation. Reuse it with the original payload. */
-  idempotencyKey: string;
   /** Suno Projects Param Candidate Title */
   title?: string;
   /** Suno Projects Param Tags */
@@ -479,8 +464,6 @@ export interface SunoCommitProjectCandidateOptions {
   candidateId: string;
   /** Suno Projects Candidate Placement */
   trackId: string;
-  /** Caller-supplied key for this project operation. Reuse it with the original payload. */
-  idempotencyKey: string;
   /** Suno Projects Param Commit Start Beats */
   startBeats?: number;
   /** Suno Projects Param Commit End Beats */
@@ -507,8 +490,6 @@ export interface SunoRemoveProjectTrackOptions {
   versionId: string;
   /** Suno Projects Param Remove Track Id */
   trackId: string;
-  /** Caller-supplied key for this project operation. Reuse it with the original payload. */
-  idempotencyKey: string;
   /** Any parameter added upstream before the SDK is regenerated. */
   [key: string]: unknown;
 }
@@ -520,8 +501,6 @@ export interface SunoRenderProjectOptions {
   versionId: string;
   /** Suno Projects Param Render Title */
   title: string;
-  /** Caller-supplied key for this project operation. Reuse it with the original payload. */
-  idempotencyKey: string;
   /** Suno Projects Param Render Lyrics */
   lyrics?: string;
   /** Suno Projects Param Tags */
@@ -805,13 +784,13 @@ export class Suno {
     body["name"] = options.name;
     body["audio_urls"] = options.audioUrls;
     for (const [key, value] of Object.entries(options)) {
-      if (!["async", "audioUrls", "callbackUrl", "idempotencyKey", "maxWait", "name", "pollInterval", "wait"].includes(key) && value !== undefined) {
+      if (!["async", "audioUrls", "callbackUrl", "maxWait", "name", "pollInterval", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     body.action = "create";
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
-    return (await this.transport.request('POST', "/suno/custom-models", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    return (await this.transport.request('POST', "/suno/custom-models", { json: body })) as Record<string, unknown>;
   }
 
   /** Suno Beta generate operation on /suno/custom-models. */
@@ -887,18 +866,15 @@ export class Suno {
 
   /** Suno Beta create operation on /suno/projects. */
   async createProject(options: SunoCreateProjectOptions): Promise<Record<string, unknown>> {
-    if (typeof options?.idempotencyKey !== 'string' || !options.idempotencyKey.trim()) {
-      throw new Error("Idempotency-Key must be supplied for this operation");
-    }
     const body: Record<string, unknown> = {};
     body["title"] = options.title;
     for (const [key, value] of Object.entries(options)) {
-      if (!["async", "callbackUrl", "idempotencyKey", "maxWait", "pollInterval", "title", "wait"].includes(key) && value !== undefined) {
+      if (!["async", "callbackUrl", "maxWait", "pollInterval", "title", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     body.action = "create";
-    return (await this.transport.request('POST', "/suno/projects", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    return (await this.transport.request('POST', "/suno/projects", { json: body })) as Record<string, unknown>;
   }
 
   /** Suno Beta retrieve operation on /suno/projects. */
@@ -906,51 +882,45 @@ export class Suno {
     const body: Record<string, unknown> = {};
     body["id"] = options.id;
     for (const [key, value] of Object.entries(options)) {
-      if (!["async", "callbackUrl", "id", "idempotencyKey", "maxWait", "pollInterval", "wait"].includes(key) && value !== undefined) {
+      if (!["async", "callbackUrl", "id", "maxWait", "pollInterval", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     body.action = "retrieve";
-    return (await this.transport.request('POST', "/suno/projects", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    return (await this.transport.request('POST', "/suno/projects", { json: body })) as Record<string, unknown>;
   }
 
   /** Suno Beta save operation on /suno/projects. */
   async saveProject(options: SunoSaveProjectOptions): Promise<Record<string, unknown>> {
-    if (typeof options?.idempotencyKey !== 'string' || !options.idempotencyKey.trim()) {
-      throw new Error("Idempotency-Key must be supplied for this operation");
-    }
     const body: Record<string, unknown> = {};
     body["id"] = options.id;
     body["state"] = options.state;
     if (options.versionId !== undefined) body["version_id"] = options.versionId;
     if (options.title !== undefined) body["title"] = options.title;
     for (const [key, value] of Object.entries(options)) {
-      if (!["async", "callbackUrl", "id", "idempotencyKey", "maxWait", "pollInterval", "state", "title", "versionId", "wait"].includes(key) && value !== undefined) {
+      if (!["async", "callbackUrl", "id", "maxWait", "pollInterval", "state", "title", "versionId", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     body.action = "save";
-    return (await this.transport.request('POST', "/suno/projects", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    return (await this.transport.request('POST', "/suno/projects", { json: body })) as Record<string, unknown>;
   }
 
   /** Suno Beta upload operation on /suno/projects. */
   async uploadProjectAudio(options: SunoUploadProjectAudioOptions): Promise<TaskHandle> {
-    if (typeof options?.idempotencyKey !== 'string' || !options.idempotencyKey.trim()) {
-      throw new Error("Idempotency-Key must be supplied for this operation");
-    }
     const body: Record<string, unknown> = {};
     body["id"] = options.id;
     body["version_id"] = options.versionId;
     body["audio_url"] = options.audioUrl;
     for (const [key, value] of Object.entries(options)) {
-      if (!["async", "audioUrl", "callbackUrl", "id", "idempotencyKey", "maxWait", "pollInterval", "versionId", "wait"].includes(key) && value !== undefined) {
+      if (!["async", "audioUrl", "callbackUrl", "id", "maxWait", "pollInterval", "versionId", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     body.action = "upload";
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
     body.async = options.async ?? true;
-    const result = (await this.transport.request('POST', "/suno/projects", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    const result = (await this.transport.request('POST', "/suno/projects", { json: body })) as Record<string, unknown>;
     const handle = new TaskHandle(taskId(result), "/suno/tasks", this.transport, result);
     if (options.wait) {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });
@@ -960,9 +930,6 @@ export class Suno {
 
   /** Suno Beta add_track operation on /suno/projects. */
   async addProjectTrack(options: SunoAddProjectTrackOptions): Promise<TaskHandle> {
-    if (typeof options?.idempotencyKey !== 'string' || !options.idempotencyKey.trim()) {
-      throw new Error("Idempotency-Key must be supplied for this operation");
-    }
     const body: Record<string, unknown> = {};
     body["id"] = options.id;
     body["version_id"] = options.versionId;
@@ -974,14 +941,14 @@ export class Suno {
     if (options.title !== undefined) body["title"] = options.title;
     if (options.color !== undefined) body["color"] = options.color;
     for (const [key, value] of Object.entries(options)) {
-      if (!["async", "audioId", "callbackUrl", "color", "endBeats", "gain", "id", "idempotencyKey", "maxWait", "name", "pollInterval", "startBeats", "title", "versionId", "wait"].includes(key) && value !== undefined) {
+      if (!["async", "audioId", "callbackUrl", "color", "endBeats", "gain", "id", "maxWait", "name", "pollInterval", "startBeats", "title", "versionId", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     body.action = "add_track";
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
     body.async = options.async ?? true;
-    const result = (await this.transport.request('POST', "/suno/projects", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    const result = (await this.transport.request('POST', "/suno/projects", { json: body })) as Record<string, unknown>;
     const handle = new TaskHandle(taskId(result), "/suno/tasks", this.transport, result);
     if (options.wait) {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });
@@ -991,9 +958,6 @@ export class Suno {
 
   /** Suno Beta generate_track operation on /suno/projects. */
   async generateProjectTrack(options: SunoGenerateProjectTrackOptions): Promise<TaskHandle> {
-    if (typeof options?.idempotencyKey !== 'string' || !options.idempotencyKey.trim()) {
-      throw new Error("Idempotency-Key must be supplied for this operation");
-    }
     const body: Record<string, unknown> = {};
     body["id"] = options.id;
     body["version_id"] = options.versionId;
@@ -1010,14 +974,14 @@ export class Suno {
     if (options.instrumental !== undefined) body["instrumental"] = options.instrumental;
     if (options.vocalGender !== undefined) body["vocal_gender"] = options.vocalGender;
     for (const [key, value] of Object.entries(options)) {
-      if (!["async", "callbackUrl", "endSeconds", "id", "idempotencyKey", "instrumental", "maxWait", "model", "negativeTags", "pollInterval", "prompt", "renderAudioId", "sourceAudioId", "startSeconds", "stemControlTags", "tags", "title", "versionId", "vocalGender", "wait"].includes(key) && value !== undefined) {
+      if (!["async", "callbackUrl", "endSeconds", "id", "instrumental", "maxWait", "model", "negativeTags", "pollInterval", "prompt", "renderAudioId", "sourceAudioId", "startSeconds", "stemControlTags", "tags", "title", "versionId", "vocalGender", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     body.action = "generate_track";
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
     body.async = options.async ?? true;
-    const result = (await this.transport.request('POST', "/suno/projects", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    const result = (await this.transport.request('POST', "/suno/projects", { json: body })) as Record<string, unknown>;
     const handle = new TaskHandle(taskId(result), "/suno/tasks", this.transport, result);
     if (options.wait) {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });
@@ -1027,9 +991,6 @@ export class Suno {
 
   /** Suno Beta replace_section operation on /suno/projects. */
   async replaceProjectSection(options: SunoReplaceProjectSectionOptions): Promise<TaskHandle> {
-    if (typeof options?.idempotencyKey !== 'string' || !options.idempotencyKey.trim()) {
-      throw new Error("Idempotency-Key must be supplied for this operation");
-    }
     const body: Record<string, unknown> = {};
     body["id"] = options.id;
     body["version_id"] = options.versionId;
@@ -1044,14 +1005,14 @@ export class Suno {
     if (options.fixed !== undefined) body["fixed"] = options.fixed;
     if (options.negativeTags !== undefined) body["negative_tags"] = options.negativeTags;
     for (const [key, value] of Object.entries(options)) {
-      if (!["async", "callbackUrl", "endSeconds", "fixed", "id", "idempotencyKey", "maxWait", "model", "negativeTags", "pollInterval", "prompt", "replacementLyrics", "sourceAudioId", "startSeconds", "tags", "title", "versionId", "wait"].includes(key) && value !== undefined) {
+      if (!["async", "callbackUrl", "endSeconds", "fixed", "id", "maxWait", "model", "negativeTags", "pollInterval", "prompt", "replacementLyrics", "sourceAudioId", "startSeconds", "tags", "title", "versionId", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     body.action = "replace_section";
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
     body.async = options.async ?? true;
-    const result = (await this.transport.request('POST', "/suno/projects", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    const result = (await this.transport.request('POST', "/suno/projects", { json: body })) as Record<string, unknown>;
     const handle = new TaskHandle(taskId(result), "/suno/tasks", this.transport, result);
     if (options.wait) {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });
@@ -1061,9 +1022,6 @@ export class Suno {
 
   /** Suno Beta commit_candidate operation on /suno/projects. */
   async commitProjectCandidate(options: SunoCommitProjectCandidateOptions): Promise<TaskHandle> {
-    if (typeof options?.idempotencyKey !== 'string' || !options.idempotencyKey.trim()) {
-      throw new Error("Idempotency-Key must be supplied for this operation");
-    }
     const body: Record<string, unknown> = {};
     body["id"] = options.id;
     body["version_id"] = options.versionId;
@@ -1075,14 +1033,14 @@ export class Suno {
     if (options.name !== undefined) body["name"] = options.name;
     if (options.gain !== undefined) body["gain"] = options.gain;
     for (const [key, value] of Object.entries(options)) {
-      if (!["async", "callbackUrl", "candidateId", "endBeats", "gain", "id", "idempotencyKey", "maxWait", "name", "operationId", "pollInterval", "startBeats", "trackId", "versionId", "wait"].includes(key) && value !== undefined) {
+      if (!["async", "callbackUrl", "candidateId", "endBeats", "gain", "id", "maxWait", "name", "operationId", "pollInterval", "startBeats", "trackId", "versionId", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     body.action = "commit_candidate";
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
     body.async = options.async ?? true;
-    const result = (await this.transport.request('POST', "/suno/projects", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    const result = (await this.transport.request('POST', "/suno/projects", { json: body })) as Record<string, unknown>;
     const handle = new TaskHandle(taskId(result), "/suno/tasks", this.transport, result);
     if (options.wait) {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });
@@ -1092,27 +1050,21 @@ export class Suno {
 
   /** Suno Beta remove_track operation on /suno/projects. */
   async removeProjectTrack(options: SunoRemoveProjectTrackOptions): Promise<Record<string, unknown>> {
-    if (typeof options?.idempotencyKey !== 'string' || !options.idempotencyKey.trim()) {
-      throw new Error("Idempotency-Key must be supplied for this operation");
-    }
     const body: Record<string, unknown> = {};
     body["id"] = options.id;
     body["version_id"] = options.versionId;
     body["track_id"] = options.trackId;
     for (const [key, value] of Object.entries(options)) {
-      if (!["async", "callbackUrl", "id", "idempotencyKey", "maxWait", "pollInterval", "trackId", "versionId", "wait"].includes(key) && value !== undefined) {
+      if (!["async", "callbackUrl", "id", "maxWait", "pollInterval", "trackId", "versionId", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     body.action = "remove_track";
-    return (await this.transport.request('POST', "/suno/projects", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    return (await this.transport.request('POST', "/suno/projects", { json: body })) as Record<string, unknown>;
   }
 
   /** Suno Beta render operation on /suno/projects. */
   async renderProject(options: SunoRenderProjectOptions): Promise<TaskHandle> {
-    if (typeof options?.idempotencyKey !== 'string' || !options.idempotencyKey.trim()) {
-      throw new Error("Idempotency-Key must be supplied for this operation");
-    }
     const body: Record<string, unknown> = {};
     body["id"] = options.id;
     body["version_id"] = options.versionId;
@@ -1122,14 +1074,14 @@ export class Suno {
     if (options.startBeats !== undefined) body["start_beats"] = options.startBeats;
     if (options.endBeats !== undefined) body["end_beats"] = options.endBeats;
     for (const [key, value] of Object.entries(options)) {
-      if (!["async", "callbackUrl", "endBeats", "id", "idempotencyKey", "lyrics", "maxWait", "pollInterval", "startBeats", "tags", "title", "versionId", "wait"].includes(key) && value !== undefined) {
+      if (!["async", "callbackUrl", "endBeats", "id", "lyrics", "maxWait", "pollInterval", "startBeats", "tags", "title", "versionId", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     body.action = "render";
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
     body.async = options.async ?? true;
-    const result = (await this.transport.request('POST', "/suno/projects", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    const result = (await this.transport.request('POST', "/suno/projects", { json: body })) as Record<string, unknown>;
     const handle = new TaskHandle(taskId(result), "/suno/tasks", this.transport, result);
     if (options.wait) {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });

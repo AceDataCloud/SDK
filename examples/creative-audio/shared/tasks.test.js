@@ -14,11 +14,11 @@ test("rejects a task identity mismatch",async()=>{
 });
 test("generation uses an explicit request key and returns the original task ID", async () => {
   const { generateTrack } = await import("./tasks.js");
-  const id = await generateTrack("example", " Jazz ", "one-action", async (url, request) => {
+  const id = await generateTrack("example", " Jazz ", async (url, request) => {
     assert.equal(url, "https://api.acedata.cloud/acemusic/audios");
     const body = JSON.parse(request.body);
     assert.equal(body.prompt, "Jazz");
-    assert.equal(request.headers["Idempotency-Key"], "one-action");
+    assert.equal(request.headers["Idempotency-Key"], undefined);
     assert.equal(body.idempotency_key, undefined);
     assert.equal(body.async, true);
     return Response.json({ task_id: "owned" });
@@ -34,7 +34,7 @@ test("asset browsing is free and the selected ID and type reach the idea generat
     return Response.json({items:[asset,{...asset,status:"expired"}],count:45});
   });
   assert.deepEqual(result, {items:[asset], more:true});
-  await generateTrack("token","folk","key", async (_url, request) => {
+  await generateTrack("token","folk", async (_url, request) => {
     const body = JSON.parse(request.body);
     assert.deepEqual([body.asset_id,body.asset_type],["asset","midi"]);
     return Response.json({task_id:"song"});

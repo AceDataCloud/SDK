@@ -463,7 +463,6 @@ class Suno:
         *,
         name: str,
         audio_urls: list[str],
-        idempotency_key: str | None = None,
         callback_url: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
@@ -475,8 +474,7 @@ class Suno:
         body["action"] = "create"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
-        return self._transport.request("POST", "/suno/custom-models", json=body, extra_headers=extra_headers)
+        return self._transport.request("POST", "/suno/custom-models", json=body)
 
     def generate_with_custom_model(
         self,
@@ -584,24 +582,19 @@ class Suno:
         self,
         *,
         title: str,
-        idempotency_key: str,
         **extra: Any,
     ) -> dict[str, Any]:
         """Suno Beta create operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["title"] = title
         body.update(extra)
         body["action"] = "create"
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
-        return self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        return self._transport.request("POST", "/suno/projects", json=body)
 
     def get_project(
         self,
         *,
         id: str,
-        idempotency_key: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
         """Suno Beta retrieve operation on /suno/projects."""
@@ -609,22 +602,18 @@ class Suno:
         body["id"] = id
         body.update(extra)
         body["action"] = "retrieve"
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
-        return self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        return self._transport.request("POST", "/suno/projects", json=body)
 
     def save_project(
         self,
         *,
         id: str,
         state: dict[str, Any],
-        idempotency_key: str,
         version_id: str | None = None,
         title: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
         """Suno Beta save operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["state"] = state
@@ -634,8 +623,7 @@ class Suno:
             body["title"] = title
         body.update(extra)
         body["action"] = "save"
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
-        return self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        return self._transport.request("POST", "/suno/projects", json=body)
 
     def upload_project_audio(
         self,
@@ -643,7 +631,6 @@ class Suno:
         id: str,
         version_id: str,
         audio_url: str,
-        idempotency_key: str,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -652,8 +639,6 @@ class Suno:
         **extra: Any,
     ) -> TaskHandle:
         """Suno Beta upload operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
@@ -662,9 +647,8 @@ class Suno:
         body["action"] = "upload"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        result = self._transport.request("POST", "/suno/projects", json=body)
         handle = TaskHandle(_task_id(result), "/suno/tasks", self._transport, submitted=result)
         if wait:
             handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -676,7 +660,6 @@ class Suno:
         id: str,
         version_id: str,
         audio_id: str,
-        idempotency_key: str,
         name: str | None = None,
         start_beats: float | None = None,
         end_beats: float | None = None,
@@ -691,8 +674,6 @@ class Suno:
         **extra: Any,
     ) -> TaskHandle:
         """Suno Beta add_track operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
@@ -713,9 +694,8 @@ class Suno:
         body["action"] = "add_track"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        result = self._transport.request("POST", "/suno/projects", json=body)
         handle = TaskHandle(_task_id(result), "/suno/tasks", self._transport, submitted=result)
         if wait:
             handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -732,7 +712,6 @@ class Suno:
         end_seconds: float,
         render_audio_id: str,
         stem_control_tags: str,
-        idempotency_key: str,
         title: str | None = None,
         tags: str | None = None,
         prompt: str | None = None,
@@ -747,8 +726,6 @@ class Suno:
         **extra: Any,
     ) -> TaskHandle:
         """Suno Beta generate_track operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
@@ -774,9 +751,8 @@ class Suno:
         body["action"] = "generate_track"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        result = self._transport.request("POST", "/suno/projects", json=body)
         handle = TaskHandle(_task_id(result), "/suno/tasks", self._transport, submitted=result)
         if wait:
             handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -791,7 +767,6 @@ class Suno:
         model: SunoModel,
         start_seconds: float,
         end_seconds: float,
-        idempotency_key: str,
         title: str | None = None,
         tags: str | None = None,
         prompt: str | None = None,
@@ -806,8 +781,6 @@ class Suno:
         **extra: Any,
     ) -> TaskHandle:
         """Suno Beta replace_section operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
@@ -831,9 +804,8 @@ class Suno:
         body["action"] = "replace_section"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        result = self._transport.request("POST", "/suno/projects", json=body)
         handle = TaskHandle(_task_id(result), "/suno/tasks", self._transport, submitted=result)
         if wait:
             handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -847,7 +819,6 @@ class Suno:
         operation_id: str,
         candidate_id: str,
         track_id: str,
-        idempotency_key: str,
         start_beats: float | None = None,
         end_beats: float | None = None,
         name: str | None = None,
@@ -860,8 +831,6 @@ class Suno:
         **extra: Any,
     ) -> TaskHandle:
         """Suno Beta commit_candidate operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
@@ -880,9 +849,8 @@ class Suno:
         body["action"] = "commit_candidate"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        result = self._transport.request("POST", "/suno/projects", json=body)
         handle = TaskHandle(_task_id(result), "/suno/tasks", self._transport, submitted=result)
         if wait:
             handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -894,20 +862,16 @@ class Suno:
         id: str,
         version_id: str,
         track_id: str,
-        idempotency_key: str,
         **extra: Any,
     ) -> dict[str, Any]:
         """Suno Beta remove_track operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
         body["track_id"] = track_id
         body.update(extra)
         body["action"] = "remove_track"
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
-        return self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        return self._transport.request("POST", "/suno/projects", json=body)
 
     def render_project(
         self,
@@ -915,7 +879,6 @@ class Suno:
         id: str,
         version_id: str,
         title: str,
-        idempotency_key: str,
         lyrics: str | None = None,
         tags: str | None = None,
         start_beats: float | None = None,
@@ -928,8 +891,6 @@ class Suno:
         **extra: Any,
     ) -> TaskHandle:
         """Suno Beta render operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
@@ -946,9 +907,8 @@ class Suno:
         body["action"] = "render"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        result = self._transport.request("POST", "/suno/projects", json=body)
         handle = TaskHandle(_task_id(result), "/suno/tasks", self._transport, submitted=result)
         if wait:
             handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -1352,7 +1312,6 @@ class AsyncSuno:
         *,
         name: str,
         audio_urls: list[str],
-        idempotency_key: str | None = None,
         callback_url: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
@@ -1364,8 +1323,7 @@ class AsyncSuno:
         body["action"] = "create"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
-        return await self._transport.request("POST", "/suno/custom-models", json=body, extra_headers=extra_headers)
+        return await self._transport.request("POST", "/suno/custom-models", json=body)
 
     async def generate_with_custom_model(
         self,
@@ -1473,24 +1431,19 @@ class AsyncSuno:
         self,
         *,
         title: str,
-        idempotency_key: str,
         **extra: Any,
     ) -> dict[str, Any]:
         """Suno Beta create operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["title"] = title
         body.update(extra)
         body["action"] = "create"
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
-        return await self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        return await self._transport.request("POST", "/suno/projects", json=body)
 
     async def get_project(
         self,
         *,
         id: str,
-        idempotency_key: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
         """Suno Beta retrieve operation on /suno/projects."""
@@ -1498,22 +1451,18 @@ class AsyncSuno:
         body["id"] = id
         body.update(extra)
         body["action"] = "retrieve"
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
-        return await self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        return await self._transport.request("POST", "/suno/projects", json=body)
 
     async def save_project(
         self,
         *,
         id: str,
         state: dict[str, Any],
-        idempotency_key: str,
         version_id: str | None = None,
         title: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
         """Suno Beta save operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["state"] = state
@@ -1523,8 +1472,7 @@ class AsyncSuno:
             body["title"] = title
         body.update(extra)
         body["action"] = "save"
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
-        return await self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        return await self._transport.request("POST", "/suno/projects", json=body)
 
     async def upload_project_audio(
         self,
@@ -1532,7 +1480,6 @@ class AsyncSuno:
         id: str,
         version_id: str,
         audio_url: str,
-        idempotency_key: str,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -1541,8 +1488,6 @@ class AsyncSuno:
         **extra: Any,
     ) -> AsyncTaskHandle:
         """Suno Beta upload operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
@@ -1551,9 +1496,8 @@ class AsyncSuno:
         body["action"] = "upload"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = await self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        result = await self._transport.request("POST", "/suno/projects", json=body)
         handle = AsyncTaskHandle(_task_id(result), "/suno/tasks", self._transport, submitted=result)
         if wait:
             await handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -1565,7 +1509,6 @@ class AsyncSuno:
         id: str,
         version_id: str,
         audio_id: str,
-        idempotency_key: str,
         name: str | None = None,
         start_beats: float | None = None,
         end_beats: float | None = None,
@@ -1580,8 +1523,6 @@ class AsyncSuno:
         **extra: Any,
     ) -> AsyncTaskHandle:
         """Suno Beta add_track operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
@@ -1602,9 +1543,8 @@ class AsyncSuno:
         body["action"] = "add_track"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = await self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        result = await self._transport.request("POST", "/suno/projects", json=body)
         handle = AsyncTaskHandle(_task_id(result), "/suno/tasks", self._transport, submitted=result)
         if wait:
             await handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -1621,7 +1561,6 @@ class AsyncSuno:
         end_seconds: float,
         render_audio_id: str,
         stem_control_tags: str,
-        idempotency_key: str,
         title: str | None = None,
         tags: str | None = None,
         prompt: str | None = None,
@@ -1636,8 +1575,6 @@ class AsyncSuno:
         **extra: Any,
     ) -> AsyncTaskHandle:
         """Suno Beta generate_track operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
@@ -1663,9 +1600,8 @@ class AsyncSuno:
         body["action"] = "generate_track"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = await self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        result = await self._transport.request("POST", "/suno/projects", json=body)
         handle = AsyncTaskHandle(_task_id(result), "/suno/tasks", self._transport, submitted=result)
         if wait:
             await handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -1680,7 +1616,6 @@ class AsyncSuno:
         model: SunoModel,
         start_seconds: float,
         end_seconds: float,
-        idempotency_key: str,
         title: str | None = None,
         tags: str | None = None,
         prompt: str | None = None,
@@ -1695,8 +1630,6 @@ class AsyncSuno:
         **extra: Any,
     ) -> AsyncTaskHandle:
         """Suno Beta replace_section operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
@@ -1720,9 +1653,8 @@ class AsyncSuno:
         body["action"] = "replace_section"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = await self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        result = await self._transport.request("POST", "/suno/projects", json=body)
         handle = AsyncTaskHandle(_task_id(result), "/suno/tasks", self._transport, submitted=result)
         if wait:
             await handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -1736,7 +1668,6 @@ class AsyncSuno:
         operation_id: str,
         candidate_id: str,
         track_id: str,
-        idempotency_key: str,
         start_beats: float | None = None,
         end_beats: float | None = None,
         name: str | None = None,
@@ -1749,8 +1680,6 @@ class AsyncSuno:
         **extra: Any,
     ) -> AsyncTaskHandle:
         """Suno Beta commit_candidate operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
@@ -1769,9 +1698,8 @@ class AsyncSuno:
         body["action"] = "commit_candidate"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = await self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        result = await self._transport.request("POST", "/suno/projects", json=body)
         handle = AsyncTaskHandle(_task_id(result), "/suno/tasks", self._transport, submitted=result)
         if wait:
             await handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -1783,20 +1711,16 @@ class AsyncSuno:
         id: str,
         version_id: str,
         track_id: str,
-        idempotency_key: str,
         **extra: Any,
     ) -> dict[str, Any]:
         """Suno Beta remove_track operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
         body["track_id"] = track_id
         body.update(extra)
         body["action"] = "remove_track"
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
-        return await self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        return await self._transport.request("POST", "/suno/projects", json=body)
 
     async def render_project(
         self,
@@ -1804,7 +1728,6 @@ class AsyncSuno:
         id: str,
         version_id: str,
         title: str,
-        idempotency_key: str,
         lyrics: str | None = None,
         tags: str | None = None,
         start_beats: float | None = None,
@@ -1817,8 +1740,6 @@ class AsyncSuno:
         **extra: Any,
     ) -> AsyncTaskHandle:
         """Suno Beta render operation on /suno/projects."""
-        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
-            raise ValueError("Idempotency-Key must be supplied for this operation")
         body: dict[str, Any] = {}
         body["id"] = id
         body["version_id"] = version_id
@@ -1835,9 +1756,8 @@ class AsyncSuno:
         body["action"] = "render"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = await self._transport.request("POST", "/suno/projects", json=body, extra_headers=extra_headers)
+        result = await self._transport.request("POST", "/suno/projects", json=body)
         handle = AsyncTaskHandle(_task_id(result), "/suno/tasks", self._transport, submitted=result)
         if wait:
             await handle.wait(poll_interval=poll_interval, max_wait=max_wait)

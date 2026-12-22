@@ -24,8 +24,6 @@ type TripoGenerateRequest struct {
 	ImageURL string
 	// Front, left, back, right. Front and at least one other image are required. Use null to skip an optional view.
 	ImageURLs []*string
-	// optional
-	IdempotencyKey string
 	// Async submits without blocking; poll the returned handle. Defaults true.
 	Async *bool
 	// CallbackURL optionally receives the completion webhook.
@@ -81,13 +79,6 @@ func (c *Tripo) Generate(ctx context.Context, req TripoGenerateRequest) (*TaskHa
 		Method: "POST",
 		Path:   "/tripo/generations",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 	if err != nil {
 		return nil, err
@@ -163,8 +154,6 @@ type TripoModelsRequest struct {
 	FbxPreset string
 	// optional
 	TexturePackaging string
-	// optional
-	IdempotencyKey string
 	// Async submits without blocking; poll the returned handle. Defaults true.
 	Async *bool
 	// CallbackURL optionally receives the completion webhook.
@@ -293,13 +282,6 @@ func (c *Tripo) Models(ctx context.Context, req TripoModelsRequest) (*TaskHandle
 		Method: "POST",
 		Path:   "/tripo/models",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 	if err != nil {
 		return nil, err
@@ -331,8 +313,6 @@ type TripoAnimationsRequest struct {
 	ExportWithGeometry *bool
 	// optional
 	AnimateInPlace *bool
-	// optional
-	IdempotencyKey string
 	// Async submits without blocking; poll the returned handle. Defaults true.
 	Async *bool
 	// CallbackURL optionally receives the completion webhook.
@@ -395,13 +375,6 @@ func (c *Tripo) Animations(ctx context.Context, req TripoAnimationsRequest) (*Ta
 		Method: "POST",
 		Path:   "/tripo/animations",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 	if err != nil {
 		return nil, err

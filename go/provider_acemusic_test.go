@@ -12,7 +12,7 @@ func TestAceMusicGenerationContract(t *testing.T) {
 	calls := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
-		if r.URL.Path != "/acemusic/audios" || r.Header.Get("Idempotency-Key") != "stable" {
+		if r.URL.Path != "/acemusic/audios" || r.Header.Get("Idempotency-Key") != "" {
 			t.Errorf("wrong request: %s %v", r.URL.Path, r.Header)
 		}
 		var body map[string]any
@@ -30,7 +30,7 @@ func TestAceMusicGenerationContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	task, err := client.Acemusic().Generate(context.Background(), AcemusicGenerateRequest{Prompt: "folk", IdempotencyKey: "stable"})
+	task, err := client.Acemusic().Generate(context.Background(), AcemusicGenerateRequest{Prompt: "folk"})
 	if err != nil || task == nil || task.ID != "original" || calls != 1 {
 		t.Fatalf("unexpected result %v %v %d", task, err, calls)
 	}

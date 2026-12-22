@@ -169,8 +169,10 @@ class SyncTransport:
         may_retry = (
             not asset_upload
             and path not in {"/acemusic/audios", "/acemusic/lyrics", "/magi/videos"}
-            and (
-                path not in _TRIPO_SUBMISSIONS or any(k.lower() == "idempotency-key" and v for k, v in headers.items())
+            and path not in _TRIPO_SUBMISSIONS
+            and not (
+                path in {"/suno/projects", "/suno/custom-models"}
+                and (json or {}).get("action") not in {"retrieve", "retrieve_batch"}
             )
         )
         extra_auth_headers: dict[str, str] = {}
@@ -411,8 +413,10 @@ class AsyncTransport:
         may_retry = (
             not asset_upload
             and path not in {"/acemusic/audios", "/acemusic/lyrics", "/magi/videos"}
-            and (
-                path not in _TRIPO_SUBMISSIONS or any(k.lower() == "idempotency-key" and v for k, v in headers.items())
+            and path not in _TRIPO_SUBMISSIONS
+            and not (
+                path in {"/suno/projects", "/suno/custom-models"}
+                and (json or {}).get("action") not in {"retrieve", "retrieve_batch"}
             )
         )
         extra_auth_headers: dict[str, str] = {}
