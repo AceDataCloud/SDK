@@ -8,7 +8,9 @@ Sign in to [Applications](https://platform.acedata.cloud/console/applications) a
 
 Paste the raw key into **AceDataCloud API token** in the Make connection. The key needs ACE Music access. The connection check reads one page of your task history.
 
-To make a song, choose `acemusic-v1.1`, enter a prompt, and submit once. Save the returned `task_id` and map it to **Retrieve task (ACE Music)**. While the task is pending, check the same ID again; when it succeeds, use the returned `audio_urls` to listen or download. A full song group delivers two candidates. Completed tracks in a partially failed group remain available. If submission is uncertain, check task history before retrying.
+To make a song, choose `acemusic-v1.1`, enter a prompt, and submit once. Save the returned `task_id` and map it to **Retrieve task (ACE Music)**. While the task is pending, check the same ID again; when it succeeds, use `audio_urls` to listen or download. A full song group delivers two candidates. Completed tracks in a partially failed group remain available.
+
+Disable automatic resubmission of song and asset writes. They no longer support `Idempotency-Key`. If the receipt or lookup shows `submission_unknown`, stop polling and save the task ID, trace ID, and error for support. This status does not mean the task succeeded or failed. If the response was lost, check task history rather than replaying the submission.
 
 For a mashup, enter two or three distinct, compatible track IDs you own, not task IDs. The optional **Style influence** field accepts whole numbers from 1 to 100 on v1.1 custom generation, cover, and mashup. Leave it blank for the server default of 80. It is separate from **Audio influence** on cover and mashup.
 

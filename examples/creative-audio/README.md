@@ -6,9 +6,11 @@ Run `npm ci && npm test && npm run build` with Node 22 or later. For Canva, conf
 
 Sign in to [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and open **General Application**. Click the copy button to the right of **API KEY**.
 
-![API key in the General Application card](https://cdn.acedata.cloud/dvc3cg.jpg)
+![Copy the General Application API key using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-Paste the raw key into the design panel. It needs access to ACE Music. Enter the original task ID, preview an available track, then insert it. To create music, expand Create a soundtrack and select Generate with credits. Save the returned task ID and use Find tracks to query it. If the result is uncertain, check task history before retrying. ACE Music can return vocals; a publisher must not describe it as an instrumental-only generator. Test both a completed track and a pending task in a real editor before public submission.
+Paste the raw key into the design panel. It needs access to ACE Music. See the [API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) and [current pricing](https://platform.acedata.cloud/services/acemusic?tab=pricing).
+
+To create music, expand **Create a soundtrack**, enter a prompt, and select **Generate with credits** once. Save the returned task ID and use **Find tracks** to look it up. Then preview an available track and select **Add track to design**. You can also enter a task ID you already own. If the panel shows `submission_unknown`, save the task and trace IDs for support; do not resubmit. If you lose the response before getting an ID, check your task history. ACE Music can return vocals. Test both a completed track and a pending task in a real editor before public submission.
 
 [Watch the Canva editor walkthrough](canva/walkthrough.mp4) for a demonstration of the free sample and the account requirement for generation.
 

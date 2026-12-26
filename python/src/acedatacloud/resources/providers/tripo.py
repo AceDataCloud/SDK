@@ -85,7 +85,6 @@ class Tripo:
         prompt: str | None = None,
         image_url: str | None = None,
         image_urls: list[str | None] | None = None,
-        idempotency_key: str | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -107,9 +106,8 @@ class Tripo:
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = self._transport.request("POST", "/tripo/generations", json=body, extra_headers=extra_headers)
+        result = self._transport.request("POST", "/tripo/generations", json=body)
         handle = TaskHandle(_task_id(result), "/tripo/tasks", self._transport, submitted=result)
         if wait:
             handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -151,7 +149,6 @@ class Tripo:
         export_orientation: Literal["+x", "-x", "+y", "-y"] | None = None,
         fbx_preset: TripoFbxPreset | None = None,
         texture_packaging: Literal["embedded", "zip"] | None = None,
-        idempotency_key: str | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -229,9 +226,8 @@ class Tripo:
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = self._transport.request("POST", "/tripo/models", json=body, extra_headers=extra_headers)
+        result = self._transport.request("POST", "/tripo/models", json=body)
         handle = TaskHandle(_task_id(result), "/tripo/tasks", self._transport, submitted=result)
         if wait:
             handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -251,7 +247,6 @@ class Tripo:
         animations: list[str] | None = None,
         export_with_geometry: bool | None = None,
         animate_in_place: bool | None = None,
-        idempotency_key: str | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -285,9 +280,8 @@ class Tripo:
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = self._transport.request("POST", "/tripo/animations", json=body, extra_headers=extra_headers)
+        result = self._transport.request("POST", "/tripo/animations", json=body)
         handle = TaskHandle(_task_id(result), "/tripo/tasks", self._transport, submitted=result)
         if wait:
             handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -336,7 +330,6 @@ class AsyncTripo:
         prompt: str | None = None,
         image_url: str | None = None,
         image_urls: list[str | None] | None = None,
-        idempotency_key: str | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -358,9 +351,8 @@ class AsyncTripo:
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = await self._transport.request("POST", "/tripo/generations", json=body, extra_headers=extra_headers)
+        result = await self._transport.request("POST", "/tripo/generations", json=body)
         handle = AsyncTaskHandle(_task_id(result), "/tripo/tasks", self._transport, submitted=result)
         if wait:
             await handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -402,7 +394,6 @@ class AsyncTripo:
         export_orientation: Literal["+x", "-x", "+y", "-y"] | None = None,
         fbx_preset: TripoFbxPreset | None = None,
         texture_packaging: Literal["embedded", "zip"] | None = None,
-        idempotency_key: str | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -480,9 +471,8 @@ class AsyncTripo:
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = await self._transport.request("POST", "/tripo/models", json=body, extra_headers=extra_headers)
+        result = await self._transport.request("POST", "/tripo/models", json=body)
         handle = AsyncTaskHandle(_task_id(result), "/tripo/tasks", self._transport, submitted=result)
         if wait:
             await handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -502,7 +492,6 @@ class AsyncTripo:
         animations: list[str] | None = None,
         export_with_geometry: bool | None = None,
         animate_in_place: bool | None = None,
-        idempotency_key: str | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -536,9 +525,8 @@ class AsyncTripo:
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = await self._transport.request("POST", "/tripo/animations", json=body, extra_headers=extra_headers)
+        result = await self._transport.request("POST", "/tripo/animations", json=body)
         handle = AsyncTaskHandle(_task_id(result), "/tripo/tasks", self._transport, submitted=result)
         if wait:
             await handle.wait(poll_interval=poll_interval, max_wait=max_wait)

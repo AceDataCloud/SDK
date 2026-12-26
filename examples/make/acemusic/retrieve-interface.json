@@ -20,6 +20,16 @@
     "type": "text"
   },
   {
+    "name": "error_code",
+    "label": "Error code",
+    "type": "text"
+  },
+  {
+    "name": "error_message",
+    "label": "Error message",
+    "type": "text"
+  },
+  {
     "name": "audio_urls",
     "label": "Completed audio URLs",
     "type": "array",

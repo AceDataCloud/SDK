@@ -125,6 +125,10 @@ func (a *AudioResource) Generate(ctx context.Context, req AudioGenerateRequest) 
 	if taskID == "" {
 		return nil, result, nil
 	}
-	handle := &TaskHandle{ID: taskID, pollEndpoint: endpointFor(provider), transport: a.t}
+	var submitted map[string]any
+	if result["status"] == "submission_unknown" {
+		submitted = result
+	}
+	handle := newTaskHandle(taskID, endpointFor(provider), a.t, submitted)
 	return handle, result, nil
 }

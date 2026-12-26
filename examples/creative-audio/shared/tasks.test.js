@@ -12,18 +12,18 @@ test("retrieves only the existing task and preserves partial results",async()=>{
 test("rejects a task identity mismatch",async()=>{
  await assert.rejects(fetchTracks("example","abc",async()=>Response.json({id:"def"})),/ID differs/);
 });
-test("generation uses an explicit request key and returns the original task ID", async () => {
+test("generation sends no retry key and preserves an uncertain receipt", async () => {
   const { generateTrack } = await import("./tasks.js");
-  const id = await generateTrack("example", " Jazz ", "one-action", async (url, request) => {
+  const receipt = await generateTrack("example", " Jazz ", async (url, request) => {
     assert.equal(url, "https://api.acedata.cloud/acemusic/audios");
     const body = JSON.parse(request.body);
     assert.equal(body.prompt, "Jazz");
-    assert.equal(request.headers["Idempotency-Key"], "one-action");
+    assert.equal(request.headers["Idempotency-Key"], undefined);
     assert.equal(body.idempotency_key, undefined);
     assert.equal(body.async, true);
-    return Response.json({ task_id: "owned" });
+    return Response.json({ task_id: "owned", trace_id: "trace", status: "submission_unknown", success: false }, { status: 202 });
   });
-  assert.equal(id, "owned");
+  assert.deepEqual(receipt, { id: "owned", traceId: "trace", state: "submission_unknown" });
 });
 test("asset browsing is free and the selected ID and type reach the idea generator", async () => {
   const {listAssets, generateTrack} = await import("./tasks.js");
@@ -34,7 +34,7 @@ test("asset browsing is free and the selected ID and type reach the idea generat
     return Response.json({items:[asset,{...asset,status:"expired"}],count:45});
   });
   assert.deepEqual(result, {items:[asset], more:true});
-  await generateTrack("token","folk","key", async (_url, request) => {
+  await generateTrack("token","folk", async (_url, request) => {
     const body = JSON.parse(request.body);
     assert.deepEqual([body.asset_id,body.asset_type],["asset","midi"]);
     return Response.json({task_id:"song"});

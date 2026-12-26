@@ -83,7 +83,7 @@ def _has_minimax_prompt(state: dict[str, Any]) -> bool:
 
 
 def task_status(state: dict[str, Any]) -> str:
-    """Reduce a poll response to ``succeeded`` | ``failed`` | ``""`` (running).
+    """Reduce a poll response to success, failure, uncertain submission, or running.
 
     Services report completion inconsistently — a ``status`` word, a ``state``
     word spelled differently, only a ``finished_at`` timestamp, or merely the
@@ -91,6 +91,11 @@ def task_status(state: dict[str, Any]) -> str:
     silently hangs whichever service it drops.
     """
     group_state = str(state.get("state") or state.get("status") or "").lower()
+    response = state.get("response", state)
+    if group_state == "submission_unknown" or (
+        isinstance(response, dict) and response.get("status") == "submission_unknown"
+    ):
+        return "submission_unknown"
     if group_state in _FAILED:
         return "failed"
     if group_state in _DONE:
@@ -218,7 +223,7 @@ class _HandleBase:
             if not self.id and isinstance(task, dict) and isinstance(task.get("id"), str):
                 self.id = task["id"]
             state = {"response": submitted}
-            if artifact_urls(state) or _has_minimax_prompt(state):
+            if artifact_urls(state) or _has_minimax_prompt(state) or task_status(state) == "submission_unknown":
                 self._result = state
 
     @property
@@ -234,7 +239,7 @@ class _HandleBase:
 
     def _accept(self, state: dict[str, Any]) -> str:
         status = task_status(state)
-        if status in ("succeeded", "failed"):
+        if status in ("succeeded", "failed", "submission_unknown"):
             self._result = state
         return status
 

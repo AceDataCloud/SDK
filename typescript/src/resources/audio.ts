@@ -70,7 +70,10 @@ export class Audio {
 
     if (!taskId || (result.data && !shouldWait)) return result;
 
-    const handle = new TaskHandle(taskId, `/${provider}/tasks`, this.transport);
+    const handle = new TaskHandle(
+      taskId, `/${provider}/tasks`, this.transport,
+      result.status === 'submission_unknown' ? result : undefined,
+    );
     if (shouldWait) return handle.wait({ pollInterval, maxWait });
     return handle;
   }

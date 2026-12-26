@@ -15,14 +15,14 @@
   },
   "response": {
     "valid": {
-      "condition": "{{!body.error && body.success !== false && (body.task_id || length(ifempty(body.data, emptyarray)) > 0)}}",
+      "condition": "{{(body.status === \"submission_unknown\" && body.task_id) || (!body.error && body.success !== false && (body.task_id || length(ifempty(body.data, emptyarray)) > 0))}}",
       "message": "Unexpected lyrics reply. Inspect task history before resubmitting.",
       "type": "RuntimeError"
     },
     "output": {
       "task_id": "{{body.task_id}}",
       "trace_id": "{{body.trace_id}}",
-      "status": "{{if(length(ifempty(body.data, emptyarray)) > 0, \"succeeded\", \"pending\")}}",
+      "status": "{{if(body.status === \"submission_unknown\", \"submission_unknown\", if(length(ifempty(body.data, emptyarray)) > 0, \"succeeded\", \"pending\"))}}",
       "texts": "{{map(ifempty(body.data, emptyarray), \"text\")}}",
       "titles": "{{map(ifempty(body.data, emptyarray), \"title\")}}"
     }

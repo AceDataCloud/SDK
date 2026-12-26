@@ -10,8 +10,7 @@ Official SDK clients for the [AceDataCloud API](https://platform.acedata.cloud?u
 ## Get your Ace Data Cloud API key
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
-2. Find the **General Application** card. If the card shows **Create API Key**, select it to create your first key. A general key can use the services available to your account. Each dedicated application key is scoped to its service. Check the required service/model access and [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen).
-3. Click the copy button beside **API KEY**. Pass only the raw value to the SDK, without spaces, quotation marks or `Bearer `. Confirm the application balance can cover the request; any trial allowance is whatever your account displays. A `platform-...` account token cannot replace this generation key.
+2. Open **General Application** and click the copy button beside **API KEY**. Pass the raw value to the SDK, without a `Bearer ` prefix. Check that the key allows the service and that your balance covers the [current price](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). A `platform-...` account token cannot replace a generation key.
 
 ![Copy the General application API key](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
@@ -23,6 +22,7 @@ Use this application key for API requests. SDK account-management methods requir
 
 ## Optional project keys
 
+If the **General Application** card does not have a key yet, select **Create API Key**.
 For independently revocable credentials, use **Keys / Manage Keys → Create** and
 review allowed APIs, limits, expiration and any IP allowlist in the
 [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
@@ -66,6 +66,12 @@ Use the protocol published for the selected model. For example, `claude-sonnet-5
 
 The [Responses request schema](https://platform.acedata.cloud/documents/openai-responses?lang=en)
 no longer lists `background`. Omit it; use the JSON response or `stream: true` for SSE.
+
+`claude-opus-5-6`, `claude-sonnet-5-6`, `gemini-helium`,
+`deepseek-v4.1-flash-1214`, and `MiniMax-M4` support text requests and streaming
+on all three unified protocols. The Platform may fulfill a compatibility ID
+with a different model, but the response's `model` retains the requested ID.
+See [current models and pricing](https://platform.acedata.cloud/models).
 
 Native Messages examples for `claude-fable-5-2`: [Python](python/README.md#claude-fable-52), [TypeScript](typescript/README.md#claude-fable-52), and [Go](go/README.md#claude-fable-52). All three SDKs accept the exact model ID without a new client release.
 
@@ -424,8 +430,9 @@ in Python, `stream: true` in TypeScript, or `CreateStream` in Go; request
 `stream_options.include_usage=true` (inside `Extra` in Go) and read text from
 `choices[].delta.content`, then the final `usage` frame. Input tokens include
 `prompt_tokens_details.cached_tokens`; output tokens already include reasoning.
-Keep assistant/tool messages intact for tool continuations. MiniMax M4 is not
-advertised on Responses or Messages.
+Keep assistant/tool messages intact for tool continuations. MiniMax M4 is also
+available for text requests and streaming via `/v1/responses` and `/v1/messages`.
+Use the request and response format for the selected protocol.
 
 See the [MiniMax chat guide](https://platform.acedata.cloud/documents/minimax-chat-completions-integration?lang=en),
 [current pricing](https://platform.acedata.cloud/services/minimax?tab=pricing), and
@@ -466,10 +473,11 @@ status and to generate audio after the model reaches `ready`.
 | Go | `CreateCustomModel`, `GetCustomModel` | `CreateProject`, `GetProject` |
 
 Keep the project's `data.id` and latest `version_id` for operations that modify
-the project. Every project write requires a caller-supplied `Idempotency-Key`
-of at most 128 characters. Reuse the same key and payload when recovering a
-write. Reusing the key for the same action with a different payload returns
-HTTP 409. Custom model creation also accepts an optional key.
+the project. Remove `Idempotency-Key` and its SDK argument from Studio project
+writes; they are no longer retried automatically. If a write loses its response,
+look up the original task when you have its ID, or retrieve the project and
+inspect its latest version before making another change. Custom model creation
+still accepts its separate optional key. See the [Studio projects guide](https://platform.acedata.cloud/documents/suno-projects-integration?lang=en).
 
 Custom model generation and project upload, add track, generate track, replace
 section, commit candidate, and render return task handles. Poll the returned
@@ -521,7 +529,7 @@ want "generate an image" and are happy with common parameters plus a
 
 - **Task-based generation**: Image/audio/video endpoints return a `TaskHandle` that polls until completion
 - **SSE streaming**: Chat and OpenAI-compat endpoints support streaming via Server-Sent Events
-- **Automatic retries**: Retry policies are service-specific. Suno requires literal `error.retryable: true` and never automatically resubmits after a network failure or timeout; ACE Music submissions are not automatically retried. Other transient errors use exponential backoff + jitter.
+- **Automatic retries**: The SDK does not automatically retry ACE Music submissions, Suno Studio project writes, or Tripo submissions. Other Suno calls require literal `error.retryable: true` and are not replayed after network failures or timeouts. Other transient errors use exponential backoff with jitter.
 - **Error hierarchy**: Typed errors for auth, rate-limit, balance, validation, moderation, etc.
 - **Dual base URLs**: calling plane (`x402.acedata.cloud`) and management plane (`platform.acedata.cloud`)
 - **Pluggable payment handler**: on `402 Payment Required`, the SDK invokes an optional handler to produce the retry headers — the integration point for on-chain (x402) payments
@@ -532,7 +540,9 @@ Python and TypeScript expose application details through `client.platform.applic
 Use an Account Token, not a generation API key. Legacy Proxy services are retired;
 historical balances do not establish service availability. The SDK does not expose
 proxy usage or service-proxy discovery helpers.
-See the [application details guide](https://platform.acedata.cloud/documents/platform-application-detail).
+See the [application details guide](https://platform.acedata.cloud/documents/platform-application-detail?lang=en).
+
+Use the [Account Token guide](https://platform.acedata.cloud/documents/platform-token?lang=en) to choose management permissions. Personal [gift card](https://platform.acedata.cloud/documents/platform-gift-card?lang=en) operations use a signed-in session or a full-permission Account Token, not a scoped token or a generation key. The SDK does not provide gift card methods.
 
 Application list, detail, and create responses expose `allow_overdraft`, a
 read-only boolean that defaults to `false` and can only be enabled by an
@@ -740,17 +750,61 @@ GPT Image 2.6 supports `complexity="low"|"medium"|"high"` (omitted: model defaul
 
 ## ACE Music
 
-The ACE Music provider exposes idea/custom song generation and a separately priced
-lyrics assistant. Models are `acemusic-v1.1` (default) and `acemusic-v1`; generation
-uses `custom=false, prompt=...` or `custom=true, lyric=..., style=..., title=...`.
-A task targets two MP3 candidates. Preserve the original task ID for polling;
-partial failure is terminal and does not become full success because one audio URL
-exists. ACE Music generation/lyrics submissions are not automatically retried after
-network or server errors. Reconcile a lost submission before creating a replacement.
-For song generation and reference asset uploads, supply `idempotency_key` in Python,
-`idempotencyKey` in TypeScript, or `IdempotencyKey` in Go. Reuse the same key and
-request body to recover the original task after a lost response.
-Package publication and API deployment are release prerequisites.
+ACE Music turns a prompt or your own lyrics into two MP3 candidates and offers a separately priced lyrics assistant. Check [current pricing](https://platform.acedata.cloud/services/acemusic?tab=pricing), then [copy your General Application API key](#get-your-ace-data-cloud-api-key) and set `ACEDATACLOUD_API_TOKEN` to the raw value.
+
+### Quickstart: generate a song from a prompt
+
+Submit once. The responses below are excerpts; use the task ID and audio URLs from your own request.
+
+```bash
+curl -X POST https://api.acedata.cloud/acemusic/audios \
+  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"action":"generate","model":"acemusic-v1.1","custom":false,"prompt":"一首关于故乡的温暖民谣","async":true}'
+```
+```json
+{
+  "task_id": "ae17781e-b4cd-4ad9-869a-34b8cf96b057",
+  "trace_id": "3102971e-7f6a-473c-8255-ba1e8eace89e",
+  "status": "created"
+}
+```
+
+Look up the task using the returned `task_id`:
+
+```bash
+curl -X POST https://api.acedata.cloud/acemusic/tasks \
+  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"action":"retrieve","id":"ae17781e-b4cd-4ad9-869a-34b8cf96b057"}'
+```
+```json
+{"id":"ae17781e-b4cd-4ad9-869a-34b8cf96b057","type":"audios","state":"running"}
+```
+
+Repeat that lookup for the same ID until it completes. Play or download the two MP3s at `response.data[].audio_url`:
+
+```json
+{
+  "id": "ae17781e-b4cd-4ad9-869a-34b8cf96b057",
+  "type": "audios",
+  "state": "succeeded",
+  "response": {
+    "success": true,
+    "status": "succeeded",
+    "data": [
+      {"audio_url":"https://cdn.acedata2.cloud/acemusic/ae17781e-b4cd-4ad9-869a-34b8cf96b057-3966103b-b0e3-4799-aa6d-b90dfc3e30ee.mp3"},
+      {"audio_url":"https://cdn.acedata2.cloud/acemusic/ae17781e-b4cd-4ad9-869a-34b8cf96b057-51b08e57-a990-4aaf-9418-fe3750a833f1.mp3"}
+    ]
+  }
+}
+```
+
+### Submission recovery
+
+Remove `Idempotency-Key` from song and reference asset submissions (`idempotency_key` in Python, `idempotencyKey` in TypeScript, `IdempotencyKey` in Go). The SDK does not automatically retry those writes or lyrics submissions. If a receipt, lookup, or callback reports `submission_unknown`, stop polling and save the task ID, trace ID, and error for support. This status does not mean success or failure. If you lose the response without getting an ID, check task history instead of replaying the submission. Deduplicate callbacks by task ID and status so a later final notification is not discarded. `partial_failed` is terminal, but any completed tracks are still usable.
+
+For custom generation, pass `custom=true` with `lyric`, `style`, and `title`. The `style` field for custom generation, cover, and mashup allows up to 1,000 Unicode code points after trimming.
 
 For `acemusic-v1.1` custom generation, cover, or mashup, set `style_influence` (Python), `styleInfluence` (TypeScript), or `StyleInfluence` (Go) to a whole number from 1 to 100; omission uses the server default of 80. A mashup takes two or three distinct, compatible tracks you own, identified by their track IDs, not task IDs. `audio_influence` remains a separate control for cover and mashup.
 
@@ -761,13 +815,57 @@ retrieve_batch and list. History accepts type (`audios`/`lyrics`), creation-time
 bounds, and either page/page_size or limit/offset. Do not mix pagination shapes;
 unset page fields remain omitted so offset queries stay valid.
 
-### Tripo 3D
+## Tripo 3D
 
-The `tripo` provider exposes generation, model processing, animation and task retrieval in all three clients. In Python, submit and retrieve the same task with:
+Tripo generates 3D models from text or reference images and can process or animate existing models. Check [current pricing](https://platform.acedata.cloud/services/tripo?tab=pricing), then [copy your General Application API key](#get-your-ace-data-cloud-api-key) and set `ACEDATACLOUD_API_TOKEN` to the raw value.
 
-```python
-job = client.tripo.generate(prompt="A wooden chair", texture="none", idempotency_key="chair-01")
-result = client.tripo.tasks(id=job.id)
+### Quickstart: generate a GLB from text
+
+Submit once. The responses below are excerpts from the public examples; use the ID returned by your own request.
+
+```bash
+curl -X POST https://api.acedata.cloud/tripo/generations \
+  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"v3.1-20260211","prompt":"A simple robot with arms outstretched","async":true}'
+```
+```json
+{"task_id":"00000000-0000-4000-8000-000000000001"}
 ```
 
-Use `models(action="import", model_url=...)` to import a model and `animations(action="rig_check", model_id=...)` to inspect it. Poll the returned task ID until the task contains `response.success`. Successful model tasks expose `response.data[0].model_url`; rig checks return `riggable`. Batch lookup accepts `action="retrieve_batch"` with up to 100 IDs. TypeScript uses `client.tripo` and camelCase options; Go uses `client.Tripo()` and the generated request structs.
+Query the original task by ID:
+
+```bash
+curl -X POST https://api.acedata.cloud/tripo/tasks \
+  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"action":"retrieve","id":"00000000-0000-4000-8000-000000000001"}'
+```
+```json
+{"id":"00000000-0000-4000-8000-000000000001","type":"generations","progress":25}
+```
+
+Repeat that lookup for the same ID. On success, download the GLB from `response.data[0].model_url`:
+
+```json
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "type": "generations",
+  "progress": 100,
+  "response": {
+    "success": true,
+    "task_id": "00000000-0000-4000-8000-000000000001",
+    "data": [
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "model_url": "https://cdn.acedata2.cloud/tripo/b0c52df3-d13c-416d-881c-b088dd1d238c-model.glb",
+        "format": "GLB"
+      }
+    ]
+  }
+}
+```
+
+Remove the retired `Idempotency-Key` argument from Tripo generation, model, and animation submissions. The SDK does not retry these writes automatically. If a submission is uncertain, check the original task rather than submitting it again. See the [Tripo task guide](https://platform.acedata.cloud/documents/tripo-tasks-integration?lang=en) for lookup by ID or trace ID and batch lookup.
+
+All three SDKs expose these operations through the `tripo` provider: `generate`, `models`, `animations`, and `tasks` (`Generate`, `Models`, `Animations`, and `Tasks` in Go). Model import uses `action="import"` and `model_url`; rig checks use `action="rig_check"` and `model_id`, and return `riggable`.

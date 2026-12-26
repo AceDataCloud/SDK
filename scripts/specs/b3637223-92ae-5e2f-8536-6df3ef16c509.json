@@ -143,16 +143,6 @@
               }
             }
           },
-          "409": {
-            "description": "Idempotency key reused with a different request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AceMusicError"
-                }
-              }
-            }
-          },
           "429": {
             "description": "Rate limit exceeded.",
             "content": {
@@ -174,7 +164,7 @@
             }
           },
           "202": {
-            "description": "Durable task accepted. Save task_id and query the original task; this is not a completed result.",
+            "description": "Save task_id and query the original task. For submission_unknown, check error and contact support with task_id and trace_id. Do not resubmit.",
             "content": {
               "application/json": {
                 "schema": {
@@ -191,8 +181,29 @@
                     },
                     "status": {
                       "type": "string"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
                     }
                   }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Submitted content is too large. Check the size limit in error.message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AceMusicError"
                 }
               }
             }
@@ -271,7 +282,8 @@
             "enum": [
               "succeeded",
               "partial_failed",
-              "failed"
+              "failed",
+              "submission_unknown"
             ]
           },
           "data": {
@@ -542,7 +554,8 @@
               "message": {
                 "type": "string"
               }
-            }
+            },
+            "description": "Inspect code and message for failed or partial results. For submission_unknown, keep the task ID and trace ID for support and do not resubmit."
           }
         }
       },

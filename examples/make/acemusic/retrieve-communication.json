@@ -21,13 +21,15 @@
     },
     "temp": {
       "group": "{{ifempty(get(body,\"response.status\"), ifempty(body.state, body.status))}}",
-      "state": "{{if(temp.group === \"succeeded\", \"succeeded\", if(temp.group === \"partial_failed\", \"partial_failed\", if(temp.group === \"failed\", \"failed\", \"pending\")))}}",
+      "state": "{{if(temp.group === \"succeeded\", \"succeeded\", if(temp.group === \"partial_failed\", \"partial_failed\", if(temp.group === \"failed\" || temp.group === \"submission_unknown\", temp.group, \"pending\")))}}",
       "tracks": "{{if(get(body, \"response.data.id\"), emptyarray, ifempty(get(body, \"response.data\"), emptyarray))}}"
     },
     "output": {
       "task_id": "{{body.id}}",
       "status": "{{temp.state}}",
       "success": "{{temp.state === \"succeeded\"}}",
+      "error_code": "{{get(body, \"response.error.code\")}}",
+      "error_message": "{{get(body, \"response.error.message\")}}",
       "trace_id": "{{ifempty(body.trace_id, get(body, \"response.trace_id\"))}}",
       "audio_urls": "{{if(temp.state === \"succeeded\" || temp.state === \"partial_failed\", map(temp.tracks, \"audio_url\", \"state\", \"succeeded\"), emptyarray)}}",
       "titles": "{{if(temp.state === \"succeeded\" || temp.state === \"partial_failed\", map(temp.tracks, \"title\", \"state\", \"succeeded\"), emptyarray)}}",

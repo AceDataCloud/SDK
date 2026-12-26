@@ -3,10 +3,7 @@
 
 package acedatacloud
 
-import (
-	"context"
-	"strings"
-)
+import "context"
 
 // Suno is the suno provider client.
 type Suno struct {
@@ -971,8 +968,6 @@ func (c *Suno) ArchiveCustomModel(ctx context.Context, req SunoArchiveCustomMode
 type SunoCreateProjectRequest struct {
 	// Suno Projects Param Create Title
 	Title string
-	// Caller-supplied key for this project operation. Reuse it with the original payload.
-	IdempotencyKey string
 	// Extra fields merged into the request body.
 	Extra map[string]any
 }
@@ -991,20 +986,10 @@ func (r SunoCreateProjectRequest) toBody() map[string]any {
 
 // CreateProject Suno Beta create operation on /suno/projects.
 func (c *Suno) CreateProject(ctx context.Context, req SunoCreateProjectRequest) (map[string]any, error) {
-	if strings.TrimSpace(req.IdempotencyKey) == "" {
-		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
-	}
 	return c.t.do(ctx, requestOpts{
 		Method: "POST",
 		Path:   "/suno/projects",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 }
 
@@ -1012,8 +997,6 @@ func (c *Suno) CreateProject(ctx context.Context, req SunoCreateProjectRequest) 
 type SunoGetProjectRequest struct {
 	// Suno Projects Param Id
 	ID string
-	// Caller-supplied key for this project operation. Reuse it with the original payload.
-	IdempotencyKey string
 	// Extra fields merged into the request body.
 	Extra map[string]any
 }
@@ -1036,13 +1019,6 @@ func (c *Suno) GetProject(ctx context.Context, req SunoGetProjectRequest) (map[s
 		Method: "POST",
 		Path:   "/suno/projects",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 }
 
@@ -1052,8 +1028,6 @@ type SunoSaveProjectRequest struct {
 	ID string
 	// Suno Projects Param State
 	State map[string]any
-	// Caller-supplied key for this project operation. Reuse it with the original payload.
-	IdempotencyKey string
 	// Suno Projects Initial Save
 	VersionID string
 	// Suno Projects Param Save Title
@@ -1083,20 +1057,10 @@ func (r SunoSaveProjectRequest) toBody() map[string]any {
 
 // SaveProject Suno Beta save operation on /suno/projects.
 func (c *Suno) SaveProject(ctx context.Context, req SunoSaveProjectRequest) (map[string]any, error) {
-	if strings.TrimSpace(req.IdempotencyKey) == "" {
-		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
-	}
 	return c.t.do(ctx, requestOpts{
 		Method: "POST",
 		Path:   "/suno/projects",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 }
 
@@ -1108,8 +1072,6 @@ type SunoUploadProjectAudioRequest struct {
 	VersionID string
 	// Suno Projects Param Audio Url
 	AudioURL string
-	// Caller-supplied key for this project operation. Reuse it with the original payload.
-	IdempotencyKey string
 	// Async submits without blocking; poll the returned handle. Defaults true.
 	Async *bool
 	// CallbackURL optionally receives the completion webhook.
@@ -1141,20 +1103,10 @@ func (r SunoUploadProjectAudioRequest) toBody() map[string]any {
 
 // UploadProjectAudio Suno Beta upload operation on /suno/projects.
 func (c *Suno) UploadProjectAudio(ctx context.Context, req SunoUploadProjectAudioRequest) (*TaskHandle, error) {
-	if strings.TrimSpace(req.IdempotencyKey) == "" {
-		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
-	}
 	result, err := c.t.do(ctx, requestOpts{
 		Method: "POST",
 		Path:   "/suno/projects",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 	if err != nil {
 		return nil, err
@@ -1170,8 +1122,6 @@ type SunoAddProjectTrackRequest struct {
 	VersionID string
 	// Suno Projects Param Audio Id
 	AudioID string
-	// Caller-supplied key for this project operation. Reuse it with the original payload.
-	IdempotencyKey string
 	// Suno Projects Param Track Name
 	Name string
 	// Suno Projects Param Add Start Beats
@@ -1233,20 +1183,10 @@ func (r SunoAddProjectTrackRequest) toBody() map[string]any {
 
 // AddProjectTrack Suno Beta add_track operation on /suno/projects.
 func (c *Suno) AddProjectTrack(ctx context.Context, req SunoAddProjectTrackRequest) (*TaskHandle, error) {
-	if strings.TrimSpace(req.IdempotencyKey) == "" {
-		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
-	}
 	result, err := c.t.do(ctx, requestOpts{
 		Method: "POST",
 		Path:   "/suno/projects",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 	if err != nil {
 		return nil, err
@@ -1272,8 +1212,6 @@ type SunoGenerateProjectTrackRequest struct {
 	RenderAudioID string
 	// Suno Projects Param Stem Control Tags
 	StemControlTags string
-	// Caller-supplied key for this project operation. Reuse it with the original payload.
-	IdempotencyKey string
 	// Suno Projects Param Candidate Title
 	Title string
 	// Suno Projects Param Tags
@@ -1340,20 +1278,10 @@ func (r SunoGenerateProjectTrackRequest) toBody() map[string]any {
 
 // GenerateProjectTrack Suno Beta generate_track operation on /suno/projects.
 func (c *Suno) GenerateProjectTrack(ctx context.Context, req SunoGenerateProjectTrackRequest) (*TaskHandle, error) {
-	if strings.TrimSpace(req.IdempotencyKey) == "" {
-		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
-	}
 	result, err := c.t.do(ctx, requestOpts{
 		Method: "POST",
 		Path:   "/suno/projects",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 	if err != nil {
 		return nil, err
@@ -1375,8 +1303,6 @@ type SunoReplaceProjectSectionRequest struct {
 	StartSeconds float64
 	// Suno Projects Param End Seconds
 	EndSeconds float64
-	// Caller-supplied key for this project operation. Reuse it with the original payload.
-	IdempotencyKey string
 	// Suno Projects Param Candidate Title
 	Title string
 	// Suno Projects Param Tags
@@ -1441,20 +1367,10 @@ func (r SunoReplaceProjectSectionRequest) toBody() map[string]any {
 
 // ReplaceProjectSection Suno Beta replace_section operation on /suno/projects.
 func (c *Suno) ReplaceProjectSection(ctx context.Context, req SunoReplaceProjectSectionRequest) (*TaskHandle, error) {
-	if strings.TrimSpace(req.IdempotencyKey) == "" {
-		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
-	}
 	result, err := c.t.do(ctx, requestOpts{
 		Method: "POST",
 		Path:   "/suno/projects",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 	if err != nil {
 		return nil, err
@@ -1474,8 +1390,6 @@ type SunoCommitProjectCandidateRequest struct {
 	CandidateID string
 	// Suno Projects Candidate Placement
 	TrackID string
-	// Caller-supplied key for this project operation. Reuse it with the original payload.
-	IdempotencyKey string
 	// Suno Projects Param Commit Start Beats
 	StartBeats *float64
 	// Suno Projects Param Commit End Beats
@@ -1529,20 +1443,10 @@ func (r SunoCommitProjectCandidateRequest) toBody() map[string]any {
 
 // CommitProjectCandidate Suno Beta commit_candidate operation on /suno/projects.
 func (c *Suno) CommitProjectCandidate(ctx context.Context, req SunoCommitProjectCandidateRequest) (*TaskHandle, error) {
-	if strings.TrimSpace(req.IdempotencyKey) == "" {
-		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
-	}
 	result, err := c.t.do(ctx, requestOpts{
 		Method: "POST",
 		Path:   "/suno/projects",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 	if err != nil {
 		return nil, err
@@ -1558,8 +1462,6 @@ type SunoRemoveProjectTrackRequest struct {
 	VersionID string
 	// Suno Projects Param Remove Track Id
 	TrackID string
-	// Caller-supplied key for this project operation. Reuse it with the original payload.
-	IdempotencyKey string
 	// Extra fields merged into the request body.
 	Extra map[string]any
 }
@@ -1580,20 +1482,10 @@ func (r SunoRemoveProjectTrackRequest) toBody() map[string]any {
 
 // RemoveProjectTrack Suno Beta remove_track operation on /suno/projects.
 func (c *Suno) RemoveProjectTrack(ctx context.Context, req SunoRemoveProjectTrackRequest) (map[string]any, error) {
-	if strings.TrimSpace(req.IdempotencyKey) == "" {
-		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
-	}
 	return c.t.do(ctx, requestOpts{
 		Method: "POST",
 		Path:   "/suno/projects",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 }
 
@@ -1605,8 +1497,6 @@ type SunoRenderProjectRequest struct {
 	VersionID string
 	// Suno Projects Param Render Title
 	Title string
-	// Caller-supplied key for this project operation. Reuse it with the original payload.
-	IdempotencyKey string
 	// Suno Projects Param Render Lyrics
 	Lyrics string
 	// Suno Projects Param Tags
@@ -1658,20 +1548,10 @@ func (r SunoRenderProjectRequest) toBody() map[string]any {
 
 // RenderProject Suno Beta render operation on /suno/projects.
 func (c *Suno) RenderProject(ctx context.Context, req SunoRenderProjectRequest) (*TaskHandle, error) {
-	if strings.TrimSpace(req.IdempotencyKey) == "" {
-		return nil, &ValidationError{&APIError{Message: "Idempotency-Key must be supplied for this operation", ErrCode: "bad_request"}}
-	}
 	result, err := c.t.do(ctx, requestOpts{
 		Method: "POST",
 		Path:   "/suno/projects",
 		Body:   req.toBody(),
-		ExtraHeaders: func() map[string]string {
-			headers := map[string]string{}
-			if req.IdempotencyKey != "" {
-				headers["Idempotency-Key"] = req.IdempotencyKey
-			}
-			return headers
-		}(),
 	})
 	if err != nil {
 		return nil, err

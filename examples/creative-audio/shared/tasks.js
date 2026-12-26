@@ -20,7 +20,11 @@ export async function fetchTracks(token, taskId, send = fetch) {
     return [{ title: item.title || "ACE Music track", url: url.href,
               durationMs: Math.round(Number(item.duration) * 1000) }];
   }) : [];
-  return { state: group.status || result.state || "pending", tracks };
+  return {
+    state: group.status || result.state || result.status || "pending",
+    tracks,
+    traceId: result.trace_id || group.trace_id,
+  };
 }
 
 const assetTypes = new Set(["midi", "image", "video"]);
@@ -44,20 +48,21 @@ export async function listAssets(token, page = 1, send = fetch) {
   };
 }
 
-export async function generateTrack(token, prompt, key, send = fetch, asset = null) {
+export async function generateTrack(token, prompt, send = fetch, asset = null) {
   if (!token.trim() || !prompt.trim()) throw new Error("Enter an application token and describe the soundtrack.");
   if (asset && (!asset.id || !assetTypes.has(asset.type) || asset.status !== "available")) {
     throw new Error("Select an available reference asset.");
   }
   const response = await send("https://api.acedata.cloud/acemusic/audios", {
     method: "POST", redirect: "error", credentials: "omit",
-    headers: { Authorization: "Bearer " + token.trim(), "Content-Type": "application/json", "Idempotency-Key": key },
+    headers: { Authorization: "Bearer " + token.trim(), "Content-Type": "application/json" },
     body: JSON.stringify({ action: "generate", custom: false, async: true, model: "acemusic-v1.1",
       prompt: prompt.trim(), ...(asset && { asset_id: asset.id, asset_type: asset.type }) }),
   });
   const result = await response.json();
-  if (!response.ok || result.success === false || typeof result.task_id !== "string" || !result.task_id) {
+  if (!response.ok || typeof result.task_id !== "string" || !result.task_id ||
+      (result.success === false && result.status !== "submission_unknown")) {
     throw new Error("No confirmed task ID. Check your Ace task history before submitting again.");
   }
-  return result.task_id;
+  return { id: result.task_id, state: result.status, traceId: result.trace_id ?? "—" };
 }

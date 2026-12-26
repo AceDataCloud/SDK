@@ -166,12 +166,12 @@ class SyncTransport:
             payload = {"files": files, "data": data}
         url = f"{_request_base(base, path, headers) if not platform else base}{path}"
         asset_upload = path == "/acemusic/assets" and (json or {}).get("action") != "retrieve"
+        project_write = path == "/suno/projects" and (json or {}).get("action") != "retrieve"
         may_retry = (
             not asset_upload
+            and not project_write
+            and path not in _TRIPO_SUBMISSIONS
             and path not in {"/acemusic/audios", "/acemusic/lyrics", "/magi/videos"}
-            and (
-                path not in _TRIPO_SUBMISSIONS or any(k.lower() == "idempotency-key" and v for k, v in headers.items())
-            )
         )
         extra_auth_headers: dict[str, str] = {}
         payment_attempted = False
@@ -408,12 +408,12 @@ class AsyncTransport:
             payload = {"files": files, "data": data}
         url = f"{_request_base(base, path, headers) if not platform else base}{path}"
         asset_upload = path == "/acemusic/assets" and (json or {}).get("action") != "retrieve"
+        project_write = path == "/suno/projects" and (json or {}).get("action") != "retrieve"
         may_retry = (
             not asset_upload
+            and not project_write
+            and path not in _TRIPO_SUBMISSIONS
             and path not in {"/acemusic/audios", "/acemusic/lyrics", "/magi/videos"}
-            and (
-                path not in _TRIPO_SUBMISSIONS or any(k.lower() == "idempotency-key" and v for k, v in headers.items())
-            )
         )
         extra_auth_headers: dict[str, str] = {}
         payment_attempted = False

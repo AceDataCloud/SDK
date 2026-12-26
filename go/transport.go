@@ -131,7 +131,8 @@ func (t *transport) do(ctx context.Context, r requestOpts) (map[string]any, erro
 	tripoSubmission := r.Path == "/tripo/generations" || r.Path == "/tripo/models" || r.Path == "/tripo/animations"
 	body, _ := r.Body.(map[string]any)
 	assetUpload := r.Path == "/acemusic/assets" && body["action"] != "retrieve"
-	if assetUpload || r.Path == "/magi/videos" || r.Path == "/acemusic/audios" || r.Path == "/acemusic/lyrics" || (tripoSubmission && r.ExtraHeaders["Idempotency-Key"] == "") {
+	projectWrite := r.Path == "/suno/projects" && body["action"] != "retrieve"
+	if assetUpload || projectWrite || tripoSubmission || r.Path == "/magi/videos" || r.Path == "/acemusic/audios" || r.Path == "/acemusic/lyrics" {
 		maxRetries = 0
 	}
 	var lastErr error

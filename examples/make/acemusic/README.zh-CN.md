@@ -8,7 +8,7 @@
 
 在 Make 连接的 **AceDataCloud API token** 字段中粘贴原始 Key。确认它有 ACE Music 权限。连接检查只读取一页任务历史。
 
-首次生成歌曲时选择 `acemusic-v1.1`，填写提示词并提交一次。将返回的 `task_id` 映射到 **Retrieve task (ACE Music)**，处理中继续查询同一个 ID，成功后使用 `audio_urls` 试听或下载。完整的歌曲组交付两首候选，部分失败仍返回已完成音轨。请求状态不明时先核对任务历史，避免重复提交。
+首次生成歌曲时选择 `acemusic-v1.1`，填写提示词并提交一次。将返回的 `task_id` 映射到 **Retrieve task (ACE Music)**，处理中继续查询同一个 ID，成功后使用 `audio_urls` 试听或下载。完整的歌曲组交付两首候选，部分失败仍返回已完成音轨。如果提交或查询返回 `submission_unknown`，停止轮询，保留任务 ID、Trace ID 和可用的错误信息并联系支持，不要重提。未收到响应时，先核对任务历史。
 
 融合时填写自己拥有的两首或三首不同且兼容的平台音轨 ID，不要填任务 ID。v1.1 自定义生成、翻唱和融合可选填 **Style influence**，取值为 1–100 的整数，留空时由服务端使用默认值 80。它与翻唱和融合的 **Audio influence** 分开设置。
 

@@ -18,6 +18,7 @@
   "tokenRequired": {"defaultMessage":"Enter your Ace application token first.","description":"Shown before submission if the token field is empty."},
   "accepted": {"defaultMessage":"Task accepted. Save its ID and use Find tracks to check the original task.","description":"Success message after the service returns a new task ID."},
   "uncertain": {"defaultMessage":"Submission was not confirmed. Check your Ace task history before retrying.","description":"Recovery instruction when it is uncertain whether the request was accepted."},
+  "submissionUnknown": {"defaultMessage":"Submission could not be confirmed. Do not resubmit. Give support task ID {id} and trace ID {traceId}.","description":"Recovery message for an ACE Music task with unknown submission status."},
   "searching": {"defaultMessage":"Looking up your task…","description":"Progress message while retrieving an existing task."},
   "results": {"defaultMessage":"Task status: {state}. Tracks available: {count}.","description":"Lookup summary. State is the service's status and count is how many tracks can be previewed."},
   "insert": {"defaultMessage":"Add track to design","description":"Button for inserting the selected audio track into the current design."},
