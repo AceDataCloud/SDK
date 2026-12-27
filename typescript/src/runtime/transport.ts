@@ -161,6 +161,7 @@ export class Transport {
       platform?: boolean;
       timeout?: number;
       headers?: Record<string, string>;
+      retry?: boolean;
     } = {}
   ): Promise<Record<string, unknown>> {
     const headers = { ...this.headers, ...(opts.headers ?? {}) };
@@ -176,7 +177,7 @@ export class Transport {
     const tripoSubmission = ['/tripo/generations', '/tripo/models', '/tripo/animations'].includes(path);
     const assetUpload = path === '/acemusic/assets' && opts.json?.action !== 'retrieve';
     const projectWrite = path === '/suno/projects' && opts.json?.action !== 'retrieve';
-    const mayRetry = !assetUpload && !tripoSubmission && !projectWrite &&
+    const mayRetry = opts.retry !== false && !assetUpload && !tripoSubmission && !projectWrite &&
       !['/acemusic/audios', '/acemusic/lyrics', '/magi/videos'].includes(path);
     let url = `${base}${path}`;
     if (opts.params) {
@@ -201,7 +202,7 @@ export class Transport {
         });
         clearTimeout(timer);
 
-        if (resp.status === 402 && this.paymentHandler && !paymentAttempted) {
+        if (opts.retry !== false && resp.status === 402 && this.paymentHandler && !paymentAttempted) {
           const text = await resp.text();
           const body = parsePaymentRequired(resp, text);
           if (

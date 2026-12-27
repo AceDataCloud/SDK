@@ -534,6 +534,28 @@ want "generate an image" and are happy with common parameters plus a
 - **Dual base URLs**: calling plane (`x402.acedata.cloud`) and management plane (`platform.acedata.cloud`)
 - **Pluggable payment handler**: on `402 Payment Required`, the SDK invokes an optional handler to produce the retry headers — the integration point for on-chain (x402) payments
 
+## Scoped Account Tokens
+
+Use a scoped Account Token for management scripts, not for generation. In the
+[Account Token console](https://platform.acedata.cloud/console/platform-tokens),
+choose **Custom permissions** and grant only what the script needs, such as
+`applications:read` for application lookups. The Platform enforces both the
+token's scopes and the account's current permissions. Existing full-permission
+tokens retain their behavior.
+
+| Operation | Python (sync or async) | TypeScript |
+| --- | --- | --- |
+| Discover grantable `scopes` | `client.platform.account_tokens.grantable_scopes()` | `client.platform.accountTokens.grantableScopes()` |
+| Issue a token | `client.platform.account_tokens.create_scoped(scopes=["applications:read"])` | `client.platform.accountTokens.createScoped(['applications:read'])` |
+| Check effective `permissions` | `client.platform.account_tokens.me()` | `client.platform.accountTokens.me()` |
+
+Discovery and issuance require a full-permission Account Token with
+`platform-tokens:write`. Pass the newly issued token to a separate client to
+check its effective permissions with `me()`. Treat the entire issuance response
+as a secret. The SDK does not retry issuance or fall back to creating a
+full-permission token. See the [Account Token guide](https://platform.acedata.cloud/documents/platform-token?lang=en)
+for grant limits and rotation.
+
 ## Platform balances and usage retention
 
 Python and TypeScript expose application details through `client.platform.applications.get`.
@@ -542,7 +564,19 @@ historical balances do not establish service availability. The SDK does not expo
 proxy usage or service-proxy discovery helpers.
 See the [application details guide](https://platform.acedata.cloud/documents/platform-application-detail?lang=en).
 
-Use the [Account Token guide](https://platform.acedata.cloud/documents/platform-token?lang=en) to choose management permissions. Personal [gift card](https://platform.acedata.cloud/documents/platform-gift-card?lang=en) operations use a signed-in session or a full-permission Account Token, not a scoped token or a generation key. The SDK does not provide gift card methods.
+Application detail responses also include `exclusive_packages` for eligible owners
+of service-specific usage applications. Entries include `id`, `amount`, `price`,
+and `final_price`; an empty array means no exclusive offers are available. Use
+an offer's `id` as the `package_id` with that application's ID in the
+[create order API](https://platform.acedata.cloud/documents/platform-order-create?lang=en).
+These offers are for individual purchases, not automatic recharge, and do not
+stack with order or payment-method discounts. They do not change call pricing.
+
+Personal [gift card](https://platform.acedata.cloud/documents/platform-gift-card?lang=en)
+operations require a signed-in session or a full-permission Account Token, not a
+scoped token or a generation key. The separate `recharge-cards:redeem` permission
+is for redeeming a standalone code, not claiming a personal gift link. The SDK
+does not provide gift card or order methods.
 
 Application list, detail, and create responses expose `allow_overdraft`, a
 read-only boolean that defaults to `false` and can only be enabled by an
@@ -754,13 +788,13 @@ ACE Music turns a prompt or your own lyrics into two MP3 candidates and offers a
 
 ### Quickstart: generate a song from a prompt
 
-Submit once. The responses below are excerpts; use the task ID and audio URLs from your own request.
+Submit once (requires `curl` and `jq`). The responses below are excerpts; use the task ID and audio URLs from your own request.
 
 ```bash
-curl -X POST https://api.acedata.cloud/acemusic/audios \
+receipt=$(curl --fail-with-body --silent --show-error https://api.acedata.cloud/acemusic/audios \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"action":"generate","model":"acemusic-v1.1","custom":false,"prompt":"一首关于故乡的温暖民谣","async":true}'
+  --json '{"action":"generate","model":"acemusic-v1.1","custom":false,"prompt":"一首关于坐末班车回家的中文民谣，木吉他伴奏，温暖而充满希望","async":true}')
+printf '%s\n' "$receipt"
 ```
 ```json
 {
@@ -773,13 +807,16 @@ curl -X POST https://api.acedata.cloud/acemusic/audios \
 Look up the task using the returned `task_id`:
 
 ```bash
-curl -X POST https://api.acedata.cloud/acemusic/tasks \
-  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"action":"retrieve","id":"ae17781e-b4cd-4ad9-869a-34b8cf96b057"}'
+TASK_ID=$(jq -er '.task_id | strings | select(length > 0)' <<< "$receipt") &&
+  curl --fail-with-body --silent --show-error https://api.acedata.cloud/acemusic/tasks \
+    -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+    --json "$(jq -nc --arg id "$TASK_ID" '{action:"retrieve",id:$id}')"
 ```
+
+Pending response excerpt (`id` and partial results omitted):
+
 ```json
-{"id":"ae17781e-b4cd-4ad9-869a-34b8cf96b057","type":"audios","state":"running"}
+{"type":"audios","state":"processing","status":"processing"}
 ```
 
 Repeat that lookup for the same ID until it completes. Play or download the two MP3s at `response.data[].audio_url`:

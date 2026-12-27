@@ -1280,6 +1280,22 @@ async def test_async_platform_applications_preserve_overdraft_state(async_client
     assert json.loads(creation.calls.last.request.content) == {"service_id": "svc-1"}
 
 
+@pytest.mark.parametrize("asynchronous", [False, True])
+@respx.mock
+@pytest.mark.asyncio
+async def test_application_detail_preserves_exclusive_packages(client, async_client, asynchronous):
+    detail = {"id": "app-1", "exclusive_packages": [{"id": "offer-1", "amount": 100, "price": 8, "final_price": 8}]}
+    route = respx.get("https://platform.acedata.cloud/api/v1/applications/app-1/").respond(200, json=detail)
+
+    if asynchronous:
+        async with async_client:
+            assert await async_client.platform.applications.get("app-1") == detail
+    else:
+        assert client.platform.applications.get("app-1") == detail
+
+    assert route.call_count == 1
+
+
 @respx.mock
 def test_platform_credentials_list(client):
     mock = {"count": 1, "results": [{"id": "cred-1", "token": "platform-abc"}]}
@@ -1325,6 +1341,59 @@ def test_platform_credentials_rotate(client):
     )
     result = client.platform.credentials.rotate("cred-1")
     assert result["token"] == "platform-new"
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@respx.mock
+@pytest.mark.asyncio
+async def test_scoped_account_token_routes(client, async_client, asynchronous):
+    base = "https://platform.acedata.cloud/api/v1/platform-tokens"
+    scopes = ["usage:read"]
+    grants = {"scopes": ["orders:read", *scopes]}
+    issued = {"id": "token-id", "token": "fixture-token", "scopes": scopes}
+    subject = {"id": "user-id", "permissions": scopes}
+    grantable = respx.get(f"{base}/scoped/").respond(200, json=grants)
+    create = respx.post(f"{base}/scoped/").respond(201, json=issued)
+    me = respx.get(f"{base}/me/").respond(200, json=subject)
+
+    if asynchronous:
+        async with async_client:
+            tokens = async_client.platform.account_tokens
+            assert await tokens.grantable_scopes() == grants
+            assert await tokens.create_scoped(scopes=scopes) == issued
+        async with AsyncAceDataCloud(api_token=issued["token"]) as scoped_client:
+            assert await scoped_client.platform.account_tokens.me() == subject
+    else:
+        tokens = client.platform.account_tokens
+        assert tokens.grantable_scopes() == grants
+        assert tokens.create_scoped(scopes=scopes) == issued
+        with AceDataCloud(api_token=issued["token"]) as scoped_client:
+            assert scoped_client.platform.account_tokens.me() == subject
+
+    assert (grantable.call_count, create.call_count, me.call_count) == (1, 1, 1)
+    assert create.calls.last.request.headers["authorization"] == "Bearer test-token"
+    assert json.loads(create.calls.last.request.content) == {"scopes": scopes}
+    assert me.calls.last.request.headers["authorization"] == "Bearer fixture-token"
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("status", [403, 503])
+@respx.mock
+@pytest.mark.asyncio
+async def test_scoped_account_token_creation_does_not_retry_or_fall_back(asynchronous, status):
+    base = "https://platform.acedata.cloud/api/v1/platform-tokens"
+    create = respx.post(f"{base}/scoped/").respond(status, json={"detail": "Fixture"})
+    full = respx.post(f"{base}/").respond(201, json={})
+    with pytest.raises(APIError) as exc:
+        if asynchronous:
+            async with AsyncAceDataCloud(api_token="test-token", max_retries=1) as sdk:
+                await sdk.platform.account_tokens.create_scoped(scopes=["usage:read"])
+        else:
+            with AceDataCloud(api_token="test-token", max_retries=1) as sdk:
+                sdk.platform.account_tokens.create_scoped(scopes=["usage:read"])
+    assert exc.value.status_code == status
+    assert create.call_count == 1
+    assert not full.called
 
 
 @respx.mock

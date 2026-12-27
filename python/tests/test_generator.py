@@ -1,5 +1,6 @@
 """Generator contract tests — Param.default() and request serialization."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -190,18 +191,22 @@ def test_endpoint_extracts_non_accept_header_parameters():
     assert [param.name for param in endpoint.header_params] == ["model"]
 
 
-def test_hyphenated_header_has_valid_python_parameter_and_wire_name():
-    from genlib.model import py_param
-
-    assert py_param("Idempotency-Key") == "idempotency_key"
-    service = Service(
-        "acemusic",
-        {"endpoints": [{"id": "4c52eae4-e361-5ccb-9af4-1892e918649f", "path": "/acemusic/audios"}]},
-        Path(__file__).resolve().parents[2] / "scripts/specs",
-    )
+def test_hyphenated_header_has_valid_python_parameter_and_wire_name(tmp_path):
+    spec = {
+        "paths": {
+            "/example/generate": {
+                "post": {
+                    "parameters": [{"in": "header", "name": "X-Request-Tag", "schema": {"type": "string"}}],
+                }
+            }
+        }
+    }
+    (tmp_path / "example.json").write_text(json.dumps(spec), encoding="utf-8")
+    service = Service("example", {"endpoints": [{"id": "example", "path": "/example/generate"}]}, tmp_path)
     source = render(service)
-    compile(source, "acemusic-generated", "exec")
-    assert '"Idempotency-Key": idempotency_key' in source
+    compile(source, "example-generated", "exec")
+    assert "x_request_tag: str | None = None" in source
+    assert '"X-Request-Tag": x_request_tag' in source
 
 
 def test_acemusic_task_generation_keeps_distinct_action_types_and_pagination():

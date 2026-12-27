@@ -157,6 +157,7 @@ class SyncTransport:
         platform: bool = False,
         timeout: float | None = None,
         extra_headers: dict[str, str] | None = None,
+        retry: bool = True,
     ) -> dict[str, Any]:
         base = self._platform_base_url if platform else self._base_url
         headers = {**self._headers, **(extra_headers or {})}
@@ -168,7 +169,8 @@ class SyncTransport:
         asset_upload = path == "/acemusic/assets" and (json or {}).get("action") != "retrieve"
         project_write = path == "/suno/projects" and (json or {}).get("action") != "retrieve"
         may_retry = (
-            not asset_upload
+            retry
+            and not asset_upload
             and not project_write
             and path not in _TRIPO_SUBMISSIONS
             and path not in {"/acemusic/audios", "/acemusic/lyrics", "/magi/videos"}
@@ -215,7 +217,7 @@ class SyncTransport:
                     continue
                 raise TransportError(str(exc)) from exc
 
-            if resp.status_code == 402 and self._payment_handler is not None and not payment_attempted:
+            if retry and resp.status_code == 402 and self._payment_handler is not None and not payment_attempted:
                 try:
                     body = parse_payment_required(resp.headers, resp.text)
                 except ValueError as exc:
@@ -397,6 +399,7 @@ class AsyncTransport:
         platform: bool = False,
         timeout: float | None = None,
         extra_headers: dict[str, str] | None = None,
+        retry: bool = True,
     ) -> dict[str, Any]:
         import asyncio
 
@@ -410,7 +413,8 @@ class AsyncTransport:
         asset_upload = path == "/acemusic/assets" and (json or {}).get("action") != "retrieve"
         project_write = path == "/suno/projects" and (json or {}).get("action") != "retrieve"
         may_retry = (
-            not asset_upload
+            retry
+            and not asset_upload
             and not project_write
             and path not in _TRIPO_SUBMISSIONS
             and path not in {"/acemusic/audios", "/acemusic/lyrics", "/magi/videos"}
@@ -457,7 +461,7 @@ class AsyncTransport:
                     continue
                 raise TransportError(str(exc)) from exc
 
-            if resp.status_code == 402 and self._payment_handler is not None and not payment_attempted:
+            if retry and resp.status_code == 402 and self._payment_handler is not None and not payment_attempted:
                 try:
                     body = parse_payment_required(resp.headers, resp.text)
                 except ValueError as exc:
