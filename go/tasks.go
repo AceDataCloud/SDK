@@ -29,7 +29,7 @@ func newTaskHandle(id, pollEndpoint string, tr *transport, submitted map[string]
 			h.ID, _ = task["id"].(string)
 		}
 		state := map[string]any{"response": submitted}
-		if len(ArtifactURLs(state)) > 0 || hasMinimaxPrompt(state) {
+		if len(ArtifactURLs(state)) > 0 || hasMinimaxPrompt(state) || taskStatus(state) == "submission_unknown" {
 			h.last = state
 			h.done = true
 		}
@@ -37,7 +37,7 @@ func newTaskHandle(id, pollEndpoint string, tr *transport, submitted map[string]
 	return h
 }
 
-// Done reports whether the task has already reached a terminal state.
+// Done reports whether automatic polling has stopped, including for an unconfirmed submission.
 func (h *TaskHandle) Done() bool { return h.done }
 
 // URLs returns the artifact URLs once the task has completed.
@@ -67,10 +67,11 @@ func (h *TaskHandle) Get(ctx context.Context) (map[string]any, error) {
 	return state, nil
 }
 
-// IsCompleted reports whether the task has reached a terminal state
-// (“succeeded“ or “failed“). Returns true together with the error
-// if the network call fails.
+// IsCompleted reports whether automatic polling has stopped.
 func (h *TaskHandle) IsCompleted(ctx context.Context) (bool, error) {
+	if h.done {
+		return true, nil
+	}
 	state, err := h.Get(ctx)
 	if err != nil {
 		return false, err
@@ -126,7 +127,7 @@ var failedWords = map[string]bool{
 	"cancelled": true, "canceled": true, "rejected": true,
 }
 
-// terminalStatus reports whether a poll response describes a finished task.
+// terminalStatus reports whether automatic polling should stop.
 //
 // Services report completion inconsistently — a status word, a state word
 // spelled differently, only a finished_at timestamp, or merely the artifact URL
@@ -136,16 +137,23 @@ var failedWords = map[string]bool{
 // carry success:false for a retryable hiccup while the task still runs.
 func terminalStatus(state map[string]any) bool {
 	status := taskStatus(state)
-	return status == "succeeded" || status == "failed"
+	return status != ""
 }
 
-// taskStatus reduces a poll response to "succeeded", "failed" or "" (running).
+// taskStatus distinguishes success, failure, uncertain submission, and a running task.
 func taskStatus(state map[string]any) string {
 	groupState, _ := state["state"].(string)
 	if groupState == "" {
 		groupState, _ = state["status"].(string)
 	}
 	groupState = strings.ToLower(groupState)
+	resp := state
+	if r, ok := state["response"].(map[string]any); ok {
+		resp = r
+	}
+	if groupState == "submission_unknown" || resp["status"] == "submission_unknown" {
+		return "submission_unknown"
+	}
 	if failedWords[groupState] {
 		return "failed"
 	}
@@ -157,10 +165,6 @@ func taskStatus(state map[string]any) string {
 	}
 	if groupState != "" {
 		return ""
-	}
-	resp := state
-	if r, ok := state["response"].(map[string]any); ok {
-		resp = r
 	}
 
 	words := statusWords(resp, 0)

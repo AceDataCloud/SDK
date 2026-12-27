@@ -12,7 +12,7 @@ func TestAceMusicGenerationContract(t *testing.T) {
 	calls := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
-		if r.URL.Path != "/acemusic/audios" || r.Header.Get("Idempotency-Key") != "stable" {
+		if r.URL.Path != "/acemusic/audios" || r.Header.Get("Idempotency-Key") != "" {
 			t.Errorf("wrong request: %s %v", r.URL.Path, r.Header)
 		}
 		var body map[string]any
@@ -30,7 +30,7 @@ func TestAceMusicGenerationContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	task, err := client.Acemusic().Generate(context.Background(), AcemusicGenerateRequest{Prompt: "folk", IdempotencyKey: "stable"})
+	task, err := client.Acemusic().Generate(context.Background(), AcemusicGenerateRequest{Prompt: "folk"})
 	if err != nil || task == nil || task.ID != "original" || calls != 1 {
 		t.Fatalf("unexpected result %v %v %d", task, err, calls)
 	}
@@ -44,6 +44,36 @@ func TestAceMusicPartialFailureIsTerminal(t *testing.T) {
 	state["state"] = "partial_failed"
 	if taskStatus(state) != "failed" {
 		t.Fatal("partial group was not terminal")
+	}
+}
+
+func TestAceMusicUnconfirmedSubmissionStopsWaiting(t *testing.T) {
+	calls := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if r.URL.Path != "/acemusic/audios" {
+			t.Errorf("unexpected poll or resubmission: %s", r.URL.Path)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusAccepted)
+		_, _ = w.Write([]byte(`{"task_id":"original","trace_id":"trace","status":"submission_unknown","error":{"code":"submission_unknown"}}`))
+	}))
+	defer server.Close()
+	ctx := context.Background()
+	client, err := NewClient(WithAPIToken("token"), WithBaseURL(server.URL))
+	if err != nil {
+		t.Fatal(err)
+	}
+	handle, err := client.Acemusic().Generate(ctx, AcemusicGenerateRequest{Prompt: "folk"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := handle.Wait(ctx, 0, 0)
+	if err != nil || !handle.Done() || taskStatus(state) != "submission_unknown" || calls != 1 {
+		t.Fatalf("unexpected result: %v, %v (%d calls)", state, err, calls)
+	}
+	if handle.ID != "original" || state["response"].(map[string]any)["trace_id"] != "trace" {
+		t.Fatalf("missing recovery IDs: %v", state)
 	}
 }
 

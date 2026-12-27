@@ -73,6 +73,41 @@ class _AsyncCredentials:
         return await self._transport.request("DELETE", f"/api/v1/credentials/{credential_id}/", platform=True)
 
 
+_SCOPED_TOKEN_PATH = "/api/v1/platform-tokens/scoped/"
+
+
+class _AccountTokens:
+    def __init__(self, transport: Any) -> None:
+        self._transport = transport
+
+    def grantable_scopes(self) -> dict[str, Any]:
+        return self._transport.request("GET", _SCOPED_TOKEN_PATH, platform=True)
+
+    def create_scoped(self, *, scopes: list[str]) -> dict[str, Any]:
+        """Issue a scoped personal token. Treat the response as a secret."""
+        return self._transport.request("POST", _SCOPED_TOKEN_PATH, json={"scopes": scopes}, platform=True, retry=False)
+
+    def me(self) -> dict[str, Any]:
+        return self._transport.request("GET", "/api/v1/platform-tokens/me/", platform=True)
+
+
+class _AsyncAccountTokens:
+    def __init__(self, transport: Any) -> None:
+        self._transport = transport
+
+    async def grantable_scopes(self) -> dict[str, Any]:
+        return await self._transport.request("GET", _SCOPED_TOKEN_PATH, platform=True)
+
+    async def create_scoped(self, *, scopes: list[str]) -> dict[str, Any]:
+        """Issue a scoped personal token. Treat the response as a secret."""
+        return await self._transport.request(
+            "POST", _SCOPED_TOKEN_PATH, json={"scopes": scopes}, platform=True, retry=False
+        )
+
+    async def me(self) -> dict[str, Any]:
+        return await self._transport.request("GET", "/api/v1/platform-tokens/me/", platform=True)
+
+
 class _Models:
     def __init__(self, transport: Any) -> None:
         self._transport = transport
@@ -131,6 +166,7 @@ class Platform:
     def __init__(self, transport: Any) -> None:
         self.applications = _Applications(transport)
         self.credentials = _Credentials(transport)
+        self.account_tokens = _AccountTokens(transport)
         self.models = _Models(transport)
         self.config = _Config(transport)
         self.documents = _Documents(transport)
@@ -142,6 +178,7 @@ class AsyncPlatform:
     def __init__(self, transport: Any) -> None:
         self.applications = _AsyncApplications(transport)
         self.credentials = _AsyncCredentials(transport)
+        self.account_tokens = _AsyncAccountTokens(transport)
         self.models = _AsyncModels(transport)
         self.config = _AsyncConfig(transport)
         self.documents = _AsyncDocuments(transport)

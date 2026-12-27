@@ -4,9 +4,8 @@ const cases = [
   ['completions', '/v1/chat/completions', 'gemini-4-argon'],
   ['completions', '/v1/chat/completions', 'gpt-4o'],
   ['responses', '/v1/responses', 'gpt-5.4-pro'],
-  ['completions', '/v1/chat/completions', 'MiniMax-M4'],
   ...(['completions', 'responses', 'messages'] as const).flatMap(protocol =>
-    ['gemini-3.8-flash', 'gemini-4-argon', 'gemini-4-carbon', 'gemini-4-hydrogen', 'gemini-4-neon', 'gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol', 'glm-5.4', 'glm-5.3-flash', 'glm-5.3-flashx'].map(model =>
+    ['claude-opus-5-6', 'claude-sonnet-5-6', 'gemini-helium', 'deepseek-v4.1-flash-1214', 'MiniMax-M4', 'gemini-3.8-flash', 'gemini-4-argon', 'gemini-4-carbon', 'gemini-4-hydrogen', 'gemini-4-neon', 'gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol', 'glm-5.4', 'glm-5.3-flash', 'glm-5.3-flashx'].map(model =>
       [protocol, protocol === 'completions' ? '/v1/chat/completions' : `/v1/${protocol}`, model] as const)),
   ['completions', '/v1/chat/completions', 'claude-sonnet-5-5'],
   ['messages', '/v1/messages', 'claude-sonnet-5-5'],
@@ -36,7 +35,7 @@ describe('Unified protocol entrypoints', () => {
           const options = { model, messages, maxTokens: 12 };
           return stream ? client.chat.messages.create({ ...options, stream: true }) : client.chat.messages.create(options);
         }
-        const options = model === 'MiniMax-M4'
+        const options = protocol === 'completions' && model === 'MiniMax-M4'
           ? { model, messages, max_completion_tokens: 120, reasoning_effort: 'low' }
           : { model, messages, max_tokens: 12 };
         return stream ? client.chat.completions.create({ ...options, stream: true }) : client.chat.completions.create(options);
@@ -56,7 +55,7 @@ describe('Unified protocol entrypoints', () => {
       expect(JSON.parse(options.body)).toEqual({
         model,
         ...(protocol === 'responses' ? { input: 'Fixture', max_output_tokens: 12 }
-          : model === 'MiniMax-M4' ? { messages, max_completion_tokens: 120, reasoning_effort: 'low' }
+          : protocol === 'completions' && model === 'MiniMax-M4' ? { messages, max_completion_tokens: 120, reasoning_effort: 'low' }
           : { messages, max_tokens: 12 }),
         ...(stream ? { stream: true } : {}),
       });

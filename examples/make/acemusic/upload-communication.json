@@ -16,13 +16,13 @@
   },
   "response": {
     "valid": {
-      "condition": "{{!body.error && body.success !== false && body.task_id}}",
+      "condition": "{{body.task_id && (body.status === \"submission_unknown\" || (!body.error && body.success !== false))}}",
       "message": "No ACE Music task ID. Check history before submitting again.",
       "type": "RuntimeError"
     },
     "output": {
       "task_id": "{{body.task_id}}",
-      "status": "pending",
+      "status": "{{if(body.status === \"submission_unknown\", \"submission_unknown\", \"pending\")}}",
       "success": false,
       "trace_id": "{{body.trace_id}}"
     }

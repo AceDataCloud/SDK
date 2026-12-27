@@ -12,7 +12,6 @@ CASES = [
     ("completions", "/v1/chat/completions", "gemini-4-argon"),
     ("completions", "/v1/chat/completions", "gpt-4o"),
     ("responses", "/v1/responses", "gpt-5.4-pro"),
-    ("completions", "/v1/chat/completions", "MiniMax-M4"),
     *[
         (protocol, path, model)
         for protocol, path in [
@@ -21,6 +20,11 @@ CASES = [
             ("messages", "/v1/messages"),
         ]
         for model in [
+            "claude-opus-5-6",
+            "claude-sonnet-5-6",
+            "gemini-helium",
+            "deepseek-v4.1-flash-1214",
+            "MiniMax-M4",
             "gemini-3.8-flash",
             "gemini-4-argon",
             "gemini-4-carbon",
@@ -43,7 +47,7 @@ CASES = [
 def options(protocol, model):
     if protocol == "responses":
         return {"model": model, "input": "Fixture", "max_output_tokens": 12}
-    if model == "MiniMax-M4":
+    if protocol == "completions" and model == "MiniMax-M4":
         return {
             "model": model,
             "messages": [{"role": "user", "content": "Fixture"}],

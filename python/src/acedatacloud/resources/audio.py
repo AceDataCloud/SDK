@@ -95,7 +95,12 @@ class Audio:
         if not task_id or (result.get("data") and not wait):
             return result
 
-        handle = TaskHandle(task_id, f"/{provider}/tasks", self._transport)
+        handle = TaskHandle(
+            task_id,
+            f"/{provider}/tasks",
+            self._transport,
+            result if result.get("status") == "submission_unknown" else None,
+        )
         if wait:
             return handle.wait(poll_interval=poll_interval, max_wait=max_wait)
         return handle
@@ -187,7 +192,12 @@ class AsyncAudio:
         if not task_id or (result.get("data") and not wait):
             return result
 
-        handle = AsyncTaskHandle(task_id, f"/{provider}/tasks", self._transport)
+        handle = AsyncTaskHandle(
+            task_id,
+            f"/{provider}/tasks",
+            self._transport,
+            result if result.get("status") == "submission_unknown" else None,
+        )
         if wait:
             return await handle.wait(poll_interval=poll_interval, max_wait=max_wait)
         return handle

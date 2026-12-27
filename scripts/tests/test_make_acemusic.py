@@ -108,6 +108,7 @@ class AceMusicMakeTests(unittest.TestCase):
             ("partial_failed", ["https://example.com/done.mp3"]),
             ("processing", []),
             ("failed", []),
+            ("submission_unknown", []),
         ]:
             response = {
                 "id": "saved",
@@ -127,6 +128,12 @@ class AceMusicMakeTests(unittest.TestCase):
                     ],
                 },
             }
+            if status == "submission_unknown":
+                response["response"]["trace_id"] = "trace"
+                response["response"]["error"] = {
+                    "code": status,
+                    "message": "Check original task",
+                }
             result = subprocess.run(
                 ["node", "-e", EVALUATOR],
                 check=True,
@@ -146,3 +153,8 @@ class AceMusicMakeTests(unittest.TestCase):
             )
             self.assertFalse(output["success"])
             self.assertEqual(output["audio_urls"], urls)
+            if status == "submission_unknown":
+                self.assertEqual(output["task_id"], "saved")
+                self.assertEqual(output["trace_id"], "trace")
+                self.assertEqual(output["error_code"], "submission_unknown")
+                self.assertEqual(output["error_message"], "Check original task")

@@ -3,35 +3,45 @@ import { TaskHandle, taskStatus } from '../src/runtime/tasks';
 import { Transport } from '../src/runtime/transport';
 
 describe('ACE Music', () => {
-  it('submits once with a correctly named idempotency header', async () => {
+  it('submits once without the retired header', async () => {
     const request = jest.fn().mockResolvedValue({task_id:'original'});
     const provider = new Acemusic({request} as any);
-    const task = await provider.generate({prompt:'folk', idempotencyKey:'stable'});
+    const task = await provider.generate({prompt:'folk'});
     expect(task).toBeInstanceOf(TaskHandle);
     expect(task.id).toBe('original');
     expect(request).toHaveBeenCalledWith('POST','/acemusic/audios',{
       json:{action:'generate',prompt:'folk',async:true},
-      headers:{'Idempotency-Key':'stable'},
     });
   });
   it('returns a handle for imports and synchronous data for asset reads', async () => {
     const request = jest.fn().mockResolvedValueOnce({task_id:'job'}).mockResolvedValueOnce({data:{id:'asset'}}).mockResolvedValueOnce({items:[],count:0}).mockResolvedValueOnce({task_id:'song'});
     const provider = new Acemusic({request} as any);
-    expect((await provider.uploadAsset({type:'midi',url:'https://example.com/song.mid',idempotencyKey:'upload'})).id).toBe('job');
+    expect((await provider.uploadAsset({type:'midi',url:'https://example.com/song.mid'})).id).toBe('job');
     expect(await provider.getAsset({id:'asset'})).toEqual({data:{id:'asset'}});
     expect(await provider.listAssets({type:'image',page:2,pageSize:10})).toEqual({items:[],count:0});
     await provider.generate({assetId:'asset',assetType:'midi',prompt:'theme'});
     expect(request.mock.calls.map((call) => call[2])).toEqual([
-      {json:{action:'upload',type:'midi',url:'https://example.com/song.mid',async:true},headers:{'Idempotency-Key':'upload'}},
+      {json:{action:'upload',type:'midi',url:'https://example.com/song.mid',async:true}},
       {json:{action:'retrieve',id:'asset'}},
       {json:{action:'retrieve',type:'image',page:2,page_size:10}},
-      {json:{action:'generate',asset_type:'midi',asset_id:'asset',prompt:'theme',async:true},headers:{}},
+      {json:{action:'generate',asset_type:'midi',asset_id:'asset',prompt:'theme',async:true}},
     ]);
   });
   it('keeps processing groups pending and treats partial failure as terminal', () => {
     const response={data:[{state:'succeeded',audio_url:'https://cdn.acedata.cloud/one.mp3'}]};
     expect(taskStatus({state:'processing',response})).toBe('');
     expect(taskStatus({state:'partial_failed',response})).toBe('failed');
+  });
+  it.each([true, false])('stops waiting on submission_unknown (in receipt: %s)', async (submitted) => {
+    const receipt = { task_id: 'original', trace_id: 'trace', status: 'submission_unknown', error: { code: 'submission_unknown' } };
+    const lookup = { id: 'original', state: 'processing', response: receipt };
+    const request = jest.fn().mockResolvedValueOnce(submitted ? receipt : { task_id: 'original' }).mockResolvedValueOnce(lookup);
+    const handle = await new Acemusic({ request } as any).generate({ prompt: 'folk' });
+    const result = await handle.wait({ maxWait: 100, pollInterval: 0 });
+    expect(result).toEqual(submitted ? { response: receipt } : lookup);
+    expect(taskStatus(result)).toBe('submission_unknown');
+    expect(handle.done).toBe(true);
+    expect(request).toHaveBeenCalledTimes(submitted ? 1 : 2);
   });
   it('does not retry a lost paid submission', async () => {
     const previous=global.fetch;

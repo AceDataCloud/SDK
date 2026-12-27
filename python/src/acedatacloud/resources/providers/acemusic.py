@@ -49,7 +49,6 @@ class Acemusic:
         style_influence: int | None = None,
         asset_id: str | None = None,
         asset_type: Literal["midi", "image", "video"] | None = None,
-        idempotency_key: str | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -91,9 +90,8 @@ class Acemusic:
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = self._transport.request("POST", "/acemusic/audios", json=body, extra_headers=extra_headers)
+        result = self._transport.request("POST", "/acemusic/audios", json=body)
         handle = TaskHandle(_task_id(result), "/acemusic/tasks", self._transport, submitted=result)
         if wait:
             handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -105,7 +103,6 @@ class Acemusic:
         type: Literal["midi", "image", "video"],
         url: str,
         name: str | None = None,
-        idempotency_key: str | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -123,9 +120,8 @@ class Acemusic:
         body["action"] = "upload"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = self._transport.request("POST", "/acemusic/assets", json=body, extra_headers=extra_headers)
+        result = self._transport.request("POST", "/acemusic/assets", json=body)
         handle = TaskHandle(_task_id(result), "/acemusic/tasks", self._transport, submitted=result)
         if wait:
             handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -249,7 +245,6 @@ class AsyncAcemusic:
         style_influence: int | None = None,
         asset_id: str | None = None,
         asset_type: Literal["midi", "image", "video"] | None = None,
-        idempotency_key: str | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -291,9 +286,8 @@ class AsyncAcemusic:
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = await self._transport.request("POST", "/acemusic/audios", json=body, extra_headers=extra_headers)
+        result = await self._transport.request("POST", "/acemusic/audios", json=body)
         handle = AsyncTaskHandle(_task_id(result), "/acemusic/tasks", self._transport, submitted=result)
         if wait:
             await handle.wait(poll_interval=poll_interval, max_wait=max_wait)
@@ -305,7 +299,6 @@ class AsyncAcemusic:
         type: Literal["midi", "image", "video"],
         url: str,
         name: str | None = None,
-        idempotency_key: str | None = None,
         async_: bool | None = None,
         wait: bool = False,
         poll_interval: float = 3.0,
@@ -323,9 +316,8 @@ class AsyncAcemusic:
         body["action"] = "upload"
         if callback_url is not None:
             body["callback_url"] = callback_url
-        extra_headers = {k: v for k, v in {"Idempotency-Key": idempotency_key}.items() if v is not None}
         body["async"] = True if async_ is None else async_
-        result = await self._transport.request("POST", "/acemusic/assets", json=body, extra_headers=extra_headers)
+        result = await self._transport.request("POST", "/acemusic/assets", json=body)
         handle = AsyncTaskHandle(_task_id(result), "/acemusic/tasks", self._transport, submitted=result)
         if wait:
             await handle.wait(poll_interval=poll_interval, max_wait=max_wait)

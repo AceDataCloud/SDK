@@ -351,12 +351,6 @@ class Endpoint:
             Param(p["name"], p.get("schema") or {}, bool(p.get("required")))
             for p in header_parameters
         ]
-        # ACE Music documents this retry option in its guides and omits it from
-        # the request forms. Preserve the SDK argument for paid submissions.
-        if path in {"/acemusic/audios", "/acemusic/assets"} and not any(
-            param.name.lower() == "idempotency-key" for param in self.header_params
-        ):
-            self.header_params.append(Param("Idempotency-Key", {"type": "string"}, False))
         self.pollable = "async" in props or pollable
         self.async_default: bool | None = True
         self.fixed_action: str | None = None
@@ -450,8 +444,7 @@ def suno_beta_operations(alias: str, path: str, spec: dict) -> list[Endpoint]:
             if name == "action":
                 continue
             if name not in required and name not in CONTROL:
-                # The server applies defaults after checking the original request's
-                # idempotency fingerprint. Keep omitted fields identical in all SDKs.
+                # Keep omitted fields identical in all SDKs and let the server apply defaults.
                 field = {key: value for key, value in field.items() if key != "default"}
                 if field.get("type") in {"boolean", "integer", "number"}:
                     field["x-go-optional-pointer"] = True
@@ -459,11 +452,9 @@ def suno_beta_operations(alias: str, path: str, spec: dict) -> list[Endpoint]:
         endpoint.pollable = "async" in properties
         endpoint.async_default = properties.get("async", {}).get("default")
         endpoint.accepts_callback = "callback_url" in properties
-        if path == "/suno/projects":
-            key, = [p for p in endpoint.header_params if p.name.lower() == "idempotency-key"]
-            key.required = action != "retrieve"
-            key.description = "Caller-supplied key for this project operation. Reuse it with the original payload."
-        elif action == "create" and not any(p.name.lower() == "idempotency-key" for p in endpoint.header_params):
+        if path == "/suno/custom-models" and action == "create" and not any(
+            p.name.lower() == "idempotency-key" for p in endpoint.header_params
+        ):
             # Custom-model creation supports this header in the worker and native MCP.
             endpoint.header_params.append(Param("Idempotency-Key", {"type": "string"}, False))
         endpoints.append(endpoint)

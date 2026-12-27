@@ -21,19 +21,6 @@
             "bearerAuth": []
           }
         ],
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 128
-            },
-            "description": "Suno Projects Idempotency Key"
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1102,7 +1089,7 @@
           },
           "idempotent_replay": {
             "type": "boolean",
-            "description": "Suno Projects Response Idempotent Replay"
+            "description": "Whether the server returned an existing result for the same internal request."
           }
         }
       },

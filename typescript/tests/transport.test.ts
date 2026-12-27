@@ -208,6 +208,16 @@ describe('Transport API base URL', () => {
     expect(JSON.parse(fetchMock.mock.calls[2][1]!.body as string)).toEqual({ service_id: 'svc-1' });
   });
 
+  it('preserves exclusive packages on application detail', async () => {
+    const detail = { id: 'app-1', exclusive_packages: [{ id: 'offer-1', amount: 100, price: 8, final_price: 8 }] };
+    const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValueOnce(Response.json(detail));
+    const client = new AceDataCloud({ apiToken: 'fixture-account-token' });
+
+    expect(await client.platform.applications.get('app-1')).toEqual(detail);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe('https://platform.acedata.cloud/api/v1/applications/app-1/');
+  });
+
   it.each([undefined, null, [], ['192.0.2.0/24', '2001:db8::1']].map(value => [value]))(
     'preserves credential IP restrictions %p', async (allowed_ips) => {
       const payload = { id: 'cred-1', allowed_ips: allowed_ips?.length ? allowed_ips : null };
@@ -224,6 +234,40 @@ describe('Transport API base URL', () => {
       });
     },
   );
+
+  it('issues scoped account tokens and checks their effective permissions on the management host', async () => {
+    const base = 'https://platform.acedata.cloud/api/v1/platform-tokens';
+    const scopes = ['usage:read'];
+    const grants = { scopes: ['orders:read', ...scopes] };
+    const issued = { id: 'token-id', token: 'fixture-token', scopes };
+    const subject = { id: 'user-id', permissions: scopes };
+    const fetchMock = jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(Response.json(grants))
+      .mockResolvedValueOnce(Response.json(issued, { status: 201 }))
+      .mockResolvedValueOnce(Response.json(subject));
+    const { accountTokens } = new AceDataCloud({ apiToken: 'test-token' }).platform;
+
+    expect(await accountTokens.grantableScopes()).toEqual(grants);
+    expect(await accountTokens.createScoped(scopes)).toEqual(issued);
+    const scoped = new AceDataCloud({ apiToken: issued.token });
+    expect(await scoped.platform.accountTokens.me()).toEqual(subject);
+    expect(fetchMock.mock.calls.map(([url, opts]) => [url, opts?.method])).toEqual([
+      [`${base}/scoped/`, 'GET'], [`${base}/scoped/`, 'POST'], [`${base}/me/`, 'GET'],
+    ]);
+    expect(fetchMock.mock.calls[1][1]?.headers).toMatchObject({ authorization: 'Bearer test-token' });
+    expect(JSON.parse(fetchMock.mock.calls[1][1]?.body as string)).toEqual({ scopes });
+    expect(fetchMock.mock.calls[2][1]?.headers).toMatchObject({ authorization: 'Bearer fixture-token' });
+  });
+
+  it.each([403, 503])('does not retry scoped account token creation after HTTP %s', async (status) => {
+    const fetchMock = jest.spyOn(global, 'fetch').mockImplementation(async () =>
+      Response.json({ detail: 'Fixture' }, { status }));
+    const { accountTokens } = new AceDataCloud({ apiToken: 'test-token', maxRetries: 1 }).platform;
+
+    await expect(accountTokens.createScoped(['usage:read'])).rejects.toMatchObject({ statusCode: status });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe('https://platform.acedata.cloud/api/v1/platform-tokens/scoped/');
+  });
 
   it('fetches compact document navigation with pagination and repeated IDs', async () => {
     const ids = ['00549e5b-5743-4561-89ae-0bce8ad3173b', 'e50aac04-d8d2-427e-a350-e2af655199a5'];

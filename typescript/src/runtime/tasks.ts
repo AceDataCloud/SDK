@@ -125,7 +125,7 @@ export function failureReason(state: Record<string, unknown> | null): string {
 }
 
 /**
- * Reduce a poll response to succeeded | failed | '' (still running).
+ * Reduce a poll response to success, failure, uncertain submission, or running.
  *
  * Services report completion inconsistently. A status word is the strongest
  * signal and outranks the `success` flag, since a response can carry
@@ -133,12 +133,13 @@ export function failureReason(state: Record<string, unknown> | null): string {
  * This normaliser is deliberately broad; narrowing it silently hangs whichever
  * service it drops.
  */
-export function taskStatus(state: Record<string, unknown>): 'succeeded' | 'failed' | '' {
+export function taskStatus(state: Record<string, unknown>): 'succeeded' | 'failed' | 'submission_unknown' | '' {
   const groupState = String(state.state ?? state.status ?? '').toLowerCase();
+  const response = (state.response ?? state) as Record<string, unknown> | null;
+  if (groupState === 'submission_unknown' || response?.status === 'submission_unknown') return 'submission_unknown';
   if (FAILED.has(groupState)) return 'failed';
   if (DONE.has(groupState)) return artifactUrls(state).length > 0 || hasMinimaxPrompt(state) ? 'succeeded' : 'failed';
   if (groupState) return '';
-  const response = (state.response ?? state) as Record<string, unknown> | null;
   if (!response || typeof response !== 'object') return '';
 
   const words = statusWords(response);
@@ -192,7 +193,9 @@ export class TaskHandle {
     // caller should not have to detect that and skip wait() themselves.
     if (submitted) {
       const state = { response: submitted };
-      if (artifactUrls(state).length > 0 || hasMinimaxPrompt(state)) this._result = state;
+      if (artifactUrls(state).length > 0 || hasMinimaxPrompt(state) || taskStatus(state) === 'submission_unknown') {
+        this._result = state;
+      }
     }
   }
 
@@ -226,7 +229,7 @@ export class TaskHandle {
 
   private accept(state: Record<string, unknown>): void {
     const status = taskStatus(state);
-    if (status === 'succeeded' || status === 'failed') {
+    if (status) {
       this._result = state;
     }
   }

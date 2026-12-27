@@ -25,7 +25,6 @@ export interface TripoGenerateOptions {
   imageUrl?: string;
   /** Front, left, back, right. Front and at least one other image are required. Use null to skip an optional view. */
   imageUrls?: (string | null)[];
-  idempotencyKey?: string;
   /** Submit asynchronously and poll. Defaults to true. */
   async?: boolean;
   /** Wait for completion before returning the handle. */
@@ -75,7 +74,6 @@ export interface TripoModelsOptions {
   exportOrientation?: "+x" | "-x" | "+y" | "-y";
   fbxPreset?: "blender" | "3dsmax" | "mixamo" | "bake_scale";
   texturePackaging?: "embedded" | "zip";
-  idempotencyKey?: string;
   /** Submit asynchronously and poll. Defaults to true. */
   async?: boolean;
   /** Wait for completion before returning the handle. */
@@ -100,7 +98,6 @@ export interface TripoAnimationsOptions {
   animations?: string[];
   exportWithGeometry?: boolean;
   animateInPlace?: boolean;
-  idempotencyKey?: string;
   /** Submit asynchronously and poll. Defaults to true. */
   async?: boolean;
   /** Wait for completion before returning the handle. */
@@ -137,13 +134,13 @@ export class Tripo {
     if (options.imageUrl !== undefined) body["image_url"] = options.imageUrl;
     if (options.imageUrls !== undefined) body["image_urls"] = options.imageUrls;
     for (const [key, value] of Object.entries(options)) {
-      if (!["action", "async", "callbackUrl", "idempotencyKey", "imageUrl", "imageUrls", "maxWait", "model", "pollInterval", "prompt", "texture", "wait"].includes(key) && value !== undefined) {
+      if (!["action", "async", "callbackUrl", "imageUrl", "imageUrls", "maxWait", "model", "pollInterval", "prompt", "texture", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
     body.async = options.async ?? true;
-    const result = (await this.transport.request('POST', "/tripo/generations", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    const result = (await this.transport.request('POST', "/tripo/generations", { json: body })) as Record<string, unknown>;
     const handle = new TaskHandle(taskId(result), "/tripo/tasks", this.transport, result);
     if (options.wait) {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });
@@ -188,13 +185,13 @@ export class Tripo {
     if (options.fbxPreset !== undefined) body["fbx_preset"] = options.fbxPreset;
     if (options.texturePackaging !== undefined) body["texture_packaging"] = options.texturePackaging;
     for (const [key, value] of Object.entries(options)) {
-      if (!["action", "animateInPlace", "async", "bake", "callbackUrl", "compress", "delight", "exportOrientation", "exportVertexColors", "faceLimit", "fbxPreset", "flattenBottom", "flattenBottomThreshold", "forceSymmetry", "format", "idempotencyKey", "imageUrl", "imageUrls", "maxWait", "model", "modelId", "modelUrl", "packUv", "partNames", "pbr", "pivotToCenterBottom", "pollInterval", "prompt", "quad", "scaleFactor", "styleImageUrl", "textureAlignment", "textureFormat", "texturePackaging", "textureQuality", "textureSeed", "textureSize", "wait", "withAnimation"].includes(key) && value !== undefined) {
+      if (!["action", "animateInPlace", "async", "bake", "callbackUrl", "compress", "delight", "exportOrientation", "exportVertexColors", "faceLimit", "fbxPreset", "flattenBottom", "flattenBottomThreshold", "forceSymmetry", "format", "imageUrl", "imageUrls", "maxWait", "model", "modelId", "modelUrl", "packUv", "partNames", "pbr", "pivotToCenterBottom", "pollInterval", "prompt", "quad", "scaleFactor", "styleImageUrl", "textureAlignment", "textureFormat", "texturePackaging", "textureQuality", "textureSeed", "textureSize", "wait", "withAnimation"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
     body.async = options.async ?? true;
-    const result = (await this.transport.request('POST', "/tripo/models", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    const result = (await this.transport.request('POST', "/tripo/models", { json: body })) as Record<string, unknown>;
     const handle = new TaskHandle(taskId(result), "/tripo/tasks", this.transport, result);
     if (options.wait) {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });
@@ -217,13 +214,13 @@ export class Tripo {
     if (options.exportWithGeometry !== undefined) body["export_with_geometry"] = options.exportWithGeometry;
     if (options.animateInPlace !== undefined) body["animate_in_place"] = options.animateInPlace;
     for (const [key, value] of Object.entries(options)) {
-      if (!["action", "animateInPlace", "animation", "animations", "async", "callbackUrl", "exportWithGeometry", "format", "idempotencyKey", "maxWait", "model", "modelId", "modelUrl", "pollInterval", "rigType", "spec", "wait"].includes(key) && value !== undefined) {
+      if (!["action", "animateInPlace", "animation", "animations", "async", "callbackUrl", "exportWithGeometry", "format", "maxWait", "model", "modelId", "modelUrl", "pollInterval", "rigType", "spec", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
     if (options.callbackUrl !== undefined) body.callback_url = options.callbackUrl;
     body.async = options.async ?? true;
-    const result = (await this.transport.request('POST', "/tripo/animations", { json: body, headers: options.idempotencyKey !== undefined ? {"Idempotency-Key": options.idempotencyKey} : {} })) as Record<string, unknown>;
+    const result = (await this.transport.request('POST', "/tripo/animations", { json: body })) as Record<string, unknown>;
     const handle = new TaskHandle(taskId(result), "/tripo/tasks", this.transport, result);
     if (options.wait) {
       await handle.wait({ pollInterval: options.pollInterval, maxWait: options.maxWait });

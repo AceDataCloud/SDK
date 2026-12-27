@@ -16,7 +16,7 @@ type WireCase = {
   name: string;
   path: '/suno/custom-models' | '/suno/projects';
   body: Record<string, unknown>;
-  key: 'required' | 'optional' | 'none';
+  key: 'optional' | 'none';
   result: 'direct' | 'task';
   response: Record<string, unknown>;
   invoke: (client: AceDataCloud, idempotencyKey: string) => Promise<Record<string, unknown> | TaskHandle>;
@@ -56,80 +56,80 @@ const actions: WireCase[] = [
     invoke: (client) => client.suno.archiveCustomModel({ id: 'original-model' }),
   },
   {
-    name: 'project create', path: '/suno/projects', key: 'required', result: 'direct',
+    name: 'project create', path: '/suno/projects', key: 'none', result: 'direct',
     body: { action: 'create', title: 'Fixture project' },
     response: { success: true, data: projectBody },
-    invoke: (client, idempotencyKey) => client.suno.createProject({ title: 'Fixture project', idempotencyKey }),
+    invoke: (client) => client.suno.createProject({ title: 'Fixture project' }),
   },
   {
-    name: 'project retrieve', path: '/suno/projects', key: 'optional', result: 'direct',
+    name: 'project retrieve', path: '/suno/projects', key: 'none', result: 'direct',
     body: { action: 'retrieve', id: project.id },
     response: { success: true, data: projectBody },
-    invoke: (client, idempotencyKey) => client.suno.getProject({ id: project.id, idempotencyKey }),
+    invoke: (client) => client.suno.getProject({ id: project.id }),
   },
   {
-    name: 'project save', path: '/suno/projects', key: 'required', result: 'direct',
+    name: 'project save', path: '/suno/projects', key: 'none', result: 'direct',
     body: { action: 'save', ...projectBody, state: { tracks: [], tempo: 120 } },
     response: { success: true, task_id: 'save-receipt', data: savedProjectBody },
-    invoke: (client, idempotencyKey) => client.suno.saveProject({ ...project, state: { tracks: [], tempo: 120 }, idempotencyKey }),
+    invoke: (client) => client.suno.saveProject({ ...project, state: { tracks: [], tempo: 120 } }),
   },
   {
-    name: 'project upload', path: '/suno/projects', key: 'required', result: 'task',
+    name: 'project upload', path: '/suno/projects', key: 'none', result: 'task',
     body: { action: 'upload', ...projectBody, audio_url: audioUrl, async: true },
     response: { success: true, data: { id: project.id, candidate: { id: 'uploaded-fixture' } } },
-    invoke: (client, idempotencyKey) => client.suno.uploadProjectAudio({ ...project, audioUrl, idempotencyKey }),
+    invoke: (client) => client.suno.uploadProjectAudio({ ...project, audioUrl }),
   },
   {
-    name: 'project add_track', path: '/suno/projects', key: 'required', result: 'task',
+    name: 'project add_track', path: '/suno/projects', key: 'none', result: 'task',
     body: { action: 'add_track', ...projectBody, audio_id: 'original-audio', gain: 0, async: true },
     response: { success: true, data: savedProjectBody },
-    invoke: (client, idempotencyKey) => client.suno.addProjectTrack({ ...project, audioId: 'original-audio', gain: 0, idempotencyKey }),
+    invoke: (client) => client.suno.addProjectTrack({ ...project, audioId: 'original-audio', gain: 0 }),
   },
   {
-    name: 'project generate_track', path: '/suno/projects', key: 'required', result: 'task',
+    name: 'project generate_track', path: '/suno/projects', key: 'none', result: 'task',
     body: {
       action: 'generate_track', ...sourceBody, model: 'chirp-v6-mini', render_audio_id: 'original-render',
       stem_control_tags: 'vocals', instrumental: false, async: true,
     },
     response: { success: true, data: { ...projectBody, candidates: [{ id: 'generated-fixture' }] } },
-    invoke: (client, idempotencyKey) => client.suno.generateProjectTrack({
-      ...source, model: 'chirp-v6-mini', renderAudioId: 'original-render', stemControlTags: 'vocals', instrumental: false, idempotencyKey,
+    invoke: (client) => client.suno.generateProjectTrack({
+      ...source, model: 'chirp-v6-mini', renderAudioId: 'original-render', stemControlTags: 'vocals', instrumental: false,
     }),
   },
   {
-    name: 'project replace_section', path: '/suno/projects', key: 'required', result: 'task',
+    name: 'project replace_section', path: '/suno/projects', key: 'none', result: 'task',
     body: { action: 'replace_section', ...sourceBody, model: 'chirp-v6', replacement_lyrics: 'Fixture verse', fixed: false, async: true },
     response: { success: true, data: { ...projectBody, candidates: [{ id: 'replacement-fixture' }] } },
-    invoke: (client, idempotencyKey) => client.suno.replaceProjectSection({
-      ...source, model: 'chirp-v6', replacementLyrics: 'Fixture verse', fixed: false, idempotencyKey,
+    invoke: (client) => client.suno.replaceProjectSection({
+      ...source, model: 'chirp-v6', replacementLyrics: 'Fixture verse', fixed: false,
     }),
   },
   {
-    name: 'project commit_candidate', path: '/suno/projects', key: 'required', result: 'task',
+    name: 'project commit_candidate', path: '/suno/projects', key: 'none', result: 'task',
     body: {
       action: 'commit_candidate', ...projectBody, operation_id: 'original-operation', candidate_id: 'original-candidate',
       track_id: 'original-track', start_beats: 0, async: true,
     },
     response: { success: true, data: savedProjectBody },
-    invoke: (client, idempotencyKey) => client.suno.commitProjectCandidate({
-      ...project, operationId: 'original-operation', candidateId: 'original-candidate', trackId: 'original-track', startBeats: 0, idempotencyKey,
+    invoke: (client) => client.suno.commitProjectCandidate({
+      ...project, operationId: 'original-operation', candidateId: 'original-candidate', trackId: 'original-track', startBeats: 0,
     }),
   },
   {
-    name: 'project remove_track', path: '/suno/projects', key: 'required', result: 'direct',
+    name: 'project remove_track', path: '/suno/projects', key: 'none', result: 'direct',
     body: { action: 'remove_track', ...projectBody, track_id: 'original-track' },
     response: {
       success: true, task_id: 'remove-receipt',
       data: { ...savedProjectBody, removed_track_id: 'original-track' },
     },
-    invoke: (client, idempotencyKey) => client.suno.removeProjectTrack({ ...project, trackId: 'original-track', idempotencyKey }),
+    invoke: (client) => client.suno.removeProjectTrack({ ...project, trackId: 'original-track' }),
   },
   {
-    name: 'project render', path: '/suno/projects', key: 'required', result: 'task',
+    name: 'project render', path: '/suno/projects', key: 'none', result: 'task',
     body: { action: 'render', ...projectBody, title: 'Fixture render', start_beats: 0, async: false },
     response: { success: true, data: { id: project.id, audio_url: 'https://example.test/render.mp3' } },
-    invoke: (client, idempotencyKey) => client.suno.renderProject({
-      ...project, title: 'Fixture render', startBeats: 0, async: false, idempotencyKey,
+    invoke: (client) => client.suno.renderProject({
+      ...project, title: 'Fixture render', startBeats: 0, async: false,
     }),
   },
 ];
@@ -178,25 +178,7 @@ it.each(actions)('sends the $name wire contract', async (action) => {
   expectRequest(fetchMock, 1, '/suno/tasks', { action: 'retrieve', id: taskId }, null);
 });
 
-it.each(actions.filter((action) => action.key === 'required'))('rejects a blank key for $name before fetch', async (action) => {
-  const { client, fetchMock } = clientWithFetch();
-  await expect(action.invoke(client, '   ')).rejects.toThrow('Idempotency-Key');
-  expect(fetchMock).not.toHaveBeenCalled();
-});
-
-it.each(actions.filter((action) => action.key === 'required'))('surfaces a consumed-key conflict for $name', async (action) => {
-  const { client, fetchMock } = clientWithFetch(2);
-  const consumedKey = `previous-payload-${action.name.replace(/ /g, '-')}`;
-  const conflict = { error: { code: 'idempotency_key_conflict', message: 'Fixture key belongs to a different payload', retryable: false }, trace_id: 'conflict-trace' };
-  fetchMock.mockResolvedValueOnce(Response.json(conflict, { status: 409 }));
-  await expect(action.invoke(client, consumedKey)).rejects.toMatchObject({
-    statusCode: 409, code: 'idempotency_key_conflict', traceId: 'conflict-trace', body: conflict,
-  });
-  expect(fetchMock).toHaveBeenCalledTimes(1);
-  expectRequest(fetchMock, 0, action.path, action.body, consumedKey);
-});
-
-it.each(actions.filter((action) => action.key !== 'required'))('surfaces a validation response for $name', async (action) => {
+it.each(actions)('surfaces a validation response for $name', async (action) => {
   const { client, fetchMock } = clientWithFetch();
   const key = 'caller-optional-key';
   const rejection = { error: { code: 'bad_request', message: 'Fixture rejected' }, trace_id: 'validation-trace' };
@@ -208,7 +190,7 @@ it.each(actions.filter((action) => action.key !== 'required'))('surfaces a valid
   expectRequest(fetchMock, 0, action.path, action.body, action.key === 'optional' ? key : null);
 });
 
-it('omits optional idempotency keys when the caller provides none', async () => {
+it('omits the custom-model key when the caller provides none', async () => {
   const { client, fetchMock } = clientWithFetch();
   fetchMock.mockResolvedValueOnce(Response.json({ id: 'model-fixture', task_id: 'training-fixture', status: 'queued' }));
   fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: projectBody }));
@@ -234,13 +216,13 @@ it('uses the completed custom-model response when async is omitted', async () =>
   expectRequest(fetchMock, 0, '/suno/custom-models', { action: 'generate', id: 'original-model', instrumental: true }, null);
 });
 
-it('preserves the service error and original key when submission fails', async () => {
+it('does not retry a project write even when the response marks it retryable', async () => {
   const { client, fetchMock } = clientWithFetch(2);
-  const failure = { error: { code: 'api_error', message: 'Fixture service error', retryable: false }, trace_id: 'error-trace' };
+  const failure = { error: { code: 'api_error', message: 'Fixture service error', retryable: true }, trace_id: 'error-trace' };
   fetchMock.mockResolvedValueOnce(Response.json(failure, { status: 500 }));
-  const submission = client.suno.createProject({ title: 'Fixture project', idempotencyKey: 'stable-error-key' });
+  const submission = client.suno.createProject({ title: 'Fixture project' });
   await expect(submission).rejects.toBeInstanceOf(APIError);
   await expect(submission).rejects.toMatchObject({ statusCode: 500, code: 'api_error', traceId: 'error-trace', body: failure });
   expect(fetchMock).toHaveBeenCalledTimes(1);
-  expectRequest(fetchMock, 0, '/suno/projects', { action: 'create', title: 'Fixture project' }, 'stable-error-key');
+  expectRequest(fetchMock, 0, '/suno/projects', { action: 'create', title: 'Fixture project' }, null);
 });

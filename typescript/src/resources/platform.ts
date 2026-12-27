@@ -51,6 +51,25 @@ class Credentials {
   }
 }
 
+const SCOPED_TOKEN_PATH = '/api/v1/platform-tokens/scoped/';
+
+class AccountTokens {
+  constructor(private transport: Transport) {}
+
+  async grantableScopes(): Promise<Record<string, unknown>> {
+    return this.transport.request('GET', SCOPED_TOKEN_PATH, { platform: true });
+  }
+
+  /** Issue a scoped personal token. Treat the response as a secret. */
+  async createScoped(scopes: string[]): Promise<Record<string, unknown>> {
+    return this.transport.request('POST', SCOPED_TOKEN_PATH, { json: { scopes }, platform: true, retry: false });
+  }
+
+  async me(): Promise<Record<string, unknown>> {
+    return this.transport.request('GET', '/api/v1/platform-tokens/me/', { platform: true });
+  }
+}
+
 class Models {
   constructor(private transport: Transport) {}
 
@@ -80,6 +99,7 @@ class Documents {
 export class Platform {
   readonly applications: Applications;
   readonly credentials: Credentials;
+  readonly accountTokens: AccountTokens;
   readonly models: Models;
   readonly config: Config;
   readonly documents: Documents;
@@ -87,6 +107,7 @@ export class Platform {
   constructor(transport: Transport) {
     this.applications = new Applications(transport);
     this.credentials = new Credentials(transport);
+    this.accountTokens = new AccountTokens(transport);
     this.models = new Models(transport);
     this.config = new Config(transport);
     this.documents = new Documents(transport);

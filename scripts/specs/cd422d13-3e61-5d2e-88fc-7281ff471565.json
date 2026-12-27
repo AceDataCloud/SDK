@@ -14,7 +14,7 @@
       "post": {
         "operationId": "acemusic_tasks",
         "summary": "ACE Music Tasks",
-        "description": "Retrieve only tasks owned by the authenticated caller. Polling is free and remains available with a zero balance; authentication and API permissions are required. Asset import operations can be retrieved by their task IDs. Browse imported assets using POST /acemusic/assets with action=retrieve.",
+        "description": "Retrieve only tasks owned by the authenticated caller. Polling is free and remains available with a zero balance; authentication and API permissions are required. Asset import operations can be retrieved by their task IDs. Browse imported assets using POST /acemusic/assets with action=retrieve. Read response.error for failure details. For submission_unknown, contact support with the original task ID and trace ID. Do not resubmit.",
         "security": [
           {
             "bearerAuth": []
@@ -260,16 +260,6 @@
               }
             }
           },
-          "409": {
-            "description": "Idempotency key reused with a different request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AceMusicError"
-                }
-              }
-            }
-          },
           "429": {
             "description": "Rate limit exceeded.",
             "content": {
@@ -364,7 +354,8 @@
             "enum": [
               "succeeded",
               "partial_failed",
-              "failed"
+              "failed",
+              "submission_unknown"
             ]
           },
           "data": {
@@ -635,7 +626,8 @@
               "message": {
                 "type": "string"
               }
-            }
+            },
+            "description": "Inspect code and message for failed or partial results. For submission_unknown, keep the task ID and trace ID for support and do not resubmit."
           }
         }
       },

@@ -113,7 +113,7 @@ asyncio.run(main())
 | `client.shorturl` | Short URL creation |
 | `client.tasks` | Cross-service async task polling |
 | `client.files` | File uploads |
-| `client.platform` | Applications, credentials, models, configuration, and [public document navigation](../README.md#public-document-navigation) |
+| `client.platform` | Applications, credentials, [scoped Account Tokens](../README.md#scoped-account-tokens), models, configuration, and [public document navigation](../README.md#public-document-navigation) |
 
 ## Saved AI Chat conversations
 

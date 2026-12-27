@@ -1,6 +1,6 @@
 """ACE Music wire contract and no-duplicate-submit behavior."""
 
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
@@ -8,19 +8,19 @@ import respx
 
 from acedatacloud import AceDataCloud
 from acedatacloud._runtime.errors import TimeoutError
-from acedatacloud._runtime.tasks import TaskHandle, task_status
+from acedatacloud._runtime.tasks import AsyncTaskHandle, TaskHandle, task_status
 
 
-def test_provider_generation_and_idempotency_header():
+def test_provider_generation_without_retired_header():
     client = AceDataCloud(api_token="token")
     transport = Mock()
     transport.request.return_value = {"task_id": "original"}
     client.acemusic._transport = transport
-    task = client.acemusic.generate(prompt="folk", idempotency_key="stable-key")
+    task = client.acemusic.generate(prompt="folk")
     assert isinstance(task, TaskHandle) and task.id == "original"
     args = transport.request.call_args
     assert args.args == ("POST", "/acemusic/audios")
-    assert args.kwargs["extra_headers"] == {"Idempotency-Key": "stable-key"}
+    assert "extra_headers" not in args.kwargs
     assert args.kwargs["json"] == {
         "action": "generate",
         "prompt": "folk",
@@ -39,6 +39,29 @@ def test_group_state_outranks_one_song_and_partial_is_terminal():
     pending["state"] = "succeeded"
     pending["response"]["data"].append({"state": "failed"})
     assert task_status(pending) == "succeeded"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("submitted", [True, False])
+async def test_submission_unknown_stops_waiting_without_calling_it_failed(submitted):
+    receipt = {
+        "task_id": "original",
+        "trace_id": "trace",
+        "status": "submission_unknown",
+        "error": {"code": "submission_unknown", "message": "Check with support"},
+    }
+    lookup = {"id": "original", "state": "processing", "response": receipt}
+    expected = {"response": receipt} if submitted else lookup
+    assert task_status(expected) == "submission_unknown"
+    transport = Mock()
+    transport.request.return_value = lookup
+    handle = TaskHandle("original", "/acemusic/tasks", transport, receipt if submitted else None)
+    assert handle.wait(poll_interval=0, max_wait=0.1) == expected
+    assert handle.done and transport.request.call_count == (0 if submitted else 1)
+    transport = Mock(request=AsyncMock(return_value=lookup))
+    async_handle = AsyncTaskHandle("original", "/acemusic/tasks", transport, receipt if submitted else None)
+    assert await async_handle.wait(poll_interval=0, max_wait=0.1) == expected
+    assert async_handle.done and transport.request.await_count == (0 if submitted else 1)
 
 
 @respx.mock
@@ -126,13 +149,12 @@ def test_asset_helpers_keep_free_reads_separate_from_paid_tasks():
     transport = Mock()
     client.acemusic._transport = transport
     transport.request.return_value = {"task_id": "job"}
-    handle = client.acemusic.upload_asset(type="midi", url="https://example.com/song.mid", idempotency_key="upload")
+    handle = client.acemusic.upload_asset(type="midi", url="https://example.com/song.mid")
     assert handle.id == "job"
     transport.request.assert_called_with(
         "POST",
         "/acemusic/assets",
         json={"action": "upload", "type": "midi", "url": "https://example.com/song.mid", "async": True},
-        extra_headers={"Idempotency-Key": "upload"},
     )
     transport.request.return_value = {"data": {"id": "asset", "type": "midi"}}
     assert client.acemusic.get_asset(id="asset")["data"]["id"] == "asset"

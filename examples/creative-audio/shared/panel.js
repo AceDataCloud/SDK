@@ -75,21 +75,20 @@ export function mountPanel(root, insertTrack, translate = english, openLink) {
       if (revision === original) loadButton.disabled = false;
     }
   };
-  let attempt;
   bindFormAction(generation, async () => {
+    if (generateButton.disabled) return;
     const prompt = generation.querySelector("textarea").value.trim();
     if (!token.value.trim()) { status.textContent = translate("tokenRequired"); return; }
     const asset = owned.get(selector.value) || null;
-    const intent = JSON.stringify([revision, prompt, asset?.id, asset?.type]);
-    if (attempt?.intent !== intent) attempt = { intent, key: crypto.randomUUID() };
     generateButton.disabled = true;
     try {
-      const id = await generateTrack(token.value, prompt, attempt.key, fetch, asset);
+      const { id, state, traceId } = await generateTrack(token.value, prompt, fetch, asset);
       task.value = id;
       root.querySelector("details").open = false;
-      status.textContent = translate("accepted");
-      attempt = undefined;
-    } catch (error) {
+      status.textContent = state === "submission_unknown"
+        ? translate("submissionUnknown", { id, traceId })
+        : translate("accepted");
+    } catch {
       status.textContent = translate("uncertain");
     } finally { generateButton.disabled = false; }
   });
@@ -99,9 +98,12 @@ export function mountPanel(root, insertTrack, translate = english, openLink) {
     results.replaceChildren();
     status.textContent = translate("searching");
     try {
-      const { state, tracks } = await fetchTracks(token.value, task.value);
+      const id = task.value.trim();
+      const { state, tracks, traceId } = await fetchTracks(token.value, id);
       if (request !== requestNumber) return;
-      status.textContent = translate("results", {state, count: tracks.length});
+      status.textContent = state === "submission_unknown"
+        ? translate("submissionUnknown", { id, traceId: traceId ?? "—" })
+        : translate("results", {state, count: tracks.length});
       for (const track of tracks) {
         const card = document.createElement("article");
         const title = document.createElement("strong");
