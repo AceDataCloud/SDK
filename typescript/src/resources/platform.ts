@@ -22,6 +22,17 @@ class Applications {
   }
 }
 
+export interface CredentialSummary {
+  id: string;
+  token_once: boolean;
+  token_part: string | null;
+}
+
+export interface CredentialPage {
+  count: number;
+  items: CredentialSummary[];
+}
+
 class Credentials {
   constructor(private transport: Transport) {}
 
@@ -29,21 +40,37 @@ class Credentials {
     return this.transport.request('GET', '/api/v1/credentials/', { params, platform: true });
   }
 
+  /** Only expose display metadata, even on older servers returning raw keys. */
+  async listMetadata(params?: Record<string, string>): Promise<CredentialPage> {
+    const page = await this.list({ ...params, credential_metadata_only: '1' });
+    const rows = (page.items ?? page.results ?? []) as Array<Record<string, unknown>>;
+    const items = rows.map(row => ({
+      id: String(row.id),
+      token_once: row.token_once === true,
+      token_part: typeof row.token_part === 'string' && /^[a-f0-9]{2}[*]{4}[a-f0-9]{2}$/i.test(row.token_part)
+        ? row.token_part : null,
+    }));
+    return { count: typeof page.count === 'number' ? page.count : items.length, items };
+  }
+
   async create(opts: {
     applicationId: string;
+    /** Set false to prevent duplicate issuance after a lost response. */
+    retry?: boolean;
     /** Restrict this key to IPv4/IPv6 addresses or CIDRs. Null and [] mean unrestricted. */
     allowed_ips?: string[] | null;
     [key: string]: unknown;
   }): Promise<Record<string, unknown>> {
-    const { applicationId, ...rest } = opts;
+    const { applicationId, retry, ...rest } = opts;
     return this.transport.request('POST', '/api/v1/credentials/', {
       json: { application_id: applicationId, ...rest },
+      retry,
       platform: true,
     });
   }
 
-  async rotate(credentialId: string): Promise<Record<string, unknown>> {
-    return this.transport.request('POST', `/api/v1/credentials/${credentialId}/rotate/`, { platform: true });
+  async rotate(credentialId: string, opts: { retry?: boolean } = {}): Promise<Record<string, unknown>> {
+    return this.transport.request('POST', `/api/v1/credentials/${credentialId}/rotate/`, { platform: true, retry: opts.retry });
   }
 
   async delete(credentialId: string): Promise<Record<string, unknown>> {

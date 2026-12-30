@@ -66,9 +66,9 @@ def render(profile: dict, language: str = "en") -> str:
 
 {profile["install_steps"]}
 
-## 2. 复制通用应用的 API Key
+## 2. 保存通用应用的 API Key
 
-打开 [Applications / 我的应用]({cta("/console/applications")})，注册或登录，找到**通用应用**卡片。首次使用时可点击**创建 API Key**，然后用 **API KEY** 旁的复制按钮复制密钥。通过**管理密钥 → 创建**可以为这个宿主单独命名并创建密钥。
+打开 [Applications / 我的应用]({cta("/console/applications")})，注册或登录，找到**通用应用**卡片。使用已保存的原始 Key，或在**管理密钥 → 创建**为宿主签发新 Key。受保护的 Key 仅在签发时显示一次，请立即保存。列表中的掩码不能调用 API。旧界面可能仍显示复制按钮。
 
 核对模型/服务权限、有效期、用量限制、余额和[当前价格]({cta("/models")})。如果启用 Allowed APIs，应允许本例的 {operations}；查询权限不等于生成权限。只复制 Token 字符串，不加 Bearer、引号或空格。平台管理 Token 和 Discord 代理凭据均不能代替此 Key。
 """
@@ -83,9 +83,9 @@ Open the [verified install entry]({profile["install_url"]}) and confirm the main
 
 {profile["install_steps"]}
 
-## 2. Copy your application API key
+## 2. Save your application API key
 
-Open [Applications]({cta("/console/applications")}), sign in and find the **General Application** card. If you have no key yet, select **Create API Key**. Click the copy button beside **API KEY**, or use **Manage Keys → Create** to name a separate key for this host.
+Open [Applications]({cta("/console/applications")}), sign in and find the **General Application** card. Use your saved key or select **Manage Keys → Create** for a new key. Protected keys are shown only once at issuance. Save the raw value immediately. A masked preview cannot authenticate requests. The screenshot shows the older copy control.
 
 Check model/service access, expiration, usage limits, balance and [current pricing]({cta("/models")}). If Allowed APIs is enabled, allow {operations}; task-query permission does not grant generation access. Copy only the raw token, without Bearer, quotation marks or spaces. A platform management token and a Discord proxy credential are different credentials.
 """

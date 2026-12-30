@@ -19,7 +19,7 @@ Official Make Geocodify screenshot, downloaded 2026-10-17; original capture date
 ## 2. Register, sign in and obtain a service-enabled API token
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=make&utm_medium=integration&utm_campaign=evergreen), sign in and open **General Application**.
-2. On **General Application**, select **Create API Key** if no key exists, then copy **API KEY**. Check service access, balance and [current pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing). A `platform-...` account token cannot replace this generation key.
+2. On **General Application**, Use your saved application key or choose **Manage Keys → Create**. Protected keys are shown only once. Save the raw value privately when issued. A masked preview cannot authenticate requests. Check service access, balance and [current pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing). A `platform-...` account token cannot replace this generation key.
 
 ![Copy the General application API key](../suno/_assets/tutorial/get-api-key-en.png)
 

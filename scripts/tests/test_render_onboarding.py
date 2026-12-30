@@ -39,6 +39,11 @@ class OnboardingTests(unittest.TestCase):
     def test_bilingual_guides_keep_host_specific_key_and_same_task_steps(self):
         for language in ("en", "zh-CN"):
             text = module.render(self.profile, language)
+            self.assertIn(
+                "shown only once" if language == "en" else "仅在签发时显示一次", text
+            )
+            guide = ROOT / f"docs/integration-onboarding/suno-cli.{language}.md"
+            self.assertEqual(guide.read_text(), text)
             self.assertIn("suno models", text)
             self.assertIn("ACEDATACLOUD_API_TOKEN", text)
             self.assertIn("suno wait <task-id>", text)

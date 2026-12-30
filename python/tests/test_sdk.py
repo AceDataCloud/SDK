@@ -1682,3 +1682,67 @@ async def test_openai_markup_and_complexity_payload(client, async_client, async_
     else:
         client.openai.images.edit(**args)
     assert json.loads(route.calls.last.request.content) == args
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("collection", ["items", "results"])
+@respx.mock
+@pytest.mark.asyncio
+async def test_credential_metadata_keeps_only_ids_and_hints(client, async_client, collection, asynchronous):
+    raw = {
+        "count": 7,
+        collection: [
+            {
+                "id": "old",
+                "token": "private",
+                "token_part": "private",
+                "application": {"credentials": [{"password": "private"}]},
+            },
+            {"id": "new", "token": None, "token_once": True, "token_part": "ab****cd"},
+        ],
+    }
+    route = respx.get("https://platform.acedata.cloud/api/v1/credentials/").respond(200, json=raw)
+    if asynchronous:
+        async with async_client:
+            page = await async_client.platform.credentials.list_metadata(application_id="app", offset=5)
+    else:
+        page = client.platform.credentials.list_metadata(application_id="app", offset=5)
+    assert page == {
+        "count": 7,
+        "items": [
+            {"id": "old", "token_once": False, "token_part": None},
+            {"id": "new", "token_once": True, "token_part": "ab****cd"},
+        ],
+    }
+    assert dict(route.calls.last.request.url.params) == {
+        "application_id": "app",
+        "offset": "5",
+        "credential_metadata_only": "1",
+    }
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("operation", ["create", "rotate"])
+@respx.mock
+@pytest.mark.asyncio
+async def test_one_time_issue_preserves_only_response_and_disables_replay(asynchronous, operation):
+    path = "/api/v1/credentials/" + ("cred/rotate/" if operation == "rotate" else "")
+    args = {"credential_id": "cred"} if operation == "rotate" else {"application_id": "app"}
+    issued = {"id": "cred", "token_once": True, "token": "private"}
+    route = respx.post("https://platform.acedata.cloud" + path).respond(201, json=issued)
+    if asynchronous:
+        async with AsyncAceDataCloud(api_token="test-token", max_retries=1) as sdk:
+            call = getattr(sdk.platform.credentials, operation)
+            assert await call(**args, retry=False) == issued
+            route.respond(503, json={})
+            with pytest.raises(APIError):
+                await call(**args, retry=False)
+    else:
+        with AceDataCloud(api_token="test-token", max_retries=1) as sdk:
+            call = getattr(sdk.platform.credentials, operation)
+            assert call(**args, retry=False) == issued
+            route.respond(503, json={})
+            with pytest.raises(APIError):
+                call(**args, retry=False)
+    assert route.call_count == 2
+    assert b"retry" not in route.calls.last.request.content

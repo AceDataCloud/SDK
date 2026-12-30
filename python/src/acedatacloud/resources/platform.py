@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any
+import re
+from typing import Any, TypedDict
 
 
 class _Applications:
@@ -35,6 +36,30 @@ class _AsyncApplications:
         return await self._transport.request("GET", f"/api/v1/applications/{application_id}/", platform=True)
 
 
+class CredentialSummary(TypedDict):
+    id: str
+    token_once: bool
+    token_part: str | None
+
+
+class CredentialPage(TypedDict):
+    count: int
+    items: list[CredentialSummary]
+
+
+def _metadata(page: dict[str, Any]) -> CredentialPage:
+    # Older deployments can ignore credential_metadata_only. Project the
+    # response locally as well, including when a page mixes both policies.
+    rows = page.get("items", page.get("results", []))
+    items: list[CredentialSummary] = []
+    for row in rows:
+        hint = row.get("token_part")
+        if not isinstance(hint, str) or not re.fullmatch(r"[0-9a-fA-F]{2}[*]{4}[0-9a-fA-F]{2}", hint):
+            hint = None
+        items.append({"id": row["id"], "token_once": row.get("token_once") is True, "token_part": hint})
+    return {"count": page.get("count", len(items)), "items": items}
+
+
 class _Credentials:
     def __init__(self, transport: Any) -> None:
         self._transport = transport
@@ -42,13 +67,19 @@ class _Credentials:
     def list(self, **params: Any) -> dict[str, Any]:
         return self._transport.request("GET", "/api/v1/credentials/", params=params, platform=True)
 
-    def create(self, *, application_id: str, **kwargs: Any) -> dict[str, Any]:
-        """Create an application key; pass allowed_ips for an IPv4/IPv6 or CIDR allowlist."""
-        body = {"application_id": application_id, **kwargs}
-        return self._transport.request("POST", "/api/v1/credentials/", json=body, platform=True)
+    def list_metadata(self, **params: Any) -> CredentialPage:
+        """List IDs and display hints without returning raw credentials."""
+        return _metadata(self.list(**{**params, "credential_metadata_only": "1"}))
 
-    def rotate(self, credential_id: str) -> dict[str, Any]:
-        return self._transport.request("POST", f"/api/v1/credentials/{credential_id}/rotate/", platform=True)
+    def create(self, *, application_id: str, retry: bool = True, **kwargs: Any) -> dict[str, Any]:
+        """Save the issued token privately. Use retry=False to prevent duplicate issuance."""
+        body = {"application_id": application_id, **kwargs}
+        return self._transport.request("POST", "/api/v1/credentials/", json=body, platform=True, retry=retry)
+
+    def rotate(self, credential_id: str, *, retry: bool = True) -> dict[str, Any]:
+        return self._transport.request(
+            "POST", f"/api/v1/credentials/{credential_id}/rotate/", platform=True, retry=retry
+        )
 
     def delete(self, credential_id: str) -> dict[str, Any]:
         return self._transport.request("DELETE", f"/api/v1/credentials/{credential_id}/", platform=True)
@@ -61,13 +92,19 @@ class _AsyncCredentials:
     async def list(self, **params: Any) -> dict[str, Any]:
         return await self._transport.request("GET", "/api/v1/credentials/", params=params, platform=True)
 
-    async def create(self, *, application_id: str, **kwargs: Any) -> dict[str, Any]:
-        """Create an application key; pass allowed_ips for an IPv4/IPv6 or CIDR allowlist."""
-        body = {"application_id": application_id, **kwargs}
-        return await self._transport.request("POST", "/api/v1/credentials/", json=body, platform=True)
+    async def list_metadata(self, **params: Any) -> CredentialPage:
+        """List IDs and display hints without returning raw credentials."""
+        return _metadata(await self.list(**{**params, "credential_metadata_only": "1"}))
 
-    async def rotate(self, credential_id: str) -> dict[str, Any]:
-        return await self._transport.request("POST", f"/api/v1/credentials/{credential_id}/rotate/", platform=True)
+    async def create(self, *, application_id: str, retry: bool = True, **kwargs: Any) -> dict[str, Any]:
+        """Save the issued token privately. Use retry=False to prevent duplicate issuance."""
+        body = {"application_id": application_id, **kwargs}
+        return await self._transport.request("POST", "/api/v1/credentials/", json=body, platform=True, retry=retry)
+
+    async def rotate(self, credential_id: str, *, retry: bool = True) -> dict[str, Any]:
+        return await self._transport.request(
+            "POST", f"/api/v1/credentials/{credential_id}/rotate/", platform=True, retry=retry
+        )
 
     async def delete(self, credential_id: str) -> dict[str, Any]:
         return await self._transport.request("DELETE", f"/api/v1/credentials/{credential_id}/", platform=True)

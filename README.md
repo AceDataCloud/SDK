@@ -10,7 +10,7 @@ Official SDK clients for the [AceDataCloud API](https://platform.acedata.cloud?u
 ## Get your Ace Data Cloud API key
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). Sign in, or register an account first.
-2. Open **General Application** and click the copy button beside **API KEY**. Pass the raw value to the SDK, without a `Bearer ` prefix. Check that the key allows the service and that your balance covers the [current price](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). A `platform-...` account token cannot replace a generation key.
+2. Open **General Application**. Use your saved application key or choose **Manage Keys → Create**. Protected keys are shown only once. Save the raw value privately when issued. A masked preview cannot authenticate requests. Pass the raw value to the SDK, without a `Bearer ` prefix. Check that the key allows the service and that your balance covers the [current price](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). A `platform-...` account token cannot replace a generation key.
 
 ![Copy the General application API key](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
@@ -34,6 +34,25 @@ Pass `allowed_ips` with up to 100 IPv4 or IPv6 addresses or CIDR ranges
 (for example, `192.0.2.0/24`). Omit it or pass `null` (`None` in Python) or `[]`
 for no IP restriction. The Platform checks the caller's source IP for both
 billable requests and task lookups; a missing or non-matching IP returns HTTP 403.
+
+### Handle protected credentials in account tools
+
+Use an account client with the required credential permissions. For inventory, call
+`client.platform.credentials.list_metadata(application_id=app_id)` in Python
+or `await client.platform.credentials.listMetadata({ application_id: appId })`
+in TypeScript. Each returns `count` and `items` with only `id`, `token_once`
+and the optional masked hint `token_part`. These methods also filter old server
+responses. Existing `list` methods preserve the raw server response, which may
+contain secrets or `token: null`. Never print these responses.
+
+Use `create(application_id=app_id, retry=False)` or
+`rotate(credential_id, retry=False)` in Python. The TypeScript equivalents are
+`create({ applicationId, retry: false })` and `rotate(credentialId, { retry: false })`.
+The flag controls local retries and leaves the server policy unchanged. Store
+the returned token immediately in a private secret store. If the response is
+lost, check the credential IDs before taking further action. Rotation invalidates
+the old key. For gradual replacement, create a new key, switch clients, verify
+them, then revoke the previous key.
 
 ## For single-service integration maintainers
 

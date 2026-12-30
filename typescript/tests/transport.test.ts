@@ -235,6 +235,40 @@ describe('Transport API base URL', () => {
     },
   );
 
+  it.each(['items', 'results'])('projects mixed credential %s without secrets', async collection => {
+    const payload = { count: 7, [collection]: [
+      { id: 'legacy', token: 'private', token_part: 'private', application: { credentials: [{ password: 'private' }] } },
+      { id: 'new', token_once: true, token_part: 'ab****cd', token: null },
+    ] };
+    const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValueOnce(Response.json(payload));
+    const { credentials } = new AceDataCloud({ apiToken: 'fixture' }).platform;
+    expect(await credentials.listMetadata({ application_id: 'app', offset: '5' })).toEqual({
+      count: 7, items: [
+        { id: 'legacy', token_once: false, token_part: null },
+        { id: 'new', token_once: true, token_part: 'ab****cd' },
+      ],
+    });
+    const url = new URL(String(fetchMock.mock.calls[0][0]));
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      application_id: 'app', offset: '5', credential_metadata_only: '1',
+    });
+  });
+
+  it.each(['create', 'rotate'])('disables duplicate one-time %s with explicit retry off', async operation => {
+    const issued = { id: 'cred', token_once: true, token: 'private' };
+    const fetchMock = jest.spyOn(global, 'fetch')
+      .mockResolvedValueOnce(Response.json(issued))
+      .mockImplementation(async () => Response.json({ detail: 'Fixture' }, { status: 503 }));
+    const { credentials } = new AceDataCloud({ apiToken: 'fixture', maxRetries: 1 }).platform;
+    const send = () => operation === 'create'
+      ? credentials.create({ applicationId: 'app', retry: false })
+      : credentials.rotate('cred', { retry: false });
+    expect(await send()).toEqual(issued);
+    await expect(send()).rejects.toMatchObject({ statusCode: 503 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[0][1]?.body)).not.toContain('retry');
+  });
+
   it('issues scoped account tokens and checks their effective permissions on the management host', async () => {
     const base = 'https://platform.acedata.cloud/api/v1/platform-tokens';
     const scopes = ['usage:read'];

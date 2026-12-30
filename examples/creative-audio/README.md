@@ -4,7 +4,7 @@ These panels can submit a paid ACE Music task on an explicit click or import tra
 
 Run `npm ci && npm test && npm run build` with Node 22 or later. For Canva, configure asset and design content write permissions, upload `dist/canva/app.js` and its matching English (US) translator file `dist/canva/messages_en.json` in the Developer Portal, and test in a design that supports audio. The code identifies generated audio as app-generated. For Adobe Express, test `dist/adobe` in the add-on developer sandbox, then zip its contents with `manifest.json` at the archive root and upload the ZIP to the public listing in Express. Adobe uses the manifest's `testId` during development and ignores it for marketplace submissions.
 
-Sign in to [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and open **General Application**. Click the copy button to the right of **API KEY**.
+Sign in to [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and open **General Application**. Use your saved application key or choose **Manage Keys → Create**. Protected keys are shown only once. Save the raw value privately when issued. A masked preview cannot authenticate requests.
 
 ![Copy the General Application API key using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 

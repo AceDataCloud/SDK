@@ -16,6 +16,7 @@ export {
   ValidationError,
 } from './runtime/errors';
 
+export type { CredentialPage, CredentialSummary } from './resources/platform';
 export { TaskHandle, TaskHandleOptions } from './runtime/tasks';
 export { Magi } from './resources/providers/magi';
 export type { MagiGenerateOptions, MagiTasksOptions } from './resources/providers/magi';

@@ -15,7 +15,7 @@
 ## 2. 登录Ace并复制或创建专用Token
 
 1. 打开 [Applications](https://platform.acedata.cloud/console/applications?utm_source=make&utm_medium=integration&utm_campaign=evergreen) 注册/登录，打开**通用应用**。
-2. 在**通用应用**中，如果尚无密钥，点击 **Create API Key**，然后复制 **API KEY**。确认服务权限、余额与[当前价格](https://platform.acedata.cloud/services/nano-banana?tab=pricing)。`platform-...` 账号管理Token不能替代生图密钥。
+2. 在**通用应用**中，使用已保存的 Key 或点击 **Create API Key**。受保护的 Key 仅在签发时显示一次，请立即保存。确认服务权限、余额与[当前价格](https://platform.acedata.cloud/services/nano-banana?tab=pricing)。`platform-...` 账号管理Token不能替代生图密钥。
 
 ![复制通用应用API Key](../suno/_assets/tutorial/get-api-key-en.png)
 
