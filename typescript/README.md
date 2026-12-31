@@ -89,7 +89,7 @@ for await (const chunk of stream) {
 | `client.chat` | Native chat messages |
 | `client.images` | Image generation (Flux, Seedream, Nano Banana, etc.) |
 | `client.audio` | Music generation (Suno) |
-| `client.video` | Video generation (Luma, Sora, Veo, etc.) |
+| `client.video` | Video generation with an explicit provider |
 | `client.search` | Web search (Google SERP) |
 | `client.face` | Face analysis & transformation (swap, beautify, age, cartoon) |
 | `client.shorturl` | Short URL creation |
@@ -421,17 +421,6 @@ the same rate; failed tasks and `/maestro/tasks` polling are free.
 `style` accepts a freeform visual hint as well as named presets. `voice` accepts
 named voice presets or a 32-character hexadecimal voice `reference_id`; pass it unchanged.
 
-## Producer action-specific inputs
-
-`await client.producer.generate({ action: 'generate', prompt: 'A jazz song' })`
-uses inspiration mode (`custom: false` by default). For custom vocals, set
-`custom: true` and provide `lyric`; for custom instrumental music, set
-`custom: true, instrumental: true` without inventing lyrics or a prompt.
-Extensions require `audioId`, positive `continueAt` (seconds, including fractions),
-and `lyric` unless instrumental. Covers, variations, section replacement,
-vocal/instrument swaps, and stems require the source `audioId`. `lyric` and `prompt`
-are no longer required for every action; generation still returns a task handle.
-
 ## WebExtrator navigation and cache
 
 `client.webextrator.extract(...)` and `.render(...)` accept `cookies`,
@@ -617,12 +606,10 @@ single-file limit is 100 MB.
 Image, video, and audio resources support a `provider` parameter to switch between services:
 
 ```typescript
-// Video — default is 'sora'
+// Video — specify the provider for every submission
 await client.video.generate({ prompt: 'A cat playing piano', provider: 'kling' });
-await client.video.generate({ prompt: 'Ocean waves', provider: 'luma' });
 
 // Audio — default is 'suno'
-await client.audio.generate({ prompt: 'A jazz song', provider: 'producer' });
 ```
 
 Available providers:
@@ -630,8 +617,8 @@ Available providers:
 | Resource | Providers |
 |----------|-----------|
 | `client.images` | `nano-banana` (default), `flux`, `seedream` |
-| `client.video` | `sora` (default), `luma`, `veo`, `kling`, `hailuo`, `seedance`, `wan`, `pika`, `pixverse` |
-| `client.audio` | `suno` (default), `producer`, `fish` |
+| `client.video` | Explicit provider required, e.g. `veo`, `kling`, `seedance`, `wan` |
+| `client.audio` | `suno` (default), `fish` |
 
 ## Error Handling
 

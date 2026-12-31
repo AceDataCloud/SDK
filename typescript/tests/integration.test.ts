@@ -270,13 +270,14 @@ describeIf('Audio', () => {
 });
 
 // ══════════════════════════════════════════════════════════════════════
-// Video Generation (Sora)
+// Video Generation
 // ══════════════════════════════════════════════════════════════════════
 
 describeIf('Video', () => {
   it('should generate video (async task)', async () => {
     try {
       const result = await client.video.generate({
+        provider: 'veo',
         prompt: 'A sunset over the ocean, time-lapse style'
       });
       expect(result).toBeTruthy();

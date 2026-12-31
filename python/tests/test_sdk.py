@@ -1161,6 +1161,12 @@ async def test_async_audio_fish_model_pagination(async_client, self_only, has_mo
 # ── Video Generation ──────────────────────────────────────────────────
 
 
+@pytest.mark.parametrize("provider", ["", "sora", "pixverse", "pika", "digital-human", "kickart"])
+def test_unavailable_video_provider_never_makes_a_request(client, provider):
+    with pytest.raises(ValueError, match="active video provider"):
+        client.video.generate(prompt="example", provider=provider)
+
+
 @respx.mock
 def test_video_generate(client):
     mock_response = {
@@ -1168,9 +1174,9 @@ def test_video_generate(client):
         "task_id": "task-video",
         "data": [{"video_url": "https://cdn.acedata.cloud/video.mp4"}],
     }
-    respx.post("https://api.acedata.cloud/sora/videos").mock(return_value=httpx.Response(200, json=mock_response))
+    respx.post("https://api.acedata.cloud/veo/videos").mock(return_value=httpx.Response(200, json=mock_response))
 
-    result = client.video.generate(prompt="A sunset timelapse")
+    result = client.video.generate(prompt="A sunset timelapse", provider="veo")
     assert result["data"][0]["video_url"] == "https://cdn.acedata.cloud/video.mp4"
 
 

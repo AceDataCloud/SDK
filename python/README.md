@@ -107,7 +107,7 @@ asyncio.run(main())
 | `client.chat` | Native chat messages |
 | `client.images` | Image generation (Flux, Seedream, Nano Banana, etc.) |
 | `client.audio` | Music generation (Suno) |
-| `client.video` | Video generation (Luma, Sora, Veo, etc.) |
+| `client.video` | Video generation with an explicit provider |
 | `client.search` | Web search (Google SERP) |
 | `client.face` | Face analysis & transformation (swap, beautify, age, cartoon) |
 | `client.shorturl` | Short URL creation |
@@ -439,17 +439,6 @@ the same rate; failed tasks and `/maestro/tasks` polling are free.
 named voice presets or a 32-character hexadecimal voice `reference_id`; pass it
 unchanged. Existing `MaestroStyle` and `MaestroVoice` type aliases remain available.
 
-## Producer action-specific inputs
-
-`client.producer.generate(action="generate", prompt="A jazz song")` uses inspiration
-mode (`custom=False` by default). For custom vocals, set `custom=True` and provide
-`lyric`; for custom instrumental music, set `custom=True, instrumental=True` without
-inventing lyrics or a prompt. Extensions require `audio_id`, positive `continue_at`
-(seconds, including fractions), and `lyric` unless instrumental. Covers, variations,
-section replacement, vocal/instrument swaps, and stems require the source `audio_id`.
-`lyric` and `prompt` are no longer required for every action. Async clients accept
-the same fields; generation still returns a task handle.
-
 ## WebExtrator navigation and cache
 
 `client.webextrator.extract(...)` and `.render(...)` accept `cookies`,
@@ -637,12 +626,10 @@ limit is 100 MB. The async client supports the same upload procedure.
 Image, video, and audio resources support a `provider` parameter to switch between services:
 
 ```python
-# Video — default is 'sora'
+# Video — specify the provider for every submission
 client.video.generate(prompt="A cat playing piano", provider="kling")
-client.video.generate(prompt="Ocean waves", provider="luma")
 
 # Audio — default is 'suno'
-client.audio.generate(prompt="A jazz song", provider="producer")
 ```
 
 Available providers:
@@ -650,8 +637,8 @@ Available providers:
 | Resource | Providers |
 |----------|-----------|
 | `client.images` | `nano-banana` (default), `flux`, `seedream` |
-| `client.video` | `sora` (default), `luma`, `veo`, `kling`, `hailuo`, `seedance`, `wan`, `pika`, `pixverse` |
-| `client.audio` | `suno` (default), `producer`, `fish` |
+| `client.video` | Explicit provider required, e.g. `veo`, `kling`, `seedance`, `wan` |
+| `client.audio` | `suno` (default), `fish` |
 
 ## Error Handling
 

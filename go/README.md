@@ -536,18 +536,6 @@ for `client.Suno().Voices`. Failed requests are not charged; applicable discount
 follow the actual bill. `all_stems`, `extract_stem` and other actions have their own
 prices, not the `stems` rate.
 
-## Producer action-specific inputs
-
-Use `client.Producer().Generate` with `ProducerGenerateRequest{Action: "generate",
-Prompt: "A jazz song"}` for inspiration mode (`Custom: false` by default). For custom
-vocals, set `Custom: true` and provide `Lyric`; for custom instrumental music, set
-`Custom: true, Instrumental: true` without inventing lyrics or a prompt.
-Extensions require `AudioID`, positive `ContinueAt` (seconds, including fractions),
-and `Lyric` unless instrumental. Covers, variations, section replacement,
-vocal/instrument swaps, and stems require the source `AudioID`. Omitted `Lyric`
-and `Prompt` fields are no longer sent for every action; generation still returns
-a task handle.
-
 ## Kling reference-video billing
 
 Use `client.Kling().Generate` with `KlingGenerateRequest.VideoList` containing
@@ -654,7 +642,7 @@ use `FishGenerateRequest.References` instead of creating a model.
 ## More resources
 
 ```go
-// Video / audio task-based generation (sora|luma|veo|kling|hailuo|seedance|wan|pixverse, suno|producer|fish)
+// Video requires an explicit provider. Audio defaults to Suno.
 vh, _, _ := client.Video().Generate(ctx, acedatacloud.VideoGenerateRequest{Prompt: "a cat", Provider: "kling"})
 ah, _, _ := client.Audio().Generate(ctx, acedatacloud.AudioGenerateRequest{Prompt: "lofi beat", Provider: "suno"})
 
