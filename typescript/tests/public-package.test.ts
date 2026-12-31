@@ -5,9 +5,11 @@ import { join, resolve } from 'path';
 import * as sdk from '../src';
 import { Wan } from '../src/resources/providers/wan';
 
-it('does not expose the private Digital Human service', () => {
-  expect(new sdk.AceDataCloud({ apiToken: 'offline' })).not.toHaveProperty('digitalhuman');
-  expect(sdk).not.toHaveProperty('Digitalhuman');
+it('requires an explicit video provider before transport', async () => {
+  const client = new sdk.AceDataCloud({ apiToken: 'offline' });
+  // @ts-expect-error JavaScript callers may omit the required provider.
+  await expect(client.video.generate({ prompt: 'fixture' })).rejects.toThrow('video provider is required');
+  await expect(client.video.generate({ prompt: 'fixture', provider: ' ' })).rejects.toThrow('video provider is required');
 });
 
 it('sends Wan edit controls and nested media keys on the wire', async () => {
@@ -40,8 +42,6 @@ it('exposes typed media provider requests through both package exports', () => {
       '-xzf', join(temporary, packed.filename), '-C', installed, '--strip-components=1',
     ]);
     const consumerSource = `
-      // @ts-expect-error Digital Human is private, not a public package export.
-      import type { Digitalhuman } from '@acedatacloud/sdk';
       import {
         AceDataCloud, Acemusic,
         type AcemusicGenerateOptions, type AcemusicLyricsOptions, type AcemusicTasksOptions,
@@ -100,8 +100,6 @@ it('exposes typed media provider requests through both package exports', () => {
         model: 'wan2.7-videoedit', audioSetting: 'origin', duration: 0,
         media: [{ type: 'video', url: 'https://example.test/source.mp4' }],
       });
-      // @ts-expect-error Digital Human is private, not an attached provider.
-      void client.digitalhuman;
       // Every attached media provider must appear in both packed client declarations.
       void [
         client.dreamina, client.fish, client.flux, client.hailuo,

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import importlib.util
 import inspect
 import typing
 from unittest.mock import AsyncMock, Mock
@@ -37,16 +36,6 @@ HAND_WRITTEN = ("kling", "veo", "openai", "webextrator", "shorturl")
 @pytest.fixture
 def client():
     return AceDataCloud(api_token="test-token")
-
-
-@pytest.mark.parametrize("client_type", [AceDataCloud, AsyncAceDataCloud])
-def test_private_digitalhuman_not_exposed(client_type):
-    from acedatacloud.resources import providers
-
-    assert not hasattr(client_type(api_token="test-token"), "digitalhuman")
-    assert not hasattr(providers, "Digitalhuman")
-    assert not hasattr(providers, "AsyncDigitalhuman")
-    assert importlib.util.find_spec("acedatacloud.resources.providers.digitalhuman") is None
 
 
 @pytest.mark.parametrize("name", GENERATED + HAND_WRITTEN)

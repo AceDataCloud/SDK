@@ -281,27 +281,6 @@ class TestAudio:
 
 
 # ══════════════════════════════════════════════════════════════════════
-# Video Generation (Sora)
-# ══════════════════════════════════════════════════════════════════════
-
-
-class TestVideo:
-    def test_generate_async_task(self, client):
-        """Test video generation returns a task (no wait)."""
-        try:
-            result = client.video.generate(
-                prompt="A sunset over the ocean, time-lapse style",
-            )
-            assert result
-            assert "task_id" in result or "data" in result
-            print(f"  Keys: {list(result.keys())}")
-            if "task_id" in result:
-                print(f"  Task ID: {result['task_id']}")
-        except APIError as e:
-            pytest.skip(f"Video API not available: {e}")
-
-
-# ══════════════════════════════════════════════════════════════════════
 # Task Retrieval
 # ══════════════════════════════════════════════════════════════════════
 

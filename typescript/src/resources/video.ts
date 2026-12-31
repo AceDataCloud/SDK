@@ -3,14 +3,14 @@
 import { Transport } from '../runtime/transport';
 import { TaskHandle } from '../runtime/tasks';
 
-export type VideoProvider = 'sora' | 'luma' | 'veo' | 'kling' | 'hailuo' | 'seedance' | 'wan' | 'pika' | 'pixverse' | 'gemini' | (string & {});
+export type VideoProvider = 'luma' | 'veo' | 'kling' | 'hailuo' | 'seedance' | 'wan' | 'pika' | 'pixverse' | 'gemini' | (string & {});
 
 export class Video {
   constructor(private transport: Transport) {}
 
   async generate(opts: {
     prompt: string;
-    provider?: VideoProvider;
+    provider: VideoProvider;
     model?: string;
     imageUrl?: string;
     callbackUrl?: string;
@@ -20,7 +20,8 @@ export class Video {
     maxWait?: number;
     [key: string]: unknown;
   }): Promise<Record<string, unknown> | TaskHandle> {
-    const { prompt, provider = 'sora', model, imageUrl, callbackUrl, wait: shouldWait, pollInterval, maxWait, ...rest } = opts;
+    const { prompt, provider, model, imageUrl, callbackUrl, wait: shouldWait, pollInterval, maxWait, ...rest } = opts;
+    if (!provider?.trim()) throw new TypeError('video provider is required');
     const body: Record<string, unknown> = { prompt, ...rest };
     if (model !== undefined) body.model = model;
     if (imageUrl !== undefined) body.image_url = imageUrl;

@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from acedatacloud._runtime.tasks import AsyncTaskHandle, TaskHandle
 
-VideoProvider = Literal["sora", "luma", "veo", "kling", "hailuo", "seedance", "wan", "pika", "pixverse", "gemini"]
+VideoProvider = Literal["luma", "veo", "kling", "hailuo", "seedance", "wan", "pika", "pixverse", "gemini"]
 
 
 class Video:
@@ -19,7 +19,7 @@ class Video:
         self,
         *,
         prompt: str,
-        provider: VideoProvider | str = "sora",
+        provider: VideoProvider | str,
         model: str | None = None,
         image_url: str | None = None,
         callback_url: str | None = None,
@@ -29,6 +29,8 @@ class Video:
         max_wait: float = 600.0,
         **kwargs: Any,
     ) -> dict[str, Any] | TaskHandle:
+        if not provider or not provider.strip():
+            raise ValueError("video provider is required")
         body: dict[str, Any] = {"prompt": prompt, **kwargs}
         if model is not None:
             body["model"] = model
@@ -61,7 +63,7 @@ class AsyncVideo:
         self,
         *,
         prompt: str,
-        provider: VideoProvider | str = "sora",
+        provider: VideoProvider | str,
         model: str | None = None,
         image_url: str | None = None,
         callback_url: str | None = None,
@@ -71,6 +73,8 @@ class AsyncVideo:
         max_wait: float = 600.0,
         **kwargs: Any,
     ) -> dict[str, Any] | AsyncTaskHandle:
+        if not provider or not provider.strip():
+            raise ValueError("video provider is required")
         body: dict[str, Any] = {"prompt": prompt, **kwargs}
         if model is not None:
             body["model"] = model

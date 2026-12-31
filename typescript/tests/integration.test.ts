@@ -270,27 +270,6 @@ describeIf('Audio', () => {
 });
 
 // ══════════════════════════════════════════════════════════════════════
-// Video Generation (Sora)
-// ══════════════════════════════════════════════════════════════════════
-
-describeIf('Video', () => {
-  it('should generate video (async task)', async () => {
-    try {
-      const result = await client.video.generate({
-        prompt: 'A sunset over the ocean, time-lapse style'
-      });
-      expect(result).toBeTruthy();
-      const r = result as any;
-      expect(r.task_id || r.data).toBeTruthy();
-      console.log(`  Keys: ${Object.keys(result)}`);
-      if (r.task_id) console.log(`  Task ID: ${r.task_id}`);
-    } catch (e: any) {
-      console.log(`  Video API not available, skipping: ${e.message}`);
-    }
-  }, 150000);
-});
-
-// ══════════════════════════════════════════════════════════════════════
 // Task Retrieval
 // ══════════════════════════════════════════════════════════════════════
 

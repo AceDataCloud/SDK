@@ -1,12 +1,16 @@
 package acedatacloud
 
-import "context"
+import (
+	"context"
+	"errors"
+	"strings"
+)
 
 // VideoGenerateRequest is the input to videos.generate.
 type VideoGenerateRequest struct {
 	// Prompt is the required text prompt.
 	Prompt string
-	// Provider selects the backend: "sora", "luma", "veo", "kling",
+	// Provider is required and selects the backend: "luma", "veo", "kling",
 	// "hailuo", "seedance", "wan", "pika", "pixverse", "gemini".
 	Provider string
 	// Model is optional — provider-specific model identifier.
@@ -51,8 +55,8 @@ type VideoResource struct{ t *transport }
 // map when the server produced the video synchronously.
 func (v *VideoResource) Generate(ctx context.Context, req VideoGenerateRequest) (*TaskHandle, map[string]any, error) {
 	provider := req.Provider
-	if provider == "" {
-		provider = "sora"
+	if strings.TrimSpace(provider) == "" {
+		return nil, nil, errors.New("video provider is required")
 	}
 	result, err := v.t.do(ctx, requestOpts{Method: "POST", Path: "/" + provider + "/videos", Body: req.toBody()})
 	if err != nil {
