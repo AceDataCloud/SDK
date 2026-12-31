@@ -654,8 +654,9 @@ use `FishGenerateRequest.References` instead of creating a model.
 ## More resources
 
 ```go
-// Video / audio task-based generation (sora|luma|veo|kling|hailuo|seedance|wan|pixverse, suno|producer|fish)
+// Video requires Provider (luma|veo|kling|hailuo|seedance|wan|pixverse).
 vh, _, _ := client.Video().Generate(ctx, acedatacloud.VideoGenerateRequest{Prompt: "a cat", Provider: "kling"})
+// Audio (suno|producer|fish)
 ah, _, _ := client.Audio().Generate(ctx, acedatacloud.AudioGenerateRequest{Prompt: "lofi beat", Provider: "suno"})
 
 // Web search, face transforms, short URLs

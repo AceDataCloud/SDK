@@ -138,7 +138,6 @@ Video generation APIs.
 
 Examples:
 
-- Sora
 - Seedance
 - Veo and Luma in later phases
 

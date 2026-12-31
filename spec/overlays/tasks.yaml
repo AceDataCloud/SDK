@@ -20,4 +20,4 @@ tasks:
       idField: task_id
       statusPath: response.status
       resultPath: response.data
-      pollEndpoint: /sora/tasks
+      pollEndpoint: /{provider}/tasks

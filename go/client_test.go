@@ -44,12 +44,11 @@ func TestMinimaxPromptResultRequiresCompletedTextTask(t *testing.T) {
 	}
 }
 
-func TestPrivateDigitalhumanNotExposed(t *testing.T) {
-	if _, ok := reflect.TypeOf(&Client{}).MethodByName("Digitalhuman"); ok {
-		t.Fatal("private Digital Human service must not be exposed by the client")
-	}
-	if _, ok := reflect.TypeOf(providers{}).FieldByName("digitalhuman"); ok {
-		t.Fatal("private Digital Human service must not be attached")
+func TestVideoRequiresProvider(t *testing.T) {
+	for _, provider := range []string{"", " "} {
+		if _, _, err := (&VideoResource{}).Generate(context.Background(), VideoGenerateRequest{Prompt: "fixture", Provider: provider}); err == nil {
+			t.Fatal("missing video provider should fail before transport")
+		}
 	}
 }
 

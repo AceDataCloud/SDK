@@ -107,7 +107,7 @@ asyncio.run(main())
 | `client.chat` | Native chat messages |
 | `client.images` | Image generation (Flux, Seedream, Nano Banana, etc.) |
 | `client.audio` | Music generation (Suno) |
-| `client.video` | Video generation (Luma, Sora, Veo, etc.) |
+| `client.video` | Video generation (Luma, Veo, etc.) |
 | `client.search` | Web search (Google SERP) |
 | `client.face` | Face analysis & transformation (swap, beautify, age, cartoon) |
 | `client.shorturl` | Short URL creation |
@@ -637,7 +637,7 @@ limit is 100 MB. The async client supports the same upload procedure.
 Image, video, and audio resources support a `provider` parameter to switch between services:
 
 ```python
-# Video — default is 'sora'
+# Video — provider is required
 client.video.generate(prompt="A cat playing piano", provider="kling")
 client.video.generate(prompt="Ocean waves", provider="luma")
 
@@ -650,7 +650,7 @@ Available providers:
 | Resource | Providers |
 |----------|-----------|
 | `client.images` | `nano-banana` (default), `flux`, `seedream` |
-| `client.video` | `sora` (default), `luma`, `veo`, `kling`, `hailuo`, `seedance`, `wan`, `pika`, `pixverse` |
+| `client.video` | `luma`, `veo`, `kling`, `hailuo`, `seedance`, `wan`, `pika`, `pixverse` |
 | `client.audio` | `suno` (default), `producer`, `fish` |
 
 ## Error Handling

@@ -1161,6 +1161,13 @@ async def test_async_audio_fish_model_pagination(async_client, self_only, has_mo
 # ── Video Generation ──────────────────────────────────────────────────
 
 
+def test_video_requires_provider(client):
+    with pytest.raises(TypeError, match="provider"):
+        client.video.generate(prompt="fixture")
+    with pytest.raises(ValueError, match="provider"):
+        client.video.generate(prompt="fixture", provider=" ")
+
+
 @respx.mock
 def test_video_generate(client):
     mock_response = {
@@ -1168,9 +1175,9 @@ def test_video_generate(client):
         "task_id": "task-video",
         "data": [{"video_url": "https://cdn.acedata.cloud/video.mp4"}],
     }
-    respx.post("https://api.acedata.cloud/sora/videos").mock(return_value=httpx.Response(200, json=mock_response))
+    respx.post("https://api.acedata.cloud/luma/videos").mock(return_value=httpx.Response(200, json=mock_response))
 
-    result = client.video.generate(prompt="A sunset timelapse")
+    result = client.video.generate(provider="luma", prompt="A sunset timelapse")
     assert result["data"][0]["video_url"] == "https://cdn.acedata.cloud/video.mp4"
 
 
