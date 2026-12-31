@@ -642,7 +642,7 @@ use `FishGenerateRequest.References` instead of creating a model.
 ## More resources
 
 ```go
-// Video requires an explicit provider. Audio defaults to Suno.
+// Video and audio generation
 vh, _, _ := client.Video().Generate(ctx, acedatacloud.VideoGenerateRequest{Prompt: "a cat", Provider: "kling"})
 ah, _, _ := client.Audio().Generate(ctx, acedatacloud.AudioGenerateRequest{Prompt: "lofi beat", Provider: "suno"})
 

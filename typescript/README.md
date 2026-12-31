@@ -606,7 +606,7 @@ single-file limit is 100 MB.
 Image, video, and audio resources support a `provider` parameter to switch between services:
 
 ```typescript
-// Video — specify the provider for every submission
+// Video with a selected provider
 await client.video.generate({ prompt: 'A cat playing piano', provider: 'kling' });
 
 // Audio — default is 'suno'
@@ -617,7 +617,7 @@ Available providers:
 | Resource | Providers |
 |----------|-----------|
 | `client.images` | `nano-banana` (default), `flux`, `seedream` |
-| `client.video` | Explicit provider required, e.g. `veo`, `kling`, `seedance`, `wan` |
+| `client.video` | For example, `veo`, `kling`, `seedance`, `wan` |
 | `client.audio` | `suno` (default), `fish` |
 
 ## Error Handling

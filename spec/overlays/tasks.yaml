@@ -14,3 +14,10 @@ tasks:
       statusPath: response.status
       resultPath: response.data
       pollEndpoint: /suno/tasks
+  - canonical_operation: video.generate
+    task:
+      kind: submit-and-poll
+      idField: task_id
+      statusPath: response.status
+      resultPath: response.data
+      pollEndpoint: /sora/tasks

@@ -24,6 +24,9 @@ operations:
   - canonical_operation: audio.generate
     primary_path: /suno/audios
     method: POST
+  - canonical_operation: video.generate
+    primary_path: /sora/videos
+    method: POST
   - canonical_operation: search.google
     primary_path: /serp/google
     method: POST

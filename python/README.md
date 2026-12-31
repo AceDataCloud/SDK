@@ -626,7 +626,7 @@ limit is 100 MB. The async client supports the same upload procedure.
 Image, video, and audio resources support a `provider` parameter to switch between services:
 
 ```python
-# Video — specify the provider for every submission
+# Video with a selected provider
 client.video.generate(prompt="A cat playing piano", provider="kling")
 
 # Audio — default is 'suno'
@@ -637,7 +637,7 @@ Available providers:
 | Resource | Providers |
 |----------|-----------|
 | `client.images` | `nano-banana` (default), `flux`, `seedream` |
-| `client.video` | Explicit provider required, e.g. `veo`, `kling`, `seedance`, `wan` |
+| `client.video` | For example, `veo`, `kling`, `seedance`, `wan` |
 | `client.audio` | `suno` (default), `fish` |
 
 ## Error Handling

@@ -281,7 +281,7 @@ class TestAudio:
 
 
 # ══════════════════════════════════════════════════════════════════════
-# Video Generation
+# Video Generation (Sora)
 # ══════════════════════════════════════════════════════════════════════
 
 
@@ -290,7 +290,6 @@ class TestVideo:
         """Test video generation returns a task (no wait)."""
         try:
             result = client.video.generate(
-                provider="veo",
                 prompt="A sunset over the ocean, time-lapse style",
             )
             assert result
