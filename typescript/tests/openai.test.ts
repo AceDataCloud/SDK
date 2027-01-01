@@ -441,3 +441,10 @@ it('preserves image complexity and annotation references in typed requests', asy
   await openai.images.edit(options);
   expect(request).toHaveBeenCalledWith('POST', '/openai/images/edits', { json: options });
 });
+
+it('passes task continuation through without requesting a total', async () => {
+  const page = { items: [], has_more: false };
+  const request = jest.fn().mockResolvedValue(page);
+  expect(await new OpenAI({ request } as any).tasks.retrieveBatch({ cursor: 'older' })).toBe(page);
+  expect(request).toHaveBeenCalledWith('POST', '/openai/tasks', { json: { action: 'retrieve_batch', cursor: 'older' } });
+});

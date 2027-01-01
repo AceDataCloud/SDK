@@ -157,7 +157,10 @@ type OpenAITaskBatchRequest struct {
 	// CreatedAtMin and CreatedAtMax are Unix timestamps in seconds.
 	CreatedAtMin *float64 `json:"created_at_min,omitempty"`
 	CreatedAtMax *float64 `json:"created_at_max,omitempty"`
-	CountMode    string   `json:"count_mode,omitempty"`
+	// Cursor is the preceding page's next_cursor. Keep the same filters.
+	Cursor string `json:"cursor,omitempty"`
+	// Deprecated: history no longer counts all matching tasks. Kept for source compatibility.
+	CountMode string `json:"-"`
 }
 
 // OpenAITasks exposes image task lookup and batch retrieval.

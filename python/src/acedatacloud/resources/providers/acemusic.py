@@ -191,6 +191,7 @@ class Acemusic:
         offset: int | None = None,
         created_at_min: float | None = None,
         created_at_max: float | None = None,
+        cursor: str | None = None,
         callback_url: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
@@ -215,6 +216,8 @@ class Acemusic:
             body["created_at_min"] = created_at_min
         if created_at_max is not None:
             body["created_at_max"] = created_at_max
+        if cursor is not None:
+            body["cursor"] = cursor
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url
@@ -387,6 +390,7 @@ class AsyncAcemusic:
         offset: int | None = None,
         created_at_min: float | None = None,
         created_at_max: float | None = None,
+        cursor: str | None = None,
         callback_url: str | None = None,
         **extra: Any,
     ) -> dict[str, Any]:
@@ -411,6 +415,8 @@ class AsyncAcemusic:
             body["created_at_min"] = created_at_min
         if created_at_max is not None:
             body["created_at_max"] = created_at_max
+        if cursor is not None:
+            body["cursor"] = cursor
         body.update(extra)
         if callback_url is not None:
             body["callback_url"] = callback_url

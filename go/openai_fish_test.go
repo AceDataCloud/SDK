@@ -112,16 +112,16 @@ func TestOpenAIImageTasksPublicContract(t *testing.T) {
 			wantID := map[string]any{"action": "retrieve", "id": imageTaskID}
 			wantTrace := map[string]any{"action": "retrieve", "trace_id": originalTrace}
 			wantBatch := map[string]any{
-				"action": "retrieve_batch", "ids": []any{imageTaskID}, "trace_ids": []any{originalTrace},
+				"action": "retrieve_batch", "cursor": "older",
 				"application_id": "application-fixture", "user_id": "user-fixture", "type": "images_generations",
 				"offset": float64(0), "limit": float64(2), "created_at_min": float64(0),
-				"created_at_max": 1720000000.5, "count_mode": "exact",
+				"created_at_max": 1720000000.5,
 			}
 			switch {
 			case reflect.DeepEqual(body, wantID), reflect.DeepEqual(body, wantTrace):
 				_, _ = w.Write([]byte(complete))
 			case reflect.DeepEqual(body, wantBatch):
-				_, _ = w.Write([]byte(`{"items":[` + complete + `],"count":1,"has_more":false,"count_is_exact":true,"count_relation":"eq"}`))
+				_, _ = w.Write([]byte(`{"items":[` + complete + `],"has_more":true,"next_cursor":"next"}`))
 			default:
 				t.Errorf("unexpected task body: %#v", body)
 				w.WriteHeader(http.StatusBadRequest)
@@ -152,11 +152,11 @@ func TestOpenAIImageTasksPublicContract(t *testing.T) {
 	offset, limit := 0, 2
 	min, max := 0.0, 1720000000.5
 	batch, err := client.OpenAI().Tasks().RetrieveBatch(ctx, sdk.OpenAITaskBatchRequest{
-		IDs: []string{imageTaskID}, TraceIDs: []string{originalTrace}, ApplicationID: "application-fixture",
+		Cursor: "older", ApplicationID: "application-fixture",
 		UserID: "user-fixture", Type: "images_generations", Offset: &offset, Limit: &limit,
 		CreatedAtMin: &min, CreatedAtMax: &max, CountMode: "exact",
 	})
-	if err != nil || batch["count"] != float64(1) || batch["count_is_exact"] != true || batch["has_more"] != false {
+	if err != nil || batch["next_cursor"] != "next" || batch["has_more"] != true {
 		t.Fatalf("RetrieveBatch = %v, error = %v", batch, err)
 	}
 }

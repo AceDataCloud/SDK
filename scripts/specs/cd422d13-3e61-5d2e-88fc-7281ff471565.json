@@ -14,7 +14,7 @@
       "post": {
         "operationId": "acemusic_tasks",
         "summary": "ACE Music Tasks",
-        "description": "Retrieve only tasks owned by the authenticated caller. Polling is free and remains available with a zero balance; authentication and API permissions are required. Asset import operations can be retrieved by their task IDs. Browse imported assets using POST /acemusic/assets with action=retrieve. Read response.error for failure details. For submission_unknown, contact support with the original task ID and trace ID. Do not resubmit.",
+        "description": "Retrieve only tasks owned by the authenticated caller. Polling is free and remains available with a zero balance; authentication and API permissions are required. Asset import operations can be retrieved by their task IDs. Browse imported assets using POST /acemusic/assets with action=retrieve. Check the task status even on HTTP 200. Read response.error for failure details. If image-based generation stays in preparation for 30 minutes without progress, the task fails with response.error.code set to timeout. For melody_few_notes, use a melody with at least 4 notes. For submission_unknown, contact support with the original task ID and trace ID. Do not resubmit.",
         "security": [
           {
             "bearerAuth": []
@@ -77,7 +77,7 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 100,
-                    "description": "Alternative history page size; use page/page_size or limit/offset consistently."
+                    "description": "History page size with cursor or offset. Do not combine with page or page_size."
                   },
                   "offset": {
                     "type": "integer",
@@ -93,6 +93,11 @@
                     "type": "number",
                     "minimum": 0,
                     "description": "Inclusive creation-time upper bound, Unix seconds."
+                  },
+                  "cursor": {
+                    "type": "string",
+                    "description": "For list only: pass next_cursor unchanged with the same filters and limit. Omit page, page_size and nonzero offset.",
+                    "maxLength": 256
                   }
                 },
                 "oneOf": [
@@ -106,7 +111,12 @@
                     },
                     "required": [
                       "id"
-                    ]
+                    ],
+                    "not": {
+                      "required": [
+                        "cursor"
+                      ]
+                    }
                   },
                   {
                     "properties": {
@@ -118,7 +128,12 @@
                     },
                     "required": [
                       "ids"
-                    ]
+                    ],
+                    "not": {
+                      "required": [
+                        "cursor"
+                      ]
+                    }
                   },
                   {
                     "properties": {
@@ -159,14 +174,32 @@
                               "required": [
                                 "offset"
                               ]
+                            },
+                            {
+                              "required": [
+                                "cursor"
+                              ]
                             }
                           ]
                         }
                       ]
                     }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "cursor",
+                        "offset"
+                      ],
+                      "properties": {
+                        "offset": {
+                          "minimum": 1
+                        }
+                      }
+                    }
                   }
                 ],
-                "description": "Page and page_size cannot be mixed with limit or offset. The resulting offset must not exceed 10000. Missing or foreign task IDs return 404 on retrieve and are omitted from batch results."
+                "description": "Use list with limit and cursor for history. Legacy page/page_size cannot be mixed with cursor, limit or offset. Offset must not exceed 10000 and must be zero with cursor. Missing or foreign IDs return 404 on retrieve and are omitted from batch results."
               }
             }
           }
@@ -196,7 +229,16 @@
                         },
                         "count": {
                           "type": "integer",
-                          "minimum": 0
+                          "minimum": 0,
+                          "description": "Number of entries in this response, not a history total."
+                        },
+                        "has_more": {
+                          "type": "boolean",
+                          "description": "Whether more history is available."
+                        },
+                        "next_cursor": {
+                          "type": "string",
+                          "description": "Continuation for the next page; omitted on the last page."
                         }
                       }
                     },

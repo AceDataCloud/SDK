@@ -222,19 +222,22 @@ class Tasks {
     applicationId?: string;
     userId?: string;
     type?: string;
+    /** Pass next_cursor unchanged with the same history filters. */
+    cursor?: string;
     offset?: number;
     limit?: number;
     createdAtMin?: number;
     createdAtMax?: number;
     [key: string]: unknown;
   } = {}): Promise<Record<string, unknown>> {
-    const { ids, traceIds, applicationId, userId, type, offset, limit, createdAtMin, createdAtMax, ...rest } = opts;
+    const { ids, traceIds, applicationId, userId, type, cursor, offset, limit, createdAtMin, createdAtMax, ...rest } = opts;
     const body: Record<string, unknown> = { action: 'retrieve_batch', ...rest };
     if (ids !== undefined) body.ids = ids;
     if (traceIds !== undefined) body.trace_ids = traceIds;
     if (applicationId !== undefined) body.application_id = applicationId;
     if (userId !== undefined) body.user_id = userId;
     if (type !== undefined) body.type = type;
+    if (cursor !== undefined) body.cursor = cursor;
     if (offset !== undefined) body.offset = offset;
     if (limit !== undefined) body.limit = limit;
     if (createdAtMin !== undefined) body.created_at_min = createdAtMin;

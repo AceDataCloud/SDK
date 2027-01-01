@@ -301,7 +301,7 @@ type AcemusicTasksRequest struct {
 	PageSize int
 	// Optional history type filter.
 	Type string
-	// Alternative history page size; use page/page_size or limit/offset consistently.
+	// History page size with cursor or offset. Do not combine with page or page_size.
 	Limit int
 	// optional
 	Offset int
@@ -309,6 +309,8 @@ type AcemusicTasksRequest struct {
 	CreatedAtMin float64
 	// Inclusive creation-time upper bound, Unix seconds.
 	CreatedAtMax float64
+	// For list only: pass next_cursor unchanged with the same filters and limit. Omit page, page_size and nonzero of
+	Cursor string
 	// CallbackURL optionally receives the completion webhook.
 	CallbackURL string
 	// Extra fields merged into the request body.
@@ -344,6 +346,9 @@ func (r AcemusicTasksRequest) toBody() map[string]any {
 	}
 	if r.CreatedAtMax != 0 {
 		body["created_at_max"] = r.CreatedAtMax
+	}
+	if r.Cursor != "" {
+		body["cursor"] = r.Cursor
 	}
 	if r.CallbackURL != "" {
 		body["callback_url"] = r.CallbackURL

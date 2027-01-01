@@ -1689,3 +1689,12 @@ async def test_openai_markup_and_complexity_payload(client, async_client, async_
     else:
         client.openai.images.edit(**args)
     assert json.loads(route.calls.last.request.content) == args
+
+
+def test_task_history_cursor_without_totals():
+    from acedatacloud.resources.openai_compat import OpenAI
+
+    transport = Mock()
+    transport.request.return_value = {"items": [], "has_more": False}
+    assert OpenAI(transport).tasks.retrieve_batch(cursor="older") == transport.request.return_value
+    assert transport.request.call_args.kwargs["json"] == {"action": "retrieve_batch", "cursor": "older"}

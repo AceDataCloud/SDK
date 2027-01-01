@@ -497,6 +497,7 @@ class _Tasks:
         application_id: str | None = None,
         user_id: str | None = None,
         type: str | None = None,
+        cursor: str | None = None,
         offset: int | None = None,
         limit: int | None = None,
         created_at_min: float | None = None,
@@ -514,6 +515,8 @@ class _Tasks:
             body["user_id"] = user_id
         if type is not None:
             body["type"] = type
+        if cursor is not None:
+            body["cursor"] = cursor
         if offset is not None:
             body["offset"] = offset
         if limit is not None:
@@ -551,6 +554,7 @@ class _AsyncTasks:
         application_id: str | None = None,
         user_id: str | None = None,
         type: str | None = None,
+        cursor: str | None = None,
         offset: int | None = None,
         limit: int | None = None,
         created_at_min: float | None = None,
@@ -568,6 +572,8 @@ class _AsyncTasks:
             body["user_id"] = user_id
         if type is not None:
             body["type"] = type
+        if cursor is not None:
+            body["cursor"] = cursor
         if offset is not None:
             body["offset"] = offset
         if limit is not None:

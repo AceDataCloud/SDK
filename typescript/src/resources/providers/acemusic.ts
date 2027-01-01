@@ -109,13 +109,15 @@ export interface AcemusicTasksOptions {
   pageSize?: number;
   /** Optional history type filter. */
   type?: "audios" | "lyrics";
-  /** Alternative history page size; use page/page_size or limit/offset consistently. */
+  /** History page size with cursor or offset. Do not combine with page or page_size. */
   limit?: number;
   offset?: number;
   /** Inclusive creation-time lower bound, Unix seconds. */
   createdAtMin?: number;
   /** Inclusive creation-time upper bound, Unix seconds. */
   createdAtMax?: number;
+  /** For list only: pass next_cursor unchanged with the same filters and limit. Omit page, page_size and nonzero offset. */
+  cursor?: string;
   callbackUrl?: string;
   /** Any parameter added upstream before the SDK is regenerated. */
   [key: string]: unknown;
@@ -235,8 +237,9 @@ export class Acemusic {
     if (options.offset !== undefined) body["offset"] = options.offset;
     if (options.createdAtMin !== undefined) body["created_at_min"] = options.createdAtMin;
     if (options.createdAtMax !== undefined) body["created_at_max"] = options.createdAtMax;
+    if (options.cursor !== undefined) body["cursor"] = options.cursor;
     for (const [key, value] of Object.entries(options)) {
-      if (!["action", "async", "callbackUrl", "createdAtMax", "createdAtMin", "id", "ids", "limit", "maxWait", "offset", "page", "pageSize", "pollInterval", "type", "wait"].includes(key) && value !== undefined) {
+      if (!["action", "async", "callbackUrl", "createdAtMax", "createdAtMin", "cursor", "id", "ids", "limit", "maxWait", "offset", "page", "pageSize", "pollInterval", "type", "wait"].includes(key) && value !== undefined) {
         body[key] = value;
       }
     }
